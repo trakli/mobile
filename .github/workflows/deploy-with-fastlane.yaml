@@ -47,7 +47,7 @@ jobs:
       github.event.inputs.platforms == 'both'
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
@@ -127,7 +127,7 @@ jobs:
       github.event.inputs.platforms == 'both'
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Java
         uses: actions/setup-java@v4
