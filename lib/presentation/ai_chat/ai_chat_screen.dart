@@ -122,7 +122,8 @@ class _AiChatViewState extends State<_AiChatView> {
         child: BlocConsumer<AiChatCubit, AiChatState>(
           listenWhen: (a, b) =>
               a.messages.length != b.messages.length ||
-              (a.isPolling && !b.isPolling),
+              (a.isPolling && !b.isPolling) ||
+              a.progressByMessageId != b.progressByMessageId,
           listener: (context, state) {
             WidgetsBinding.instance
                 .addPostFrameCallback((_) => _scrollToBottom());
@@ -184,7 +185,11 @@ class _AiChatViewState extends State<_AiChatView> {
                                   14.lx, 6.lx, 14.lx, 12.lx),
                               itemCount: state.messages.length,
                               itemBuilder: (context, i) {
-                                return MessageRow(message: state.messages[i]);
+                                final message = state.messages[i];
+                                return MessageRow(
+                                  message: message,
+                                  progress: state.progressFor(message.id),
+                                );
                               },
                             ),
                 ),
