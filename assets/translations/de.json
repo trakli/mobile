@@ -105,6 +105,7 @@
   "aiChatNewChat": "Neuer Chat",
   "aiChatThinking": "Denkt nach…",
   "aiChatError": "Etwas ist schiefgelaufen. Versuche es erneut.",
+  "aiChatNoResults": "Keine Ergebnisse",
   "aiChatHistory": "Chatverlauf",
   "aiChatUntitled": "Chat ohne Titel",
   "aiChatNoSessions": "Noch keine Konversationen",

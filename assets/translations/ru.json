@@ -115,6 +115,7 @@
   "aiChatNewChat": "Новый чат",
   "aiChatThinking": "Думаю…",
   "aiChatError": "Что-то пошло не так. Попробуйте снова.",
+  "aiChatNoResults": "Нет результатов",
   "aiChatHistory": "История чатов",
   "aiChatUntitled": "Чат без названия",
   "aiChatNoSessions": "Пока нет разговоров",

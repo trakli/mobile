@@ -145,11 +145,16 @@ class _Bubble extends StatelessWidget {
     final String errorText = failed
         ? (message.error ?? LocaleKeys.aiChatError.tr())
         : LocaleKeys.aiServiceUnavailable.tr();
+    final emptyAnswer =
+        !inFlight && !isError && message.displayText.trim().isEmpty;
+    final noResultsText = LocaleKeys.aiChatNoResults.tr();
     final copyText = inFlight
         ? ''
         : isError
             ? errorText
-            : message.displayText;
+            : emptyAnswer
+                ? noResultsText
+                : message.displayText;
 
     final textStyle = TextStyle(color: fg, fontSize: 13.lx, height: 1.5);
     final Widget body;
@@ -162,6 +167,11 @@ class _Bubble extends StatelessWidget {
       );
     } else if (isError) {
       body = Text(errorText, style: textStyle);
+    } else if (emptyAnswer) {
+      body = Text(
+        noResultsText,
+        style: textStyle.copyWith(color: tones.textMuted),
+      );
     } else {
       body = GptMarkdown(message.displayText, style: textStyle);
     }

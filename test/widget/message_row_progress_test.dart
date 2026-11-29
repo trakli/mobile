@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trakli/data/datasources/ai/dto/chat_message_dto.dart';
+import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/ai_chat/widgets/message_bubble.dart';
 import 'package:trakli/presentation/utils/theme.dart';
 
@@ -83,5 +84,15 @@ void main() {
 
     expect(find.text('Checking your budgets'), findsNothing);
     expect(find.textContaining('You spent 120 EUR.'), findsOneWidget);
+  });
+
+  testWidgets('a settled turn with no answer shows no results', (tester) async {
+    await pumpRow(
+      tester,
+      message: assistant(status: 'completed'),
+    );
+
+    // Without EasyLocalization, .tr() returns the key itself.
+    expect(find.text(LocaleKeys.aiChatNoResults), findsOneWidget);
   });
 }

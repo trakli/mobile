@@ -106,6 +106,7 @@
   "aiChatNewChat": "Nouvelle discussion",
   "aiChatThinking": "Réflexion…",
   "aiChatError": "Une erreur s'est produite. Réessayez.",
+  "aiChatNoResults": "Aucun résultat",
   "aiChatHistory": "Historique",
   "aiChatUntitled": "Discussion sans titre",
   "aiChatNoSessions": "Pas encore de conversations",

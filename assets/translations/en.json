@@ -115,6 +115,7 @@
   "aiChatNewChat": "New chat",
   "aiChatThinking": "Thinking…",
   "aiChatError": "Something went wrong. Try again.",
+  "aiChatNoResults": "No results",
   "aiChatHistory": "Chat history",
   "aiChatUntitled": "Untitled chat",
   "aiChatNoSessions": "No conversations yet",
