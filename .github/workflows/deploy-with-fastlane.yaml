@@ -24,8 +24,14 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ env.RUBY_VERSION }}
-          bundler-cache: true
+          bundler-cache: false
           working-directory: "ios"
+
+      - name: Bundle install (arm64-safe)
+        working-directory: ios
+        run: |
+          bundle lock --add-platform arm64-darwin arm64-darwin-22 ruby
+          bundle install --jobs 3
 
       - name: Setup SSH Key
         uses: webfactory/ssh-agent@v0.9.0
