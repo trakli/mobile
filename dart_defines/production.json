@@ -1,0 +1,8 @@
+{
+  "REVERB_APP_KEY": "8c4462fdb4a2ec58ed60a97b5f0f7abc",
+  "REVERB_HOST": "wss://reverb.trakli.app",
+  "REVERB_PORT": "443",
+  "REVERB_SCHEME": "https",
+  "REVENUECAT_API_KEY_IOS": "",
+  "REVENUECAT_API_KEY_ANDROID": ""
+}
