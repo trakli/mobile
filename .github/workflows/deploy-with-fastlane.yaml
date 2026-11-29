@@ -6,7 +6,7 @@ on:
 env:
   FLUTTER_CHANNEL: "stable"
   FLUTTER_VERSION: "3.38.9"
-  RUBY_VERSION: "3.2.2"
+  RUBY_VERSION: "3.2"
 
 jobs:
   build_ios:
@@ -69,7 +69,7 @@ jobs:
 
   build_android:
     name: Build Android
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
