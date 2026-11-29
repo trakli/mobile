@@ -55,6 +55,9 @@ app.*.map.json
 *.jks
 key.properties
 google_service_account.json
+playstore*_deployment_google_service_account.json
+playstore _deployment_google_service_account.json
+service_credentials_content.json
 **/fastlane/report.xml
 **/fastlane/Preview.html
 **/fastlane/screenshots
@@ -73,7 +76,3 @@ android/vendor/
 trakli_demo/
 # VSCode workspace file
 trakli-mobile.code-workspace
-
-# Local --dart-define values (hold secrets); the .example files are tracked.
-/dart_defines/*.json
-!/dart_defines/*.example.json

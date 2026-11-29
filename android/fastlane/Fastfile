@@ -34,7 +34,8 @@ platform :android do
       store: "playstore",
       environment: options[:environment],
       flavor: options[:flavor],
-      target: options[:target]
+      target: options[:target],
+      debug: options[:debug]
     )
   end
 
@@ -74,8 +75,9 @@ platform :android do
     end
   end
 
-  # Release to Play Store using Firebase App Distribution (https://docs.fastlane.tools/actions/firebase_app_distribution/)
-  desc "Release to Play Store using Firebase App Distribution"
+  # Staging → Firebase App Distribution. Must be a **debug** build so the
+  # RevenueCat Test Store key is allowed (release builds refuse test_ keys).
+  desc "Distribute staging debug APK via Firebase App Distribution"
   lane :release_play_store_using_firebase do |options|
     begin
       build(
@@ -86,18 +88,16 @@ platform :android do
         version_number: options[:version_number],
         environment: 'staging',
         flavor: 'staging',
-        target: 'lib/main_staging.dart'
+        target: 'lib/main_staging.dart',
+        debug: true
       )
 
       firebase_app_distribution(
         app: ENV["FIREBASE_APP_ID"],
-        android_artifact_path: "#{root_path}/build/app/outputs/flutter-apk/app-staging-release.apk",
+        android_artifact_path: "#{root_path}/build/app/outputs/flutter-apk/app-staging-debug.apk",
         service_credentials_file: google_firebase_service_account_json_path,
-        # Use the following to enable debug mode
         release_notes: options[:release_notes] || `git log -1 --pretty=short`.strip,
-        # Groups to distribute to
         groups: options[:groups] || "testers",
-        # Individual testers - can be passed as option
         debug: true
       )
     end

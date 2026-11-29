@@ -1170,5 +1170,31 @@ abstract class  LocaleKeys {
   static const spaceClosePeriod = 'spaceClosePeriod';
   static const spaceBudgetNoSpending = 'spaceBudgetNoSpending';
   static const txFormAmountLeft = 'txFormAmountLeft';
+  static const yourPlan = 'yourPlan';
+  static const freePlan = 'freePlan';
+  static const paidAccessActive = 'paidAccessActive';
+  static const paidThrough = 'paidThrough';
+  static const unlimited = 'unlimited';
+  static const walletLimit = 'walletLimit';
+  static const categoryLimit = 'categoryLimit';
+  static const aiUsage = 'aiUsage';
+  static const manageBilling = 'manageBilling';
+  static const refreshStatus = 'refreshStatus';
+  static const paymentPending = 'paymentPending';
+  static const managePlan = 'managePlan';
+  static const purchaseSuccess = 'purchaseSuccess';
+  static const subscriptionsUnavailable = 'subscriptionsUnavailable';
+  static const restorePurchases = 'restorePurchases';
+  static const upgrade = 'upgrade';
+  static const getStarted = 'getStarted';
+  static const premiumOverviewDescription = 'premiumOverviewDescription';
+  static const premiumFeatureUnlimitedWalletsCategories = 'premiumFeatureUnlimitedWalletsCategories';
+  static const premiumFeatureUnlimitedBankConnections = 'premiumFeatureUnlimitedBankConnections';
+  static const premiumFeatureAiTokens = 'premiumFeatureAiTokens';
+  static const premiumFeatureEverythingInMonthly = 'premiumFeatureEverythingInMonthly';
+  static const premiumFeatureYearlySavings = 'premiumFeatureYearlySavings';
+  static const premiumFeaturePremiumSupport = 'premiumFeaturePremiumSupport';
+  static const intervalMonth = 'intervalMonth';
+  static const intervalYear = 'intervalYear';
 
 }

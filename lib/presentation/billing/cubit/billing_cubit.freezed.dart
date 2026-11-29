@@ -1,0 +1,422 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'billing_cubit.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+
+/// @nodoc
+mixin _$BillingState {
+  BillingStatusEntity? get status => throw _privateConstructorUsedError;
+  bool get isLoading => throw _privateConstructorUsedError;
+  bool get isRedirecting => throw _privateConstructorUsedError;
+  bool get isPurchasing => throw _privateConstructorUsedError;
+  bool get purchaseCompleted => throw _privateConstructorUsedError;
+  bool get awaitingReturn => throw _privateConstructorUsedError;
+  String? get redirectUrl => throw _privateConstructorUsedError;
+  Failure get failure => throw _privateConstructorUsedError;
+  bool get isLoadingOfferings => throw _privateConstructorUsedError;
+  bool get offeringsUnavailable => throw _privateConstructorUsedError;
+  String? get monthlyPrice => throw _privateConstructorUsedError;
+  String? get yearlyPrice => throw _privateConstructorUsedError;
+
+  /// Create a copy of BillingState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $BillingStateCopyWith<BillingState> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $BillingStateCopyWith<$Res> {
+  factory $BillingStateCopyWith(
+          BillingState value, $Res Function(BillingState) then) =
+      _$BillingStateCopyWithImpl<$Res, BillingState>;
+  @useResult
+  $Res call(
+      {BillingStatusEntity? status,
+      bool isLoading,
+      bool isRedirecting,
+      bool isPurchasing,
+      bool purchaseCompleted,
+      bool awaitingReturn,
+      String? redirectUrl,
+      Failure failure,
+      bool isLoadingOfferings,
+      bool offeringsUnavailable,
+      String? monthlyPrice,
+      String? yearlyPrice});
+
+  $BillingStatusEntityCopyWith<$Res>? get status;
+  $FailureCopyWith<$Res> get failure;
+}
+
+/// @nodoc
+class _$BillingStateCopyWithImpl<$Res, $Val extends BillingState>
+    implements $BillingStateCopyWith<$Res> {
+  _$BillingStateCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of BillingState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? status = freezed,
+    Object? isLoading = null,
+    Object? isRedirecting = null,
+    Object? isPurchasing = null,
+    Object? purchaseCompleted = null,
+    Object? awaitingReturn = null,
+    Object? redirectUrl = freezed,
+    Object? failure = null,
+    Object? isLoadingOfferings = null,
+    Object? offeringsUnavailable = null,
+    Object? monthlyPrice = freezed,
+    Object? yearlyPrice = freezed,
+  }) {
+    return _then(_value.copyWith(
+      status: freezed == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as BillingStatusEntity?,
+      isLoading: null == isLoading
+          ? _value.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isRedirecting: null == isRedirecting
+          ? _value.isRedirecting
+          : isRedirecting // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isPurchasing: null == isPurchasing
+          ? _value.isPurchasing
+          : isPurchasing // ignore: cast_nullable_to_non_nullable
+              as bool,
+      purchaseCompleted: null == purchaseCompleted
+          ? _value.purchaseCompleted
+          : purchaseCompleted // ignore: cast_nullable_to_non_nullable
+              as bool,
+      awaitingReturn: null == awaitingReturn
+          ? _value.awaitingReturn
+          : awaitingReturn // ignore: cast_nullable_to_non_nullable
+              as bool,
+      redirectUrl: freezed == redirectUrl
+          ? _value.redirectUrl
+          : redirectUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      failure: null == failure
+          ? _value.failure
+          : failure // ignore: cast_nullable_to_non_nullable
+              as Failure,
+      isLoadingOfferings: null == isLoadingOfferings
+          ? _value.isLoadingOfferings
+          : isLoadingOfferings // ignore: cast_nullable_to_non_nullable
+              as bool,
+      offeringsUnavailable: null == offeringsUnavailable
+          ? _value.offeringsUnavailable
+          : offeringsUnavailable // ignore: cast_nullable_to_non_nullable
+              as bool,
+      monthlyPrice: freezed == monthlyPrice
+          ? _value.monthlyPrice
+          : monthlyPrice // ignore: cast_nullable_to_non_nullable
+              as String?,
+      yearlyPrice: freezed == yearlyPrice
+          ? _value.yearlyPrice
+          : yearlyPrice // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ) as $Val);
+  }
+
+  /// Create a copy of BillingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $BillingStatusEntityCopyWith<$Res>? get status {
+    if (_value.status == null) {
+      return null;
+    }
+
+    return $BillingStatusEntityCopyWith<$Res>(_value.status!, (value) {
+      return _then(_value.copyWith(status: value) as $Val);
+    });
+  }
+
+  /// Create a copy of BillingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $FailureCopyWith<$Res> get failure {
+    return $FailureCopyWith<$Res>(_value.failure, (value) {
+      return _then(_value.copyWith(failure: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$BillingStateImplCopyWith<$Res>
+    implements $BillingStateCopyWith<$Res> {
+  factory _$$BillingStateImplCopyWith(
+          _$BillingStateImpl value, $Res Function(_$BillingStateImpl) then) =
+      __$$BillingStateImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {BillingStatusEntity? status,
+      bool isLoading,
+      bool isRedirecting,
+      bool isPurchasing,
+      bool purchaseCompleted,
+      bool awaitingReturn,
+      String? redirectUrl,
+      Failure failure,
+      bool isLoadingOfferings,
+      bool offeringsUnavailable,
+      String? monthlyPrice,
+      String? yearlyPrice});
+
+  @override
+  $BillingStatusEntityCopyWith<$Res>? get status;
+  @override
+  $FailureCopyWith<$Res> get failure;
+}
+
+/// @nodoc
+class __$$BillingStateImplCopyWithImpl<$Res>
+    extends _$BillingStateCopyWithImpl<$Res, _$BillingStateImpl>
+    implements _$$BillingStateImplCopyWith<$Res> {
+  __$$BillingStateImplCopyWithImpl(
+      _$BillingStateImpl _value, $Res Function(_$BillingStateImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of BillingState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? status = freezed,
+    Object? isLoading = null,
+    Object? isRedirecting = null,
+    Object? isPurchasing = null,
+    Object? purchaseCompleted = null,
+    Object? awaitingReturn = null,
+    Object? redirectUrl = freezed,
+    Object? failure = null,
+    Object? isLoadingOfferings = null,
+    Object? offeringsUnavailable = null,
+    Object? monthlyPrice = freezed,
+    Object? yearlyPrice = freezed,
+  }) {
+    return _then(_$BillingStateImpl(
+      status: freezed == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as BillingStatusEntity?,
+      isLoading: null == isLoading
+          ? _value.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isRedirecting: null == isRedirecting
+          ? _value.isRedirecting
+          : isRedirecting // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isPurchasing: null == isPurchasing
+          ? _value.isPurchasing
+          : isPurchasing // ignore: cast_nullable_to_non_nullable
+              as bool,
+      purchaseCompleted: null == purchaseCompleted
+          ? _value.purchaseCompleted
+          : purchaseCompleted // ignore: cast_nullable_to_non_nullable
+              as bool,
+      awaitingReturn: null == awaitingReturn
+          ? _value.awaitingReturn
+          : awaitingReturn // ignore: cast_nullable_to_non_nullable
+              as bool,
+      redirectUrl: freezed == redirectUrl
+          ? _value.redirectUrl
+          : redirectUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      failure: null == failure
+          ? _value.failure
+          : failure // ignore: cast_nullable_to_non_nullable
+              as Failure,
+      isLoadingOfferings: null == isLoadingOfferings
+          ? _value.isLoadingOfferings
+          : isLoadingOfferings // ignore: cast_nullable_to_non_nullable
+              as bool,
+      offeringsUnavailable: null == offeringsUnavailable
+          ? _value.offeringsUnavailable
+          : offeringsUnavailable // ignore: cast_nullable_to_non_nullable
+              as bool,
+      monthlyPrice: freezed == monthlyPrice
+          ? _value.monthlyPrice
+          : monthlyPrice // ignore: cast_nullable_to_non_nullable
+              as String?,
+      yearlyPrice: freezed == yearlyPrice
+          ? _value.yearlyPrice
+          : yearlyPrice // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$BillingStateImpl implements _BillingState {
+  const _$BillingStateImpl(
+      {required this.status,
+      required this.isLoading,
+      required this.isRedirecting,
+      required this.isPurchasing,
+      required this.purchaseCompleted,
+      required this.awaitingReturn,
+      required this.redirectUrl,
+      required this.failure,
+      required this.isLoadingOfferings,
+      required this.offeringsUnavailable,
+      required this.monthlyPrice,
+      required this.yearlyPrice});
+
+  @override
+  final BillingStatusEntity? status;
+  @override
+  final bool isLoading;
+  @override
+  final bool isRedirecting;
+  @override
+  final bool isPurchasing;
+  @override
+  final bool purchaseCompleted;
+  @override
+  final bool awaitingReturn;
+  @override
+  final String? redirectUrl;
+  @override
+  final Failure failure;
+  @override
+  final bool isLoadingOfferings;
+  @override
+  final bool offeringsUnavailable;
+  @override
+  final String? monthlyPrice;
+  @override
+  final String? yearlyPrice;
+
+  @override
+  String toString() {
+    return 'BillingState(status: $status, isLoading: $isLoading, isRedirecting: $isRedirecting, isPurchasing: $isPurchasing, purchaseCompleted: $purchaseCompleted, awaitingReturn: $awaitingReturn, redirectUrl: $redirectUrl, failure: $failure, isLoadingOfferings: $isLoadingOfferings, offeringsUnavailable: $offeringsUnavailable, monthlyPrice: $monthlyPrice, yearlyPrice: $yearlyPrice)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BillingStateImpl &&
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.isLoading, isLoading) ||
+                other.isLoading == isLoading) &&
+            (identical(other.isRedirecting, isRedirecting) ||
+                other.isRedirecting == isRedirecting) &&
+            (identical(other.isPurchasing, isPurchasing) ||
+                other.isPurchasing == isPurchasing) &&
+            (identical(other.purchaseCompleted, purchaseCompleted) ||
+                other.purchaseCompleted == purchaseCompleted) &&
+            (identical(other.awaitingReturn, awaitingReturn) ||
+                other.awaitingReturn == awaitingReturn) &&
+            (identical(other.redirectUrl, redirectUrl) ||
+                other.redirectUrl == redirectUrl) &&
+            (identical(other.failure, failure) || other.failure == failure) &&
+            (identical(other.isLoadingOfferings, isLoadingOfferings) ||
+                other.isLoadingOfferings == isLoadingOfferings) &&
+            (identical(other.offeringsUnavailable, offeringsUnavailable) ||
+                other.offeringsUnavailable == offeringsUnavailable) &&
+            (identical(other.monthlyPrice, monthlyPrice) ||
+                other.monthlyPrice == monthlyPrice) &&
+            (identical(other.yearlyPrice, yearlyPrice) ||
+                other.yearlyPrice == yearlyPrice));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      status,
+      isLoading,
+      isRedirecting,
+      isPurchasing,
+      purchaseCompleted,
+      awaitingReturn,
+      redirectUrl,
+      failure,
+      isLoadingOfferings,
+      offeringsUnavailable,
+      monthlyPrice,
+      yearlyPrice);
+
+  /// Create a copy of BillingState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$BillingStateImplCopyWith<_$BillingStateImpl> get copyWith =>
+      __$$BillingStateImplCopyWithImpl<_$BillingStateImpl>(this, _$identity);
+}
+
+abstract class _BillingState implements BillingState {
+  const factory _BillingState(
+      {required final BillingStatusEntity? status,
+      required final bool isLoading,
+      required final bool isRedirecting,
+      required final bool isPurchasing,
+      required final bool purchaseCompleted,
+      required final bool awaitingReturn,
+      required final String? redirectUrl,
+      required final Failure failure,
+      required final bool isLoadingOfferings,
+      required final bool offeringsUnavailable,
+      required final String? monthlyPrice,
+      required final String? yearlyPrice}) = _$BillingStateImpl;
+
+  @override
+  BillingStatusEntity? get status;
+  @override
+  bool get isLoading;
+  @override
+  bool get isRedirecting;
+  @override
+  bool get isPurchasing;
+  @override
+  bool get purchaseCompleted;
+  @override
+  bool get awaitingReturn;
+  @override
+  String? get redirectUrl;
+  @override
+  Failure get failure;
+  @override
+  bool get isLoadingOfferings;
+  @override
+  bool get offeringsUnavailable;
+  @override
+  String? get monthlyPrice;
+  @override
+  String? get yearlyPrice;
+
+  /// Create a copy of BillingState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$BillingStateImplCopyWith<_$BillingStateImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

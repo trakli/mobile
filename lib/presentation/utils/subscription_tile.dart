@@ -12,12 +12,16 @@ import 'package:trakli/presentation/utils/helpers.dart';
 class SubscriptionTile extends StatefulWidget {
   final bool isSelected;
   final PlanEntity plan;
+  /// Store price from RevenueCat (`storeProduct.priceString`). When set,
+  /// replaces Laravel `plan.priceFormatted` in the purchase UI.
+  final String? storePriceString;
   final VoidCallback? onTap;
 
   const SubscriptionTile({
     super.key,
     this.isSelected = false,
     required this.plan,
+    this.storePriceString,
     this.onTap,
   });
 
@@ -106,7 +110,10 @@ class _SubscriptionTileState extends State<SubscriptionTile> {
               ],
             ),
             Text(
-              "${widget.plan.priceFormatted}/${widget.plan.interval}",
+              widget.storePriceString != null &&
+                      widget.storePriceString!.isNotEmpty
+                  ? "${widget.storePriceString}/${widget.plan.interval}"
+                  : "${widget.plan.priceFormatted}/${widget.plan.interval}",
               style: TextStyle(
                 fontSize: 18.sp,
                 color: neutralM900,

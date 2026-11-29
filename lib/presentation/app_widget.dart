@@ -40,6 +40,8 @@ import 'package:trakli/presentation/linear_indicator.dart';
 import 'package:trakli/presentation/onboarding/onboard_settings_screen.dart';
 import 'package:trakli/presentation/onboarding/onboarding_screen.dart';
 import 'package:trakli/presentation/parties/cubit/party_cubit.dart';
+import 'package:trakli/presentation/billing/billing_resume_observer.dart';
+import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
 import 'package:trakli/presentation/remote_config/cubit/remote_config_cubit.dart';
 import 'package:trakli/presentation/root/main_navigation_screen.dart';
@@ -104,6 +106,9 @@ class AppWidget extends StatelessWidget {
         ),
         BlocProvider(
           create: (_) => getIt<PlansCubit>(),
+        ),
+        BlocProvider(
+          create: (_) => getIt<BillingCubit>(),
         ),
         BlocProvider(
           create: (_) => getIt<BenefitsCubit>(),
@@ -397,6 +402,7 @@ class _AppViewState extends State<AppView> {
                   child: Stack(
                     children: [
                       child ?? const SizedBox.shrink(),
+                      const BillingResumeObserver(),
                       // Sync indicator at bottom
                       Positioned(
                         left: 0,

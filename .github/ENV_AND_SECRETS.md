@@ -41,52 +41,28 @@ Use **Secrets** for sensitive values; use **Variables** for non-sensitive identi
 
 ---
 
-## Build-time parameters (`--dart-define`)
+## RevenueCat (public SDK keys)
 
-Any environment variable named `DART_DEFINE_<NAME>` on the fastlane step is
-passed to `flutter build` as the dart-define `<NAME>`, which the app reads with
-`String.fromEnvironment('<NAME>')`. The Fastfile writes them to a temporary
-`--dart-define-from-file` JSON file, so values never appear in the build
-command fastlane logs; it logs the names only and deletes the file after the
-build. Empty values are skipped, so an unset variable leaves the app's default.
-
-The workflows map repo settings to those names. Each workflow builds a single
-environment, so it uses one prefix: `release.yaml` and
-`deploy-with-fastlane.yaml` read `PROD_*`, `staging-distribute.yml` reads
-`STG_*`.
+Public SDK keys are safe to embed in the client binary, but **store keys (`appl_` / `goog_`) must not be committed**. CI injects them into `dart_defines/*.json` via `scripts/inject_revenuecat_dart_defines.sh` before Fastlane builds. Local development/staging dart_defines keep the Test Store `test_…` key only.
 
 | Name | Type | Used by | Description |
 |------|------|---------|-------------|
-| `PROD_REVERB_APP_KEY` / `STG_REVERB_APP_KEY` | Secret | prod / staging builds | Reverb app key. Without it the AI chat socket stays off and chat updates by polling only. |
-| `PROD_REVERB_HOST` / `STG_REVERB_HOST` | Variable | prod / staging builds | Reverb server: `reverb.trakli.app` / `reverb.dev.trakli.app`. A full URL such as `wss://reverb.trakli.app` also works. Defaults to the API host. |
-| `PROD_REVERB_PORT` / `STG_REVERB_PORT` | Variable | prod / staging builds | Optional. Defaults to 443 (80 when the scheme is `http`/`ws`). |
-| `PROD_REVERB_SCHEME` / `STG_REVERB_SCHEME` | Variable | prod / staging builds | Optional. `https` (default, TLS) or `http`. |
+| `REVENUECAT_API_KEY_IOS_PRODUCTION` | Secret | deploy-with-fastlane (iOS + Android prod) | Production iOS public key (`appl_…`). |
+| `REVENUECAT_API_KEY_ANDROID_PRODUCTION` | Secret | deploy-with-fastlane (iOS + Android prod) | Production Android public key (`goog_…`). |
+| `REVENUECAT_API_KEY_IOS_STAGING` | Secret | staging-distribute (iOS TestFlight) | Staging iOS public key (`appl_…`). |
 
-Plain values are mapped once at the top of each workflow:
+### Flavor → key matrix
 
-```yaml
-env:
-  DART_DEFINE_REVERB_HOST: ${{ vars.PROD_REVERB_HOST }}
-```
+| Build / workflow | Flavor | Mode | Key |
+|---|---|---|---|
+| Local `mobile:development` | development | debug | Test Store `test_…` (`dart_defines/development.json`) |
+| Local `mobile:staging` | staging | debug | Test Store `test_…` (`dart_defines/staging.json`) |
+| Staging Android → Firebase (`staging-distribute` + `release_play_store_using_firebase`) | staging | **debug** | Test Store `test_…` |
+| Staging iOS → TestFlight (`release_testflight_staging`) | staging | release | `REVENUECAT_API_KEY_IOS_STAGING` |
+| Prod Android → Play (`release_play_store`) | production | release | `REVENUECAT_API_KEY_ANDROID_PRODUCTION` |
+| Prod iOS → App Store / TestFlight (`release_app_store`) | production | release | `REVENUECAT_API_KEY_IOS_PRODUCTION` |
 
-Secrets are mapped on the fastlane step only, so no other action in the job
-receives them:
-
-```yaml
-- name: Release to Play Store
-  run: bundle exec fastlane release_play_store
-  env:
-    DART_DEFINE_REVERB_APP_KEY: ${{ secrets.PROD_REVERB_APP_KEY }}
-```
-
-**Adding a build-time value** needs no Fastfile change: create the variable or
-secret, add its `DART_DEFINE_<NAME>` line to the workflows that need it, and
-read `String.fromEnvironment('<NAME>')` in the app. Values compiled into the
-app can be read by anyone who unpacks it, so this suits keys that are meant to
-ship in the client (like the Reverb app key), not server credentials.
-
-For a local fastlane build, export the same names first, e.g.
-`DART_DEFINE_REVERB_APP_KEY=… bundle exec fastlane …`.
+Release builds refuse a `test_…` key (Fastlane pre-check + runtime guard in `configureRevenueCat`).
 
 ---
 
@@ -105,12 +81,13 @@ For a local fastlane build, export the same names first, e.g.
 - `ANDROID_KEYSTORE_PASSWORD`
 - `FIREBASE_APP_ID` (if using Android or iOS Firebase App Distribution)
 - `FIREBASE_APP_ID_IOS_DEV` (optional; for iOS dev Firebase track; falls back to `FIREBASE_APP_ID`)
-- `PROD_REVERB_APP_KEY`, `STG_REVERB_APP_KEY`
+- `REVENUECAT_API_KEY_IOS_PRODUCTION`
+- `REVENUECAT_API_KEY_ANDROID_PRODUCTION`
+- `REVENUECAT_API_KEY_IOS_STAGING`
 
 **Variables (Actions → Variables):**
 
 - `APP_BUNDLE_ID` (e.g. `com.whilesmart.trakli`)
 - `APP_PACKAGE_NAME` (e.g. `com.whilesmart.trakli`)
-- `PROD_REVERB_HOST`, `STG_REVERB_HOST` (optional: `*_REVERB_PORT`, `*_REVERB_SCHEME`)
 
 **Certificates repo:** Ensure the repo used by Match (default: `git@github.com:whilesmart/certificates.git`) exists and that the deploy key has access. Run **iOS Certificate Setup** (ios-setup.yml) once via workflow_dispatch to generate/update certs and profiles for `com.whilesmart.trakli`, `com.whilesmart.trakli.dev`, and `com.whilesmart.trakli.stg`. Staging uses bundle ID `com.whilesmart.trakli.stg`; no extra secrets beyond MATCH/ASC_*.

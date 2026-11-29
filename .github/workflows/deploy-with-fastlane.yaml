@@ -7,12 +7,6 @@ env:
   FLUTTER_CHANNEL: "stable"
   FLUTTER_VERSION: "3.38.9"
   RUBY_VERSION: "3.2.2"
-  # Build-time app settings: every DART_DEFINE_<NAME> reaches the app as
-  # String.fromEnvironment('<NAME>'). Plain values here; secrets go on the
-  # fastlane step only. See .github/ENV_AND_SECRETS.md.
-  DART_DEFINE_REVERB_HOST: ${{ vars.PROD_REVERB_HOST }}
-  DART_DEFINE_REVERB_PORT: ${{ vars.PROD_REVERB_PORT }}
-  DART_DEFINE_REVERB_SCHEME: ${{ vars.PROD_REVERB_SCHEME }}
 
 jobs:
   build_ios:
@@ -48,6 +42,12 @@ jobs:
       - name: Generate Flutter iOS files
         run: flutter pub get
 
+      - name: Inject RevenueCat production keys
+        env:
+          REVENUECAT_API_KEY_IOS_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_IOS_PRODUCTION }}
+          REVENUECAT_API_KEY_ANDROID_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_ANDROID_PRODUCTION }}
+        run: bash scripts/inject_revenuecat_dart_defines.sh production
+
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
@@ -66,7 +66,6 @@ jobs:
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
-          DART_DEFINE_REVERB_APP_KEY: ${{ secrets.PROD_REVERB_APP_KEY }}
 
   build_android:
     name: Build Android
@@ -115,6 +114,12 @@ jobs:
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 
+      - name: Inject RevenueCat production keys
+        env:
+          REVENUECAT_API_KEY_IOS_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_IOS_PRODUCTION }}
+          REVENUECAT_API_KEY_ANDROID_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_ANDROID_PRODUCTION }}
+        run: bash scripts/inject_revenuecat_dart_defines.sh production
+
       - uses: maierj/fastlane-action@v3.1.0
         with:
           lane: "release_play_store"
@@ -122,4 +127,3 @@ jobs:
           options: '{ "environment": "prod" }'
         env:
           APP_PACKAGE_NAME: ${{ vars.APP_PACKAGE_NAME }}
-          DART_DEFINE_REVERB_APP_KEY: ${{ secrets.PROD_REVERB_APP_KEY }}
