@@ -77,124 +77,126 @@ class SpaceSwitcherSheet extends StatelessWidget {
             !state.isLoadingSpaces &&
             state.failure != const Failure.none();
 
-        return ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.85,
-          ),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(14.lx, 10.lx, 14.lx, 14.lx),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const LedgerSheetHandle(),
-                SizedBox(height: 12.lx),
-                LedgerH6(LocaleKeys.homeSwitchSpace.tr()),
-                SizedBox(height: 4.lx),
-                _SpaceOption(
-                  icon: LucideIcons.user,
-                  title: LocaleKeys.spacePersonal.tr(),
-                  subtitle: LocaleKeys.spaceOnlyYou.tr(),
-                  active: state.isPersonal,
-                  onTap: () => pick(null),
-                ),
-                for (final space in state.spaces)
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.85,
+            ),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(14.lx, 10.lx, 14.lx, 14.lx),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const LedgerSheetHandle(),
+                  SizedBox(height: 12.lx),
+                  LedgerH6(LocaleKeys.homeSwitchSpace.tr()),
+                  SizedBox(height: 4.lx),
                   _SpaceOption(
-                    icon: LucideIcons.users,
-                    title: space.name,
-                    subtitle: [
-                      LocaleKeys.spaceSharedSpace.tr(),
-                      spacePeopleLabel(space.memberCount),
-                    ].join(' · '),
-                    badge: space.readOnly
-                        ? LedgerChip(
-                            LocaleKeys.spaceNotActive.tr(),
-                            tone: LedgerChipTone.warm,
-                          )
-                        : null,
-                    active: state.activeSlug == space.slug,
-                    onTap: () => pick(space.slug),
+                    icon: LucideIcons.user,
+                    title: LocaleKeys.spacePersonal.tr(),
+                    subtitle: LocaleKeys.spaceOnlyYou.tr(),
+                    active: state.isPersonal,
+                    onTap: () => pick(null),
                   ),
-                if (state.isLoadingSpaces && !state.hasLoadedSpaces)
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14.lx),
-                    child: Center(
-                      child: SizedBox(
-                        width: 18.lx,
-                        height: 18.lx,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: t.brandText,
-                        ),
-                      ),
+                  for (final space in state.spaces)
+                    _SpaceOption(
+                      icon: LucideIcons.users,
+                      title: space.name,
+                      subtitle: [
+                        LocaleKeys.spaceSharedSpace.tr(),
+                        spacePeopleLabel(space.memberCount),
+                      ].join(' · '),
+                      badge: space.readOnly
+                          ? LedgerChip(
+                              LocaleKeys.spaceNotActive.tr(),
+                              tone: LedgerChipTone.warm,
+                            )
+                          : null,
+                      active: state.activeSlug == space.slug,
+                      onTap: () => pick(space.slug),
                     ),
-                  ),
-                if (loadFailed)
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10.lx),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            LocaleKeys.spaceLoadError.tr(),
-                            style: TextStyle(
-                              fontSize: 12.5.lx,
-                              color: t.textSecondary,
-                            ),
+                  if (state.isLoadingSpaces && !state.hasLoadedSpaces)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14.lx),
+                      child: Center(
+                        child: SizedBox(
+                          width: 18.lx,
+                          height: 18.lx,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: t.brandText,
                           ),
                         ),
-                        LedgerButton(
-                          label: LocaleKeys.retry.tr(),
-                          icon: LucideIcons.refreshCw,
-                          style: LedgerButtonStyle.outline,
-                          onPressed: cubit.loadSpaces,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                SizedBox(height: 12.lx),
-                Row(
-                  children: [
-                    if (state.canCreate) ...[
+                  if (loadFailed)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10.lx),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              LocaleKeys.spaceLoadError.tr(),
+                              style: TextStyle(
+                                fontSize: 12.5.lx,
+                                color: t.textSecondary,
+                              ),
+                            ),
+                          ),
+                          LedgerButton(
+                            label: LocaleKeys.retry.tr(),
+                            icon: LucideIcons.refreshCw,
+                            style: LedgerButtonStyle.outline,
+                            onPressed: cubit.loadSpaces,
+                          ),
+                        ],
+                      ),
+                    ),
+                  SizedBox(height: 12.lx),
+                  Row(
+                    children: [
+                      if (state.canCreate) ...[
+                        Expanded(
+                          child: LedgerButton(
+                            label: LocaleKeys.spaceCreate.tr(),
+                            icon: LucideIcons.plus,
+                            style: LedgerButtonStyle.outline,
+                            large: true,
+                            onPressed: () => _create(context),
+                          ),
+                        ),
+                        SizedBox(width: 8.lx),
+                      ],
                       Expanded(
                         child: LedgerButton(
-                          label: LocaleKeys.spaceCreate.tr(),
-                          icon: LucideIcons.plus,
+                          label: LocaleKeys.spaceOpenInvitation.tr(),
+                          icon: LucideIcons.mailOpen,
                           style: LedgerButtonStyle.outline,
                           large: true,
-                          onPressed: () => _create(context),
+                          onPressed: () => _openInvitation(context),
                         ),
                       ),
-                      SizedBox(width: 8.lx),
                     ],
-                    Expanded(
-                      child: LedgerButton(
-                        label: LocaleKeys.spaceOpenInvitation.tr(),
-                        icon: LucideIcons.mailOpen,
-                        style: LedgerButtonStyle.outline,
-                        large: true,
-                        onPressed: () => _openInvitation(context),
+                  ),
+                  if (state.hasLoadedSpaces && !state.canCreate) ...[
+                    SizedBox(height: 10.lx),
+                    Text(
+                      LocaleKeys.spaceCannotCreate.tr(),
+                      style: TextStyle(
+                        fontSize: 12.lx,
+                        height: 1.4,
+                        color: t.textMuted,
                       ),
                     ),
                   ],
-                ),
-                if (state.hasLoadedSpaces && !state.canCreate) ...[
-                  SizedBox(height: 10.lx),
-                  Text(
-                    LocaleKeys.spaceCannotCreate.tr(),
-                    style: TextStyle(
-                      fontSize: 12.lx,
-                      height: 1.4,
-                      color: t.textMuted,
-                    ),
+                  SizedBox(height: 12.lx),
+                  LedgerNote(
+                    icon: LucideIcons.lock,
+                    text: LocaleKeys.spacePrivacyNote.tr(),
                   ),
                 ],
-                SizedBox(height: 12.lx),
-                LedgerNote(
-                  icon: LucideIcons.lock,
-                  text: LocaleKeys.spacePrivacyNote.tr(),
-                ),
-              ],
+              ),
             ),
           ),
         );

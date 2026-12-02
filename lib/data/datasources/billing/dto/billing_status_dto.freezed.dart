@@ -27,6 +27,10 @@ mixin _$BillingStatusDto {
   String get status => throw _privateConstructorUsedError;
   @JsonKey(name: 'paid_through')
   String? get paidThrough => throw _privateConstructorUsedError;
+  @JsonKey(name: 'store_customer_id')
+  String? get storeCustomerId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'manage_url')
+  String? get manageUrl => throw _privateConstructorUsedError;
   BillingLimitsDto get limits => throw _privateConstructorUsedError;
   @JsonKey(name: 'ai_usage')
   AiUsageDto get aiUsage => throw _privateConstructorUsedError;
@@ -52,6 +56,8 @@ abstract class $BillingStatusDtoCopyWith<$Res> {
       @JsonKey(name: 'has_billing_account') bool hasBillingAccount,
       String status,
       @JsonKey(name: 'paid_through') String? paidThrough,
+      @JsonKey(name: 'store_customer_id') String? storeCustomerId,
+      @JsonKey(name: 'manage_url') String? manageUrl,
       BillingLimitsDto limits,
       @JsonKey(name: 'ai_usage') AiUsageDto aiUsage});
 
@@ -78,6 +84,8 @@ class _$BillingStatusDtoCopyWithImpl<$Res, $Val extends BillingStatusDto>
     Object? hasBillingAccount = null,
     Object? status = null,
     Object? paidThrough = freezed,
+    Object? storeCustomerId = freezed,
+    Object? manageUrl = freezed,
     Object? limits = null,
     Object? aiUsage = null,
   }) {
@@ -97,6 +105,14 @@ class _$BillingStatusDtoCopyWithImpl<$Res, $Val extends BillingStatusDto>
       paidThrough: freezed == paidThrough
           ? _value.paidThrough
           : paidThrough // ignore: cast_nullable_to_non_nullable
+              as String?,
+      storeCustomerId: freezed == storeCustomerId
+          ? _value.storeCustomerId
+          : storeCustomerId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manageUrl: freezed == manageUrl
+          ? _value.manageUrl
+          : manageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       limits: null == limits
           ? _value.limits
@@ -143,6 +159,8 @@ abstract class _$$BillingStatusDtoImplCopyWith<$Res>
       @JsonKey(name: 'has_billing_account') bool hasBillingAccount,
       String status,
       @JsonKey(name: 'paid_through') String? paidThrough,
+      @JsonKey(name: 'store_customer_id') String? storeCustomerId,
+      @JsonKey(name: 'manage_url') String? manageUrl,
       BillingLimitsDto limits,
       @JsonKey(name: 'ai_usage') AiUsageDto aiUsage});
 
@@ -169,6 +187,8 @@ class __$$BillingStatusDtoImplCopyWithImpl<$Res>
     Object? hasBillingAccount = null,
     Object? status = null,
     Object? paidThrough = freezed,
+    Object? storeCustomerId = freezed,
+    Object? manageUrl = freezed,
     Object? limits = null,
     Object? aiUsage = null,
   }) {
@@ -188,6 +208,14 @@ class __$$BillingStatusDtoImplCopyWithImpl<$Res>
       paidThrough: freezed == paidThrough
           ? _value.paidThrough
           : paidThrough // ignore: cast_nullable_to_non_nullable
+              as String?,
+      storeCustomerId: freezed == storeCustomerId
+          ? _value.storeCustomerId
+          : storeCustomerId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manageUrl: freezed == manageUrl
+          ? _value.manageUrl
+          : manageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
       limits: null == limits
           ? _value.limits
@@ -209,6 +237,8 @@ class _$BillingStatusDtoImpl extends _BillingStatusDto {
       @JsonKey(name: 'has_billing_account') required this.hasBillingAccount,
       required this.status,
       @JsonKey(name: 'paid_through') this.paidThrough,
+      @JsonKey(name: 'store_customer_id') this.storeCustomerId,
+      @JsonKey(name: 'manage_url') this.manageUrl,
       required this.limits,
       @JsonKey(name: 'ai_usage') required this.aiUsage})
       : super._();
@@ -228,6 +258,12 @@ class _$BillingStatusDtoImpl extends _BillingStatusDto {
   @JsonKey(name: 'paid_through')
   final String? paidThrough;
   @override
+  @JsonKey(name: 'store_customer_id')
+  final String? storeCustomerId;
+  @override
+  @JsonKey(name: 'manage_url')
+  final String? manageUrl;
+  @override
   final BillingLimitsDto limits;
   @override
   @JsonKey(name: 'ai_usage')
@@ -235,7 +271,7 @@ class _$BillingStatusDtoImpl extends _BillingStatusDto {
 
   @override
   String toString() {
-    return 'BillingStatusDto(paidAccess: $paidAccess, hasBillingAccount: $hasBillingAccount, status: $status, paidThrough: $paidThrough, limits: $limits, aiUsage: $aiUsage)';
+    return 'BillingStatusDto(paidAccess: $paidAccess, hasBillingAccount: $hasBillingAccount, status: $status, paidThrough: $paidThrough, storeCustomerId: $storeCustomerId, manageUrl: $manageUrl, limits: $limits, aiUsage: $aiUsage)';
   }
 
   @override
@@ -250,6 +286,10 @@ class _$BillingStatusDtoImpl extends _BillingStatusDto {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.paidThrough, paidThrough) ||
                 other.paidThrough == paidThrough) &&
+            (identical(other.storeCustomerId, storeCustomerId) ||
+                other.storeCustomerId == storeCustomerId) &&
+            (identical(other.manageUrl, manageUrl) ||
+                other.manageUrl == manageUrl) &&
             (identical(other.limits, limits) || other.limits == limits) &&
             (identical(other.aiUsage, aiUsage) || other.aiUsage == aiUsage));
   }
@@ -257,7 +297,7 @@ class _$BillingStatusDtoImpl extends _BillingStatusDto {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, paidAccess, hasBillingAccount,
-      status, paidThrough, limits, aiUsage);
+      status, paidThrough, storeCustomerId, manageUrl, limits, aiUsage);
 
   /// Create a copy of BillingStatusDto
   /// with the given fields replaced by the non-null parameter values.
@@ -283,6 +323,8 @@ abstract class _BillingStatusDto extends BillingStatusDto {
           required final bool hasBillingAccount,
           required final String status,
           @JsonKey(name: 'paid_through') final String? paidThrough,
+          @JsonKey(name: 'store_customer_id') final String? storeCustomerId,
+          @JsonKey(name: 'manage_url') final String? manageUrl,
           required final BillingLimitsDto limits,
           @JsonKey(name: 'ai_usage') required final AiUsageDto aiUsage}) =
       _$BillingStatusDtoImpl;
@@ -302,6 +344,12 @@ abstract class _BillingStatusDto extends BillingStatusDto {
   @override
   @JsonKey(name: 'paid_through')
   String? get paidThrough;
+  @override
+  @JsonKey(name: 'store_customer_id')
+  String? get storeCustomerId;
+  @override
+  @JsonKey(name: 'manage_url')
+  String? get manageUrl;
   @override
   BillingLimitsDto get limits;
   @override

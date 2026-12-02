@@ -3,7 +3,7 @@
 # Usage:
 #   scripts/inject_revenuecat_dart_defines.sh production
 #   scripts/inject_revenuecat_dart_defines.sh staging-ios
-#   scripts/inject_revenuecat_dart_defines.sh staging-android   # keeps test_ keys (debug)
+#   scripts/inject_revenuecat_dart_defines.sh staging-android
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -25,7 +25,8 @@ inject_json() {
 import json, sys
 path, ios_key, android_key = sys.argv[1], sys.argv[2], sys.argv[3]
 with open(path, encoding="utf-8") as f:
-    data = json.load(f)
+    raw = f.read().strip()
+data = json.loads(raw) if raw else {}
 data["REVENUECAT_API_KEY_IOS"] = ios_key
 data["REVENUECAT_API_KEY_ANDROID"] = android_key
 with open(path, "w", encoding="utf-8") as f:
@@ -46,7 +47,7 @@ case "$MODE" in
     ;;
   staging-ios)
     require_secret REVENUECAT_API_KEY_IOS_STAGING
-    # Android key unused for iOS release; leave Test Store value or any non-empty.
+    # Android key unused for iOS builds; prefer staging Android if present.
     ANDROID_KEY="${REVENUECAT_API_KEY_ANDROID_STAGING:-test_tVXUfclFaVatXHjhAjKCCqrlepH}"
     inject_json \
       "$ROOT/dart_defines/staging.json" \
@@ -54,8 +55,10 @@ case "$MODE" in
       "$ANDROID_KEY"
     ;;
   staging-android)
-    # Firebase staging is debug + Test Store; committed staging.json already has test_ keys.
-    echo "staging-android: using committed Test Store keys in dart_defines/staging.json"
+    # Staging App Distribution is for release QA, not Play Billing.
+    # Real Play purchases are tested on the prod package via Play Internal
+    # (goog_ production key). Keep Test Store keys here.
+    echo "staging-android: using Test Store keys in dart_defines/staging.json"
     ;;
   *)
     echo "Usage: $0 production|staging-ios|staging-android" >&2

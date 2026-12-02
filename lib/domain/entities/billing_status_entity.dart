@@ -11,6 +11,12 @@ class BillingStatusEntity with _$BillingStatusEntity {
     required bool hasBillingAccount,
     required String status,
     DateTime? paidThrough,
+
+    /// Stable UUID from the server for RevenueCat `Purchases.logIn`.
+    String? storeCustomerId,
+
+    /// Store subscription management URL when the user is on an app-store plan.
+    String? manageUrl,
     required BillingLimitsEntity limits,
     required AiUsageEntity aiUsage,
   }) = _BillingStatusEntity;

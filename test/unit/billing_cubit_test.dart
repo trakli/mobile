@@ -32,11 +32,14 @@ class _MockGetOfferingPrices extends Mock implements GetOfferingPricesUseCase {}
 BillingStatusEntity _status({
   bool paidAccess = false,
   String status = 'free',
+  bool hasBillingAccount = false,
+  String? manageUrl,
 }) {
   return BillingStatusEntity(
     paidAccess: paidAccess,
-    hasBillingAccount: false,
+    hasBillingAccount: hasBillingAccount,
     status: status,
+    manageUrl: manageUrl,
     limits: const BillingLimitsEntity(wallets: 2, categories: 5),
     aiUsage: const AiUsageEntity(used: 0, allowance: 0, remaining: 0),
   );
@@ -150,18 +153,38 @@ void main() {
       expect(cubit.state.failure.hasError, isTrue);
       expect(cubit.state.status, isNull);
     });
+
+    test('keeps store premium when billing status is unavailable', () async {
+      when(() => getStatus(any()))
+          .thenAnswer((_) async => const Left(Failure.notFound()));
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.isLoading, isFalse);
+      expect(cubit.state.failure.hasError, isFalse);
+      expect(cubit.state.status!.paidAccess, isTrue);
+    });
   });
 
   group('purchasePlan', () {
-    test('marks the purchase complete and refreshes status', () async {
-      when(() => purchasePlan(any())).thenAnswer((_) async => const Right(true));
+    test('marks the purchase complete and polls until server paid access',
+        () async {
+      when(() => purchasePlan(any()))
+          .thenAnswer((_) async => const Right(true));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
 
       final cubit = buildCubit();
       await cubit.purchasePlan(plan: 'yearly');
 
       expect(cubit.state.isPurchasing, isFalse);
       expect(cubit.state.purchaseCompleted, isTrue);
-      verify(() => getStatus(any())).called(1);
+      expect(cubit.state.isSyncingStatus, isFalse);
+      expect(cubit.state.status!.paidAccess, isTrue);
+      verify(() => getStatus(any())).called(greaterThanOrEqualTo(1));
       final params =
           verify(() => purchasePlan(captureAny())).captured.single
               as PurchasePlanUseCaseParams;
@@ -178,6 +201,8 @@ void main() {
 
       expect(cubit.state.purchaseCompleted, isFalse);
       expect(cubit.state.failure.hasError, isFalse);
+      // Non-premium purchase falls back to a single load(), not the poll loop.
+      verify(() => getStatus(any())).called(1);
     });
 
     test('reports a cancelled purchase as a failure and clears the spinner',
@@ -201,7 +226,11 @@ void main() {
       await cubit.purchasePlan(plan: 'monthly');
       expect(cubit.state.failure.hasError, isTrue);
 
-      when(() => purchasePlan(any())).thenAnswer((_) async => const Right(true));
+      when(() => purchasePlan(any()))
+          .thenAnswer((_) async => const Right(true));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
       await cubit.purchasePlan(plan: 'monthly');
 
       expect(cubit.state.failure.hasError, isFalse);
@@ -210,15 +239,19 @@ void main() {
   });
 
   group('restorePurchases', () {
-    test('refreshes status after a successful restore', () async {
+    test('polls status after a successful restore', () async {
       when(() => restorePurchases(any()))
           .thenAnswer((_) async => const Right(true));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
 
       final cubit = buildCubit();
       await cubit.restorePurchases();
 
       expect(cubit.state.isPurchasing, isFalse);
-      verify(() => getStatus(any())).called(1);
+      expect(cubit.state.isSyncingStatus, isFalse);
+      verify(() => getStatus(any())).called(greaterThanOrEqualTo(1));
     });
 
     test('keeps the failure in state when restoring fails', () async {
@@ -352,17 +385,21 @@ void main() {
   });
 
   group('onAppResumed', () {
-    test('refreshes status after returning from a redirect', () async {
+    test('polls status after returning from a redirect', () async {
       when(() => createPortal(any()))
           .thenAnswer((_) async => const Right('https://portal.test/p/1'));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
 
       final cubit = buildCubit();
       await cubit.openPortal();
       await cubit.onAppResumed();
 
       // The webhook is the source of truth, so coming back must re-read status.
-      verify(() => getStatus(any())).called(1);
+      verify(() => getStatus(any())).called(greaterThanOrEqualTo(1));
       expect(cubit.state.awaitingReturn, isFalse);
+      expect(cubit.state.isSyncingStatus, isFalse);
     });
 
     test('does nothing when the user was never sent to a redirect', () async {
@@ -375,13 +412,119 @@ void main() {
     test('only refreshes once per redirect', () async {
       when(() => createPortal(any()))
           .thenAnswer((_) async => const Right('https://portal.test/p/1'));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
 
       final cubit = buildCubit();
       await cubit.openPortal();
       await cubit.onAppResumed();
+      clearInteractions(getStatus);
       await cubit.onAppResumed();
 
-      verify(() => getStatus(any())).called(1);
+      verifyNever(() => getStatus(any()));
+    });
+  });
+
+  group('refreshUntilPaid', () {
+    test('stops polling once the server reports paid access', () async {
+      var calls = 0;
+      when(() => getStatus(any())).thenAnswer((_) async {
+        calls++;
+        if (calls < 3) return Right(_status());
+        return Right(_status(paidAccess: true, status: 'active'));
+      });
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.refreshUntilPaid(delay: Duration.zero);
+
+      expect(calls, 3);
+      expect(cubit.state.isSyncingStatus, isFalse);
+      expect(cubit.state.status!.paidAccess, isTrue);
+      // Server truth wins — no optimistic merge once paidAccess is true.
+      expect(cubit.state.status!.status, 'active');
+    });
+
+    test('clears the syncing flag after exhausting attempts', () async {
+      when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.refreshUntilPaid(maxAttempts: 2, delay: Duration.zero);
+
+      expect(cubit.state.isSyncingStatus, isFalse);
+      // Optimistic bridge while the webhook lags.
+      expect(cubit.state.status!.paidAccess, isTrue);
+      verify(() => getStatus(any())).called(2);
+    });
+
+    test('does not raise a failure when status polling fails but store is premium',
+        () async {
+      when(() => getStatus(any()))
+          .thenAnswer((_) async => const Left(Failure.notFound()));
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.refreshUntilPaid(maxAttempts: 2, delay: Duration.zero);
+
+      expect(cubit.state.isSyncingStatus, isFalse);
+      expect(cubit.state.failure.hasError, isFalse);
+      expect(cubit.state.status!.paidAccess, isTrue);
+    });
+  });
+
+  group('openManage', () {
+    test('prefers the store manage_url over the Stripe portal', () async {
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(
+          paidAccess: true,
+          status: 'active',
+          hasBillingAccount: true,
+          manageUrl: 'https://apps.apple.com/account/subscriptions',
+        )),
+      );
+
+      final cubit = buildCubit();
+      await cubit.load();
+      await cubit.openManage();
+
+      expect(
+        cubit.state.redirectUrl,
+        'https://apps.apple.com/account/subscriptions',
+      );
+      verifyNever(() => createPortal(any()));
+    });
+
+    test('falls back to the Stripe portal when manage_url is absent', () async {
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(
+          paidAccess: true,
+          status: 'active',
+          hasBillingAccount: true,
+        )),
+      );
+      when(() => createPortal(any()))
+          .thenAnswer((_) async => const Right('https://portal.test/p/1'));
+
+      final cubit = buildCubit();
+      await cubit.load();
+      await cubit.openManage();
+
+      expect(cubit.state.redirectUrl, 'https://portal.test/p/1');
+      verify(() => createPortal(any())).called(1);
+    });
+
+    test('reports manageUnavailable when neither path is available', () async {
+      when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
+
+      final cubit = buildCubit();
+      await cubit.load();
+      await cubit.openManage();
+
+      expect(cubit.state.redirectUrl, isNull);
+      expect(cubit.state.failure.hasError, isTrue);
+      verifyNever(() => createPortal(any()));
     });
   });
 }

@@ -1244,5 +1244,16 @@ abstract class  LocaleKeys {
   static const premiumFeaturePremiumSupport = 'premiumFeaturePremiumSupport';
   static const intervalMonth = 'intervalMonth';
   static const intervalYear = 'intervalYear';
+  static const bankConnectionsLimit = 'bankConnectionsLimit';
+  static const changePlan = 'changePlan';
+  static const changePlanDescription = 'changePlanDescription';
+  static const changePlanHint = 'changePlanHint';
+  static const manageInAppStore = 'manageInAppStore';
+  static const manageUnavailable = 'manageUnavailable';
+  static const paymentSyncing = 'paymentSyncing';
+  static const planActions = 'planActions';
+  static const planLimits = 'planLimits';
+  static const refreshStatusHint = 'refreshStatusHint';
+  static const restorePurchasesHint = 'restorePurchasesHint';
 
 }

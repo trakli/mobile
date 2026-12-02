@@ -45,22 +45,47 @@ Use **Secrets** for sensitive values; use **Variables** for non-sensitive identi
 
 Public SDK keys are safe to embed in the client binary, but **store keys (`appl_` / `goog_`) must not be committed**. CI injects them into `dart_defines/*.json` via `scripts/inject_revenuecat_dart_defines.sh` before Fastlane builds. Local development/staging dart_defines keep the Test Store `test_…` key only.
 
+**Policy:** staging (`.stg`) is for release QA. Real store purchases are tested on the **production** package/bundle via **Production Store Testing** (`deploy-with-fastlane.yaml`): iOS → TestFlight, Android → Play Internal (`appl_` / `goog_` production keys). Staging Android App Distribution uses Test Store, not a separate Play catalog for `.stg`.
+
+### How to ship a build for real IAP testing
+
+1. Actions → **Production Store Testing (TestFlight + Play Internal)** → Run workflow.
+2. Choose `both`, `ios`, or `android`.
+3. Wait for:
+   - **iOS:** build appears in App Store Connect → TestFlight (production app `com.whilesmart.trakli`).
+   - **Android:** AAB lands on Play Console → Testing → Internal testing (`com.whilesmart.trakli`), status `completed` so licensed testers can install.
+4. Install from TestFlight / Internal testing opt-in link and exercise purchases (sandbox Apple ID / Play license testers).
+
+If Play rejects non-draft uploads on a still-draft listing, re-run Android with repo variable/secret override is not required in normal use; set env `PLAY_RELEASE_STATUS=draft` on the Android job only as a temporary workaround.
+
+There are **5** RevenueCat public SDK keys in project `projd9d28b89` (one per RC app):
+
+| RC app | Bundle / package | Key prefix |
+|---|---|---|
+| Test Store | (debug / staging App Distribution) | `test_…` |
+| Trakli Android | `com.whilesmart.trakli` | `goog_…` |
+| Trakli Android Staging | `com.whilesmart.trakli.stg` | `goog_…` (optional; unused while Play IAP is tested on prod) |
+| Trakli iOS | `com.whilesmart.trakli` | `appl_…` |
+| Trakli iOS Staging | `com.whilesmart.trakli.stg` | `appl_…` |
+
 | Name | Type | Used by | Description |
 |------|------|---------|-------------|
-| `REVENUECAT_API_KEY_IOS_PRODUCTION` | Secret | deploy-with-fastlane (iOS + Android prod) | Production iOS public key (`appl_…`). |
-| `REVENUECAT_API_KEY_ANDROID_PRODUCTION` | Secret | deploy-with-fastlane (iOS + Android prod) | Production Android public key (`goog_…`). |
-| `REVENUECAT_API_KEY_IOS_STAGING` | Secret | staging-distribute (iOS TestFlight) | Staging iOS public key (`appl_…`). |
+| `REVENUECAT_API_KEY_IOS_PRODUCTION` | Secret | deploy-with-fastlane | Production iOS public key (`appl_…`). |
+| `REVENUECAT_API_KEY_ANDROID_PRODUCTION` | Secret | deploy-with-fastlane / Play Internal | Production Android public key (`goog_…`). |
+| `REVENUECAT_API_KEY_IOS_STAGING` | Secret | staging-distribute (iOS TestFlight) | Staging iOS public key (`appl_…` for `.stg`). |
+| `REVENUECAT_API_KEY_ANDROID_STAGING` | Secret | optional | Staging Android `goog_…`; not required if Play IAP is only tested on prod. |
 
 ### Flavor → key matrix
 
 | Build / workflow | Flavor | Mode | Key |
 |---|---|---|---|
-| Local `mobile:development` | development | debug | Test Store `test_…` (`dart_defines/development.json`) |
-| Local `mobile:staging` | staging | debug | Test Store `test_…` (`dart_defines/staging.json`) |
-| Staging Android → Firebase (`staging-distribute` + `release_play_store_using_firebase`) | staging | **debug** | Test Store `test_…` |
-| Staging iOS → TestFlight (`release_testflight_staging`) | staging | release | `REVENUECAT_API_KEY_IOS_STAGING` |
-| Prod Android → Play (`release_play_store`) | production | release | `REVENUECAT_API_KEY_ANDROID_PRODUCTION` |
-| Prod iOS → App Store / TestFlight (`release_app_store`) | production | release | `REVENUECAT_API_KEY_IOS_PRODUCTION` |
+| Local `mobile:development` | development | debug | Test Store `test_…` |
+| Local / Firebase staging Android | staging | **debug** | Test Store `test_…` |
+| Staging iOS → TestFlight | staging | release | `REVENUECAT_API_KEY_IOS_STAGING` |
+| Production Store Testing → Play Internal | production | release | `REVENUECAT_API_KEY_ANDROID_PRODUCTION` |
+| Production Store Testing → TestFlight | production | release | `REVENUECAT_API_KEY_IOS_PRODUCTION` |
+| Tag release Android (`release.yaml`) | production | release | `REVENUECAT_API_KEY_ANDROID_PRODUCTION` |
+| Tag release iOS (`release.yaml`) | production | release | `REVENUECAT_API_KEY_IOS_PRODUCTION` |
 
 Release builds refuse a `test_…` key (Fastlane pre-check + runtime guard in `configureRevenueCat`).
 
@@ -84,6 +109,7 @@ Release builds refuse a `test_…` key (Fastlane pre-check + runtime guard in `c
 - `REVENUECAT_API_KEY_IOS_PRODUCTION`
 - `REVENUECAT_API_KEY_ANDROID_PRODUCTION`
 - `REVENUECAT_API_KEY_IOS_STAGING`
+- `REVENUECAT_API_KEY_ANDROID_STAGING` (optional; not used for current staging Android path)
 
 **Variables (Actions → Variables):**
 

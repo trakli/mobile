@@ -27,7 +27,7 @@ env:
 jobs:
   android:
     name: Android (Staging → Firebase)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     if: contains(github.event.inputs.platforms, 'android') || github.event.inputs.platforms == 'both'
 
     steps:
@@ -79,7 +79,7 @@ jobs:
           storeFile=../key.jks
           EOF
 
-      - name: Use Test Store RevenueCat keys (debug Firebase staging)
+      - name: Use Test Store RevenueCat keys (staging App Distribution)
         run: bash scripts/inject_revenuecat_dart_defines.sh staging-android
 
       - name: Distribute to Firebase App Distribution

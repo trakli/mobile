@@ -9,6 +9,10 @@ class BillingState with _$BillingState {
     required bool isPurchasing,
     required bool purchaseCompleted,
     required bool awaitingReturn,
+
+    /// True while polling `billing/status` for server `paid_access` after a
+    /// store purchase/restore (or Stripe return).
+    required bool isSyncingStatus,
     required String? redirectUrl,
     required Failure failure,
     required bool isLoadingOfferings,
@@ -24,6 +28,7 @@ class BillingState with _$BillingState {
         isPurchasing: false,
         purchaseCompleted: false,
         awaitingReturn: false,
+        isSyncingStatus: false,
         redirectUrl: null,
         failure: Failure.none(),
         isLoadingOfferings: false,

@@ -20,6 +20,12 @@ mixin _$BillingStatusEntity {
   bool get hasBillingAccount => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
   DateTime? get paidThrough => throw _privateConstructorUsedError;
+
+  /// Stable UUID from the server for RevenueCat `Purchases.logIn`.
+  String? get storeCustomerId => throw _privateConstructorUsedError;
+
+  /// Store subscription management URL when the user is on an app-store plan.
+  String? get manageUrl => throw _privateConstructorUsedError;
   BillingLimitsEntity get limits => throw _privateConstructorUsedError;
   AiUsageEntity get aiUsage => throw _privateConstructorUsedError;
 
@@ -41,6 +47,8 @@ abstract class $BillingStatusEntityCopyWith<$Res> {
       bool hasBillingAccount,
       String status,
       DateTime? paidThrough,
+      String? storeCustomerId,
+      String? manageUrl,
       BillingLimitsEntity limits,
       AiUsageEntity aiUsage});
 
@@ -67,6 +75,8 @@ class _$BillingStatusEntityCopyWithImpl<$Res, $Val extends BillingStatusEntity>
     Object? hasBillingAccount = null,
     Object? status = null,
     Object? paidThrough = freezed,
+    Object? storeCustomerId = freezed,
+    Object? manageUrl = freezed,
     Object? limits = null,
     Object? aiUsage = null,
   }) {
@@ -87,6 +97,14 @@ class _$BillingStatusEntityCopyWithImpl<$Res, $Val extends BillingStatusEntity>
           ? _value.paidThrough
           : paidThrough // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      storeCustomerId: freezed == storeCustomerId
+          ? _value.storeCustomerId
+          : storeCustomerId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manageUrl: freezed == manageUrl
+          ? _value.manageUrl
+          : manageUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
       limits: null == limits
           ? _value.limits
           : limits // ignore: cast_nullable_to_non_nullable
@@ -132,6 +150,8 @@ abstract class _$$BillingStatusEntityImplCopyWith<$Res>
       bool hasBillingAccount,
       String status,
       DateTime? paidThrough,
+      String? storeCustomerId,
+      String? manageUrl,
       BillingLimitsEntity limits,
       AiUsageEntity aiUsage});
 
@@ -158,6 +178,8 @@ class __$$BillingStatusEntityImplCopyWithImpl<$Res>
     Object? hasBillingAccount = null,
     Object? status = null,
     Object? paidThrough = freezed,
+    Object? storeCustomerId = freezed,
+    Object? manageUrl = freezed,
     Object? limits = null,
     Object? aiUsage = null,
   }) {
@@ -178,6 +200,14 @@ class __$$BillingStatusEntityImplCopyWithImpl<$Res>
           ? _value.paidThrough
           : paidThrough // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      storeCustomerId: freezed == storeCustomerId
+          ? _value.storeCustomerId
+          : storeCustomerId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manageUrl: freezed == manageUrl
+          ? _value.manageUrl
+          : manageUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
       limits: null == limits
           ? _value.limits
           : limits // ignore: cast_nullable_to_non_nullable
@@ -198,6 +228,8 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
       required this.hasBillingAccount,
       required this.status,
       this.paidThrough,
+      this.storeCustomerId,
+      this.manageUrl,
       required this.limits,
       required this.aiUsage});
 
@@ -209,6 +241,14 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
   final String status;
   @override
   final DateTime? paidThrough;
+
+  /// Stable UUID from the server for RevenueCat `Purchases.logIn`.
+  @override
+  final String? storeCustomerId;
+
+  /// Store subscription management URL when the user is on an app-store plan.
+  @override
+  final String? manageUrl;
   @override
   final BillingLimitsEntity limits;
   @override
@@ -216,7 +256,7 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
 
   @override
   String toString() {
-    return 'BillingStatusEntity(paidAccess: $paidAccess, hasBillingAccount: $hasBillingAccount, status: $status, paidThrough: $paidThrough, limits: $limits, aiUsage: $aiUsage)';
+    return 'BillingStatusEntity(paidAccess: $paidAccess, hasBillingAccount: $hasBillingAccount, status: $status, paidThrough: $paidThrough, storeCustomerId: $storeCustomerId, manageUrl: $manageUrl, limits: $limits, aiUsage: $aiUsage)';
   }
 
   @override
@@ -231,13 +271,17 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.paidThrough, paidThrough) ||
                 other.paidThrough == paidThrough) &&
+            (identical(other.storeCustomerId, storeCustomerId) ||
+                other.storeCustomerId == storeCustomerId) &&
+            (identical(other.manageUrl, manageUrl) ||
+                other.manageUrl == manageUrl) &&
             (identical(other.limits, limits) || other.limits == limits) &&
             (identical(other.aiUsage, aiUsage) || other.aiUsage == aiUsage));
   }
 
   @override
   int get hashCode => Object.hash(runtimeType, paidAccess, hasBillingAccount,
-      status, paidThrough, limits, aiUsage);
+      status, paidThrough, storeCustomerId, manageUrl, limits, aiUsage);
 
   /// Create a copy of BillingStatusEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -255,6 +299,8 @@ abstract class _BillingStatusEntity implements BillingStatusEntity {
       required final bool hasBillingAccount,
       required final String status,
       final DateTime? paidThrough,
+      final String? storeCustomerId,
+      final String? manageUrl,
       required final BillingLimitsEntity limits,
       required final AiUsageEntity aiUsage}) = _$BillingStatusEntityImpl;
 
@@ -266,6 +312,14 @@ abstract class _BillingStatusEntity implements BillingStatusEntity {
   String get status;
   @override
   DateTime? get paidThrough;
+
+  /// Stable UUID from the server for RevenueCat `Purchases.logIn`.
+  @override
+  String? get storeCustomerId;
+
+  /// Store subscription management URL when the user is on an app-store plan.
+  @override
+  String? get manageUrl;
   @override
   BillingLimitsEntity get limits;
   @override

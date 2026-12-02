@@ -15,9 +15,13 @@ import 'package:trakli/presentation/utils/subscription_tile.dart';
 class PremiumDialog extends StatefulWidget {
   final SubscriptionEntity subscription;
 
+  /// When true, copy is for switching monthly ↔ yearly while already premium.
+  final bool isPlanChange;
+
   const PremiumDialog({
     super.key,
     required this.subscription,
+    this.isPlanChange = false,
   });
 
   @override
@@ -67,6 +71,7 @@ class _PremiumDialogState extends State<PremiumDialog> {
               AppNavigator.pop(context);
               showSnackBar(
                 message: LocaleKeys.purchaseSuccess.tr(),
+                isSuccess: true,
                 borderRadius: 8.r,
               );
               return;
@@ -85,7 +90,9 @@ class _PremiumDialogState extends State<PremiumDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    widget.subscription.overview.title,
+                    widget.isPlanChange
+                        ? LocaleKeys.changePlan.tr()
+                        : widget.subscription.overview.title,
                     style: TextStyle(
                       fontSize: 24.sp,
                       color: neutralN700,
@@ -128,13 +135,23 @@ class _PremiumDialogState extends State<PremiumDialog> {
               );
             }
 
+            final title = widget.isPlanChange
+                ? LocaleKeys.changePlan.tr()
+                : widget.subscription.overview.title;
+            final description = widget.isPlanChange
+                ? LocaleKeys.changePlanDescription.tr()
+                : widget.subscription.overview.description;
+            final confirmLabel = widget.isPlanChange
+                ? LocaleKeys.changePlan.tr()
+                : LocaleKeys.confirm.tr();
+
             return Column(
               spacing: 16.h,
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  widget.subscription.overview.title,
+                  title,
                   style: TextStyle(
                     fontSize: 24.sp,
                     color: neutralN700,
@@ -142,7 +159,7 @@ class _PremiumDialogState extends State<PremiumDialog> {
                   ),
                 ),
                 Text(
-                  widget.subscription.overview.description,
+                  description,
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: neutralN900,
@@ -214,7 +231,7 @@ class _PremiumDialogState extends State<PremiumDialog> {
                                   child:
                                       const CircularProgressIndicator.adaptive(),
                                 )
-                              : Text(LocaleKeys.confirm.tr()),
+                              : Text(confirmLabel),
                         ),
                       ),
                     ),

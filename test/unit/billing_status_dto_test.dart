@@ -7,6 +7,8 @@ void main() {
     bool hasBillingAccount = true,
     String status = 'active',
     String? paidThrough = '2026-12-31T23:59:59Z',
+    String? storeCustomerId = '4991a026-8093-49a1-9e56-08f5c680df97',
+    String? manageUrl,
     Map<String, dynamic>? limits,
     Map<String, dynamic>? aiUsage,
   }) {
@@ -15,6 +17,8 @@ void main() {
       'has_billing_account': hasBillingAccount,
       'status': status,
       'paid_through': paidThrough,
+      'store_customer_id': storeCustomerId,
+      'manage_url': manageUrl,
       'limits': limits ??
           {'wallets': 3, 'categories': 10, 'bank_connections': 1},
       'ai_usage': aiUsage ??
@@ -34,8 +38,19 @@ void main() {
       expect(dto.paidAccess, isTrue);
       expect(dto.hasBillingAccount, isTrue);
       expect(dto.status, 'active');
+      expect(dto.storeCustomerId, '4991a026-8093-49a1-9e56-08f5c680df97');
+      expect(dto.manageUrl, isNull);
       expect(dto.limits.bankConnections, 1);
       expect(dto.aiUsage.periodEnd, '2026-12-01T00:00:00Z');
+    });
+
+    test('maps store_customer_id onto the entity for RevenueCat logIn', () {
+      final entity = BillingStatusDto.fromJson(statusJson()).toEntity();
+
+      expect(
+        entity.storeCustomerId,
+        '4991a026-8093-49a1-9e56-08f5c680df97',
+      );
     });
 
     test('parses timestamps into DateTime on the entity', () {

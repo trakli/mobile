@@ -1242,5 +1242,16 @@
   "premiumFeatureYearlySavings": "Save with yearly billing",
   "premiumFeaturePremiumSupport": "Premium support",
   "intervalMonth": "month",
-  "intervalYear": "year"
+  "intervalYear": "year",
+  "bankConnectionsLimit": "Bank connections",
+  "changePlan": "Change plan",
+  "changePlanDescription": "Choose monthly or yearly. Your store account applies the change to your current subscription.",
+  "changePlanHint": "Switch between monthly and yearly. The store handles proration.",
+  "manageInAppStore": "Manage in app store",
+  "manageUnavailable": "No billing account or store subscription to manage yet. Restore purchases if you already paid.",
+  "paymentSyncing": "Confirming your purchase with the server…",
+  "planActions": "Manage plan",
+  "planLimits": "Included limits",
+  "refreshStatusHint": "Re-check premium status from the server. Use after a purchase or webhook delay.",
+  "restorePurchasesHint": "Ask the store for purchases already paid on this Google/Apple account and link them here."
 }

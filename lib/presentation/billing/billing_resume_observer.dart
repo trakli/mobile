@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/gen/translations/locale_keys.g.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/utils/helpers.dart'
     show openUrl, showSnackBar;

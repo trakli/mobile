@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -11,6 +12,7 @@ import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart'
 import 'package:trakli/domain/usecases/billing/has_premium_entitlement_usecase.dart';
 import 'package:trakli/domain/usecases/billing/purchase_plan_usecase.dart';
 import 'package:trakli/domain/usecases/billing/restore_purchases_usecase.dart';
+import 'package:trakli/gen/translations/locale_keys.g.dart';
 
 part 'billing_cubit.freezed.dart';
 part 'billing_state.dart';
@@ -42,7 +44,22 @@ class BillingCubit extends Cubit<BillingState> {
     final storePremium = premiumResult.fold((_) => false, (v) => v);
 
     result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
+      (failure) {
+        // Store entitlement can still drive the UI when billing/status is
+        // unavailable (e.g. production API without the cloud/billing routes).
+        if (storePremium) {
+          emit(state.copyWith(
+            isLoading: false,
+            status: _mergePremium(
+              state.status ?? _storeOnlyPremiumStatus(),
+              storePremium,
+            ),
+            failure: const Failure.none(),
+          ));
+          return;
+        }
+        emit(state.copyWith(isLoading: false, failure: failure));
+      },
       (status) => emit(state.copyWith(
         isLoading: false,
         status: _mergePremium(status, storePremium),
@@ -51,12 +68,98 @@ class BillingCubit extends Cubit<BillingState> {
     );
   }
 
+  /// Brief optimistic bridge: local RC premium while the webhook lags.
+  /// Once the server reports [BillingStatusEntity.paidAccess], that wins.
   BillingStatusEntity _mergePremium(
     BillingStatusEntity status,
     bool storePremium,
   ) {
     if (!storePremium || status.paidAccess) return status;
     return status.copyWith(paidAccess: true, status: 'active');
+  }
+
+  /// Minimal status used when RevenueCat says premium but the server status
+  /// endpoint is missing/failing.
+  BillingStatusEntity _storeOnlyPremiumStatus() {
+    return const BillingStatusEntity(
+      paidAccess: true,
+      hasBillingAccount: false,
+      status: 'active',
+      limits: BillingLimitsEntity(),
+      aiUsage: AiUsageEntity(used: 0, allowance: 0, remaining: 0),
+    );
+  }
+
+  /// Re-fetches billing status until the server reports paid access, or
+  /// [maxAttempts] is exhausted. Uses local RC premium only as a temporary UI
+  /// bridge while [BillingState.isSyncingStatus] is true.
+  Future<void> refreshUntilPaid({
+    int maxAttempts = 5,
+    Duration delay = const Duration(milliseconds: 1500),
+  }) async {
+    emit(state.copyWith(
+      isSyncingStatus: true,
+      failure: const Failure.none(),
+    ));
+
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      if (attempt > 0) {
+        await Future<void>.delayed(delay);
+      }
+      if (isClosed) return;
+
+      final result = await _getStatus(NoParams());
+      final premiumResult = await _hasPremium(NoParams());
+      final storePremium = premiumResult.fold((_) => false, (v) => v);
+
+      final settled = result.fold(
+        (failure) {
+          if (attempt == maxAttempts - 1) {
+            // Keep store-premium UI quiet when status polling fails (404/network).
+            if (storePremium) {
+              emit(state.copyWith(
+                isSyncingStatus: false,
+                isLoading: false,
+                status: _mergePremium(
+                  state.status ?? _storeOnlyPremiumStatus(),
+                  storePremium,
+                ),
+                failure: const Failure.none(),
+              ));
+            } else {
+              emit(state.copyWith(
+                isSyncingStatus: false,
+                isLoading: false,
+                failure: failure,
+              ));
+            }
+          }
+          return false;
+        },
+        (status) {
+          if (status.paidAccess) {
+            emit(state.copyWith(
+              isSyncingStatus: false,
+              isLoading: false,
+              status: status,
+              failure: const Failure.none(),
+            ));
+            return true;
+          }
+          emit(state.copyWith(
+            isLoading: false,
+            status: _mergePremium(status, storePremium),
+            failure: const Failure.none(),
+          ));
+          return false;
+        },
+      );
+      if (settled) return;
+    }
+
+    if (!isClosed) {
+      emit(state.copyWith(isSyncingStatus: false));
+    }
   }
 
   /// Loads store prices from RevenueCat `offerings.current`.
@@ -104,7 +207,11 @@ class BillingCubit extends Cubit<BillingState> {
           isPurchasing: false,
           purchaseCompleted: isPremium,
         ));
-        await load();
+        if (isPremium) {
+          await refreshUntilPaid();
+        } else {
+          await load();
+        }
       },
     );
   }
@@ -118,7 +225,7 @@ class BillingCubit extends Cubit<BillingState> {
       },
       (_) async {
         emit(state.copyWith(isPurchasing: false));
-        await load();
+        await refreshUntilPaid();
       },
     );
   }
@@ -162,14 +269,38 @@ class BillingCubit extends Cubit<BillingState> {
     );
   }
 
+  /// Prefers store [BillingStatusEntity.manageUrl], then Stripe portal.
+  Future<void> openManage() async {
+    final status = state.status;
+    if (status == null) return;
+
+    final manageUrl = status.manageUrl;
+    if (manageUrl != null && manageUrl.isNotEmpty) {
+      emit(state.copyWith(
+        failure: const Failure.none(),
+        redirectUrl: manageUrl,
+      ));
+      return;
+    }
+
+    if (status.hasBillingAccount) {
+      await openPortal();
+      return;
+    }
+
+    emit(state.copyWith(
+      failure: Failure.badRequest(error: LocaleKeys.manageUnavailable.tr()),
+    ));
+  }
+
   /// Call once the UI has launched [BillingState.redirectUrl].
   void redirectHandled() => emit(state.copyWith(redirectUrl: null));
 
   /// The app came back to the foreground. If the user had just been sent to
-  /// Stripe, refresh: the webhook is the source of truth, not the redirect.
+  /// Stripe, poll until server paid access catches up.
   Future<void> onAppResumed() async {
     if (!state.awaitingReturn) return;
     emit(state.copyWith(awaitingReturn: false));
-    await load();
+    await refreshUntilPaid();
   }
 }

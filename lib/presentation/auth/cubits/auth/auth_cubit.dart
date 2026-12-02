@@ -52,9 +52,7 @@ class AuthCubit extends Cubit<AuthState> {
             (user) {
               emit(AuthState.authenticated(user));
               _setUserContext(user);
-              unawaited(_identifyPurchasesUser(
-                IdentifyPurchasesUserParams(appUserId: '${user.id}'),
-              ));
+              unawaited(_identifyPurchasesUser(NoParams()));
             },
           );
           break;

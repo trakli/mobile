@@ -11,6 +11,8 @@ class BillingStatusDto with _$BillingStatusDto {
     @JsonKey(name: 'has_billing_account') required bool hasBillingAccount,
     required String status,
     @JsonKey(name: 'paid_through') String? paidThrough,
+    @JsonKey(name: 'store_customer_id') String? storeCustomerId,
+    @JsonKey(name: 'manage_url') String? manageUrl,
     required BillingLimitsDto limits,
     @JsonKey(name: 'ai_usage') required AiUsageDto aiUsage,
   }) = _BillingStatusDto;
@@ -26,6 +28,8 @@ class BillingStatusDto with _$BillingStatusDto {
         status: status,
         paidThrough:
             paidThrough == null ? null : DateTime.tryParse(paidThrough!),
+        storeCustomerId: storeCustomerId,
+        manageUrl: manageUrl,
         limits: limits.toEntity(),
         aiUsage: aiUsage.toEntity(),
       );

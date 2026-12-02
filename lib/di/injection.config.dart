@@ -460,8 +460,6 @@ _i174.GetIt $initGetIt(
       () => _i832.GetOfferingPricesUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i412.PurchasePlanUseCase>(
       () => _i412.PurchasePlanUseCase(gh<_i193.PurchasesRepository>()));
-  gh.factory<_i118.IdentifyPurchasesUserUseCase>(() =>
-      _i118.IdentifyPurchasesUserUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i813.LogoutPurchasesUserUseCase>(
       () => _i813.LogoutPurchasesUserUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i851.RestorePurchasesUseCase>(
@@ -682,6 +680,11 @@ _i174.GetIt $initGetIt(
       () => _i161.BudgetPeriodStateSyncHandler(
             gh<_i704.AppDatabase>(),
             gh<_i760.BudgetRemoteDataSource>(),
+          ));
+  gh.factory<_i118.IdentifyPurchasesUserUseCase>(
+      () => _i118.IdentifyPurchasesUserUseCase(
+            gh<_i134.BillingRepository>(),
+            gh<_i193.PurchasesRepository>(),
           ));
   gh.factory<_i26.GetFinancialPositionUseCase>(() =>
       _i26.GetFinancialPositionUseCase(

@@ -1242,5 +1242,16 @@
   "premiumFeatureYearlySavings": "Risparmia con la fatturazione annuale",
   "premiumFeaturePremiumSupport": "Supporto premium",
   "intervalMonth": "mese",
-  "intervalYear": "anno"
+  "intervalYear": "anno",
+  "bankConnectionsLimit": "Connessioni bancarie",
+  "changePlan": "Cambia piano",
+  "changePlanDescription": "Scegli mensile o annuale. Il tuo account dello store applica la modifica all'abbonamento attuale.",
+  "changePlanHint": "Passa tra mensile e annuale. Lo store gestisce il prorata.",
+  "manageInAppStore": "Gestisci nell'app store",
+  "manageUnavailable": "Nessun account di fatturazione o abbonamento dello store da gestire. Ripristina gli acquisti se hai già pagato.",
+  "paymentSyncing": "Conferma dell'acquisto con il server in corso…",
+  "planActions": "Gestisci piano",
+  "planLimits": "Limiti inclusi",
+  "refreshStatusHint": "Ricontrolla lo stato Premium dal server. Usalo dopo un acquisto o un ritardo del webhook.",
+  "restorePurchasesHint": "Chiede allo store gli acquisti già pagati con questo account Google/Apple e li collega qui."
 }

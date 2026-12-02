@@ -22,6 +22,10 @@ mixin _$BillingState {
   bool get isPurchasing => throw _privateConstructorUsedError;
   bool get purchaseCompleted => throw _privateConstructorUsedError;
   bool get awaitingReturn => throw _privateConstructorUsedError;
+
+  /// True while polling `billing/status` for server `paid_access` after a
+  /// store purchase/restore (or Stripe return).
+  bool get isSyncingStatus => throw _privateConstructorUsedError;
   String? get redirectUrl => throw _privateConstructorUsedError;
   Failure get failure => throw _privateConstructorUsedError;
   bool get isLoadingOfferings => throw _privateConstructorUsedError;
@@ -49,6 +53,7 @@ abstract class $BillingStateCopyWith<$Res> {
       bool isPurchasing,
       bool purchaseCompleted,
       bool awaitingReturn,
+      bool isSyncingStatus,
       String? redirectUrl,
       Failure failure,
       bool isLoadingOfferings,
@@ -81,6 +86,7 @@ class _$BillingStateCopyWithImpl<$Res, $Val extends BillingState>
     Object? isPurchasing = null,
     Object? purchaseCompleted = null,
     Object? awaitingReturn = null,
+    Object? isSyncingStatus = null,
     Object? redirectUrl = freezed,
     Object? failure = null,
     Object? isLoadingOfferings = null,
@@ -112,6 +118,10 @@ class _$BillingStateCopyWithImpl<$Res, $Val extends BillingState>
       awaitingReturn: null == awaitingReturn
           ? _value.awaitingReturn
           : awaitingReturn // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSyncingStatus: null == isSyncingStatus
+          ? _value.isSyncingStatus
+          : isSyncingStatus // ignore: cast_nullable_to_non_nullable
               as bool,
       redirectUrl: freezed == redirectUrl
           ? _value.redirectUrl
@@ -180,6 +190,7 @@ abstract class _$$BillingStateImplCopyWith<$Res>
       bool isPurchasing,
       bool purchaseCompleted,
       bool awaitingReturn,
+      bool isSyncingStatus,
       String? redirectUrl,
       Failure failure,
       bool isLoadingOfferings,
@@ -212,6 +223,7 @@ class __$$BillingStateImplCopyWithImpl<$Res>
     Object? isPurchasing = null,
     Object? purchaseCompleted = null,
     Object? awaitingReturn = null,
+    Object? isSyncingStatus = null,
     Object? redirectUrl = freezed,
     Object? failure = null,
     Object? isLoadingOfferings = null,
@@ -243,6 +255,10 @@ class __$$BillingStateImplCopyWithImpl<$Res>
       awaitingReturn: null == awaitingReturn
           ? _value.awaitingReturn
           : awaitingReturn // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSyncingStatus: null == isSyncingStatus
+          ? _value.isSyncingStatus
+          : isSyncingStatus // ignore: cast_nullable_to_non_nullable
               as bool,
       redirectUrl: freezed == redirectUrl
           ? _value.redirectUrl
@@ -282,6 +298,7 @@ class _$BillingStateImpl implements _BillingState {
       required this.isPurchasing,
       required this.purchaseCompleted,
       required this.awaitingReturn,
+      required this.isSyncingStatus,
       required this.redirectUrl,
       required this.failure,
       required this.isLoadingOfferings,
@@ -301,6 +318,11 @@ class _$BillingStateImpl implements _BillingState {
   final bool purchaseCompleted;
   @override
   final bool awaitingReturn;
+
+  /// True while polling `billing/status` for server `paid_access` after a
+  /// store purchase/restore (or Stripe return).
+  @override
+  final bool isSyncingStatus;
   @override
   final String? redirectUrl;
   @override
@@ -316,7 +338,7 @@ class _$BillingStateImpl implements _BillingState {
 
   @override
   String toString() {
-    return 'BillingState(status: $status, isLoading: $isLoading, isRedirecting: $isRedirecting, isPurchasing: $isPurchasing, purchaseCompleted: $purchaseCompleted, awaitingReturn: $awaitingReturn, redirectUrl: $redirectUrl, failure: $failure, isLoadingOfferings: $isLoadingOfferings, offeringsUnavailable: $offeringsUnavailable, monthlyPrice: $monthlyPrice, yearlyPrice: $yearlyPrice)';
+    return 'BillingState(status: $status, isLoading: $isLoading, isRedirecting: $isRedirecting, isPurchasing: $isPurchasing, purchaseCompleted: $purchaseCompleted, awaitingReturn: $awaitingReturn, isSyncingStatus: $isSyncingStatus, redirectUrl: $redirectUrl, failure: $failure, isLoadingOfferings: $isLoadingOfferings, offeringsUnavailable: $offeringsUnavailable, monthlyPrice: $monthlyPrice, yearlyPrice: $yearlyPrice)';
   }
 
   @override
@@ -335,6 +357,8 @@ class _$BillingStateImpl implements _BillingState {
                 other.purchaseCompleted == purchaseCompleted) &&
             (identical(other.awaitingReturn, awaitingReturn) ||
                 other.awaitingReturn == awaitingReturn) &&
+            (identical(other.isSyncingStatus, isSyncingStatus) ||
+                other.isSyncingStatus == isSyncingStatus) &&
             (identical(other.redirectUrl, redirectUrl) ||
                 other.redirectUrl == redirectUrl) &&
             (identical(other.failure, failure) || other.failure == failure) &&
@@ -357,6 +381,7 @@ class _$BillingStateImpl implements _BillingState {
       isPurchasing,
       purchaseCompleted,
       awaitingReturn,
+      isSyncingStatus,
       redirectUrl,
       failure,
       isLoadingOfferings,
@@ -381,6 +406,7 @@ abstract class _BillingState implements BillingState {
       required final bool isPurchasing,
       required final bool purchaseCompleted,
       required final bool awaitingReturn,
+      required final bool isSyncingStatus,
       required final String? redirectUrl,
       required final Failure failure,
       required final bool isLoadingOfferings,
@@ -400,6 +426,11 @@ abstract class _BillingState implements BillingState {
   bool get purchaseCompleted;
   @override
   bool get awaitingReturn;
+
+  /// True while polling `billing/status` for server `paid_access` after a
+  /// store purchase/restore (or Stripe return).
+  @override
+  bool get isSyncingStatus;
   @override
   String? get redirectUrl;
   @override

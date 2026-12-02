@@ -1242,5 +1242,16 @@
   "premiumFeatureYearlySavings": "Sparen Sie mit jährlicher Abrechnung",
   "premiumFeaturePremiumSupport": "Premium-Support",
   "intervalMonth": "Monat",
-  "intervalYear": "Jahr"
+  "intervalYear": "Jahr",
+  "bankConnectionsLimit": "Bankverbindungen",
+  "changePlan": "Plan wechseln",
+  "changePlanDescription": "Wähle monatlich oder jährlich. Dein Store-Konto wendet die Änderung auf dein aktuelles Abo an.",
+  "changePlanHint": "Zwischen monatlich und jährlich wechseln. Der Store übernimmt die anteilige Abrechnung.",
+  "manageInAppStore": "Im App Store verwalten",
+  "manageUnavailable": "Noch kein Abrechnungskonto oder Store-Abo zum Verwalten. Stelle Käufe wieder her, falls du bereits bezahlt hast.",
+  "paymentSyncing": "Kauf wird mit dem Server bestätigt…",
+  "planActions": "Plan verwalten",
+  "planLimits": "Enthaltene Limits",
+  "refreshStatusHint": "Premium-Status erneut vom Server laden. Nützlich nach einem Kauf oder Webhook-Verzögerung.",
+  "restorePurchasesHint": "Fragt den Store nach Käufen, die bereits mit diesem Google-/Apple-Konto bezahlt wurden, und verknüpft sie hier."
 }
