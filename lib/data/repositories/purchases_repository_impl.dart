@@ -77,6 +77,22 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
   }
 
   @override
+  Future<Either<Failure, String?>> getManagementUrl() async {
+    try {
+      final info = await Purchases.getCustomerInfo();
+      final url = info.managementURL;
+      if (url == null || url.isEmpty) {
+        return right(null);
+      }
+      return right(url);
+    } on PlatformException catch (e) {
+      return _mapPlatformException(e);
+    } catch (e) {
+      return left(Failure.serverError(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, StoreOfferingPrices>> getCurrentOfferingPrices() async {
     try {
       final offerings = await Purchases.getOfferings();
@@ -89,6 +105,9 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
       final prices = StoreOfferingPrices(
         monthlyPriceString: monthly?.storeProduct.priceString,
         yearlyPriceString: yearly?.storeProduct.priceString,
+        monthlyPrice: monthly?.storeProduct.price,
+        yearlyPrice: yearly?.storeProduct.price,
+        currencyCode: (yearly ?? monthly)?.storeProduct.currencyCode,
       );
       if (!prices.hasAnyPrice) {
         return left(const Failure.notFound());

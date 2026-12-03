@@ -9,6 +9,7 @@ import 'package:trakli/domain/usecases/billing/create_checkout_usecase.dart';
 import 'package:trakli/domain/usecases/billing/create_portal_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_billing_status_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart';
+import 'package:trakli/domain/usecases/billing/get_store_management_url_usecase.dart';
 import 'package:trakli/domain/usecases/billing/has_premium_entitlement_usecase.dart';
 import 'package:trakli/domain/usecases/billing/purchase_plan_usecase.dart';
 import 'package:trakli/domain/usecases/billing/restore_purchases_usecase.dart';
@@ -26,6 +27,7 @@ class BillingCubit extends Cubit<BillingState> {
   final RestorePurchasesUseCase _restorePurchases;
   final HasPremiumEntitlementUseCase _hasPremium;
   final GetOfferingPricesUseCase _getOfferingPrices;
+  final GetStoreManagementUrlUseCase _getStoreManagementUrl;
 
   BillingCubit(
     this._getStatus,
@@ -35,6 +37,7 @@ class BillingCubit extends Cubit<BillingState> {
     this._restorePurchases,
     this._hasPremium,
     this._getOfferingPrices,
+    this._getStoreManagementUrl,
   ) : super(BillingState.initial());
 
   Future<void> load() async {
@@ -42,6 +45,7 @@ class BillingCubit extends Cubit<BillingState> {
     final result = await _getStatus(NoParams());
     final premiumResult = await _hasPremium(NoParams());
     final storePremium = premiumResult.fold((_) => false, (v) => v);
+    final storeManageUrl = await _readStoreManageUrl();
 
     result.fold(
       (failure) {
@@ -50,9 +54,12 @@ class BillingCubit extends Cubit<BillingState> {
         if (storePremium) {
           emit(state.copyWith(
             isLoading: false,
-            status: _mergePremium(
-              state.status ?? _storeOnlyPremiumStatus(),
-              storePremium,
+            status: _withStoreManageUrl(
+              _mergePremium(
+                state.status ?? _storeOnlyPremiumStatus(),
+                storePremium,
+              ),
+              storeManageUrl,
             ),
             failure: const Failure.none(),
           ));
@@ -62,7 +69,10 @@ class BillingCubit extends Cubit<BillingState> {
       },
       (status) => emit(state.copyWith(
         isLoading: false,
-        status: _mergePremium(status, storePremium),
+        status: _withStoreManageUrl(
+          _mergePremium(status, storePremium),
+          storeManageUrl,
+        ),
         failure: const Failure.none(),
       )),
     );
@@ -76,6 +86,23 @@ class BillingCubit extends Cubit<BillingState> {
   ) {
     if (!storePremium || status.paidAccess) return status;
     return status.copyWith(paidAccess: true, status: 'active');
+  }
+
+  /// Prefer RevenueCat SDK [managementURL] over server `manage_url`.
+  BillingStatusEntity _withStoreManageUrl(
+    BillingStatusEntity status,
+    String? storeManageUrl,
+  ) {
+    if (storeManageUrl == null || storeManageUrl.isEmpty) return status;
+    return status.copyWith(manageUrl: storeManageUrl);
+  }
+
+  Future<String?> _readStoreManageUrl() async {
+    final result = await _getStoreManagementUrl(NoParams());
+    return result.fold((_) => null, (url) {
+      if (url == null || url.isEmpty) return null;
+      return url;
+    });
   }
 
   /// Minimal status used when RevenueCat says premium but the server status
@@ -111,6 +138,7 @@ class BillingCubit extends Cubit<BillingState> {
       final result = await _getStatus(NoParams());
       final premiumResult = await _hasPremium(NoParams());
       final storePremium = premiumResult.fold((_) => false, (v) => v);
+      final storeManageUrl = await _readStoreManageUrl();
 
       final settled = result.fold(
         (failure) {
@@ -120,9 +148,12 @@ class BillingCubit extends Cubit<BillingState> {
               emit(state.copyWith(
                 isSyncingStatus: false,
                 isLoading: false,
-                status: _mergePremium(
-                  state.status ?? _storeOnlyPremiumStatus(),
-                  storePremium,
+                status: _withStoreManageUrl(
+                  _mergePremium(
+                    state.status ?? _storeOnlyPremiumStatus(),
+                    storePremium,
+                  ),
+                  storeManageUrl,
                 ),
                 failure: const Failure.none(),
               ));
@@ -141,14 +172,17 @@ class BillingCubit extends Cubit<BillingState> {
             emit(state.copyWith(
               isSyncingStatus: false,
               isLoading: false,
-              status: status,
+              status: _withStoreManageUrl(status, storeManageUrl),
               failure: const Failure.none(),
             ));
             return true;
           }
           emit(state.copyWith(
             isLoading: false,
-            status: _mergePremium(status, storePremium),
+            status: _withStoreManageUrl(
+              _mergePremium(status, storePremium),
+              storeManageUrl,
+            ),
             failure: const Failure.none(),
           ));
           return false;
@@ -171,6 +205,9 @@ class BillingCubit extends Cubit<BillingState> {
       offeringsUnavailable: false,
       monthlyPrice: null,
       yearlyPrice: null,
+      yearlySavingsPercent: null,
+      yearlyPerMonthPrice: null,
+      currencyCode: null,
       failure: const Failure.none(),
     ));
     final result = await _getOfferingPrices(NoParams());
@@ -180,12 +217,18 @@ class BillingCubit extends Cubit<BillingState> {
         offeringsUnavailable: true,
         monthlyPrice: null,
         yearlyPrice: null,
+        yearlySavingsPercent: null,
+        yearlyPerMonthPrice: null,
+        currencyCode: null,
       )),
       (prices) => emit(state.copyWith(
         isLoadingOfferings: false,
         offeringsUnavailable: !prices.hasAnyPrice,
         monthlyPrice: prices.monthlyPriceString,
         yearlyPrice: prices.yearlyPriceString,
+        yearlySavingsPercent: prices.yearlySavingsPercent,
+        yearlyPerMonthPrice: prices.yearlyPricePerMonth,
+        currencyCode: prices.currencyCode,
       )),
     );
   }
@@ -200,6 +243,14 @@ class BillingCubit extends Cubit<BillingState> {
     final result = await _purchasePlan(PurchasePlanUseCaseParams(plan: plan));
     await result.fold(
       (failure) async {
+        // User dismissed the store sheet — clear the spinner, no error snackbar.
+        if (failure is CancelFailure) {
+          emit(state.copyWith(
+            isPurchasing: false,
+            failure: const Failure.none(),
+          ));
+          return;
+        }
         emit(state.copyWith(isPurchasing: false, failure: failure));
       },
       (isPremium) async {
@@ -221,6 +272,13 @@ class BillingCubit extends Cubit<BillingState> {
     final result = await _restorePurchases(NoParams());
     await result.fold(
       (failure) async {
+        if (failure is CancelFailure) {
+          emit(state.copyWith(
+            isPurchasing: false,
+            failure: const Failure.none(),
+          ));
+          return;
+        }
         emit(state.copyWith(isPurchasing: false, failure: failure));
       },
       (_) async {
@@ -269,15 +327,21 @@ class BillingCubit extends Cubit<BillingState> {
     );
   }
 
-  /// Prefers store [BillingStatusEntity.manageUrl], then Stripe portal.
+  /// Prefers RevenueCat SDK management URL, then server manage_url, then Stripe.
   Future<void> openManage() async {
     final status = state.status;
     if (status == null) return;
 
-    final manageUrl = status.manageUrl;
+    emit(state.copyWith(failure: const Failure.none(), redirectUrl: null));
+
+    final storeManageUrl = await _readStoreManageUrl();
+    final manageUrl = (storeManageUrl != null && storeManageUrl.isNotEmpty)
+        ? storeManageUrl
+        : status.manageUrl;
+
     if (manageUrl != null && manageUrl.isNotEmpty) {
       emit(state.copyWith(
-        failure: const Failure.none(),
+        status: _withStoreManageUrl(status, storeManageUrl),
         redirectUrl: manageUrl,
       ));
       return;

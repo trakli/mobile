@@ -164,6 +164,7 @@ import '../domain/usecases/auth/delete_account_usecase.dart' as _i684;
 import '../domain/usecases/auth/get_loggedin_user.dart' as _i880;
 import '../domain/usecases/auth/get_otp_usecase.dart' as _i402;
 import '../domain/usecases/auth/is_onboarding_completed.dart' as _i828;
+import '../domain/usecases/auth/is_welcome_offer_seen.dart' as _i514;
 import '../domain/usecases/auth/login_by_email_usecase.dart' as _i42;
 import '../domain/usecases/auth/login_by_phone_usecase.dart' as _i498;
 import '../domain/usecases/auth/login_with_email_password.dart' as _i768;
@@ -171,6 +172,7 @@ import '../domain/usecases/auth/login_with_email_usecase.dart' as _i524;
 import '../domain/usecases/auth/login_with_phone_password.dart' as _i723;
 import '../domain/usecases/auth/login_with_phone_usecase.dart' as _i400;
 import '../domain/usecases/auth/logout_usecase.dart' as _i640;
+import '../domain/usecases/auth/mark_welcome_offer_seen.dart' as _i375;
 import '../domain/usecases/auth/onboarding_completed.dart' as _i2;
 import '../domain/usecases/auth/password_reset_code_usecase.dart' as _i542;
 import '../domain/usecases/auth/password_reset_usecase.dart' as _i494;
@@ -181,6 +183,8 @@ import '../domain/usecases/billing/create_checkout_usecase.dart' as _i907;
 import '../domain/usecases/billing/create_portal_usecase.dart' as _i213;
 import '../domain/usecases/billing/get_billing_status_usecase.dart' as _i596;
 import '../domain/usecases/billing/get_offering_prices_usecase.dart' as _i832;
+import '../domain/usecases/billing/get_store_management_url_usecase.dart'
+    as _i136;
 import '../domain/usecases/billing/has_premium_entitlement_usecase.dart'
     as _i623;
 import '../domain/usecases/billing/identify_purchases_user_usecase.dart'
@@ -466,6 +470,8 @@ _i174.GetIt $initGetIt(
       () => _i851.RestorePurchasesUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i623.HasPremiumEntitlementUseCase>(() =>
       _i623.HasPremiumEntitlementUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i136.GetStoreManagementUrlUseCase>(() =>
+      _i136.GetStoreManagementUrlUseCase(gh<_i193.PurchasesRepository>()));
   gh.lazySingleton<_i971.SpaceRepository>(() =>
       _i325.SpaceRepositoryImpl(remote: gh<_i642.SpaceRemoteDataSource>()));
   gh.factory<_i538.CrashReportingService>(
@@ -609,15 +615,6 @@ _i174.GetIt $initGetIt(
       () => _i387.GetSpacesUseCase(gh<_i971.SpaceRepository>()));
   gh.factory<_i451.DeclineSpaceInvitationUseCase>(
       () => _i451.DeclineSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i805.BillingCubit>(() => _i805.BillingCubit(
-        gh<_i596.GetBillingStatusUseCase>(),
-        gh<_i907.CreateCheckoutUseCase>(),
-        gh<_i213.CreatePortalUseCase>(),
-        gh<_i412.PurchasePlanUseCase>(),
-        gh<_i851.RestorePurchasesUseCase>(),
-        gh<_i623.HasPremiumEntitlementUseCase>(),
-        gh<_i832.GetOfferingPricesUseCase>(),
-      ));
   gh.lazySingleton<_i661.PartyRepository>(() => _i168.PartyRepositoryImpl(
         syncHandler: gh<_i280.PartySyncHandler>(),
         localDataSource: gh<_i655.PartyLocalDataSource>(),
@@ -676,6 +673,10 @@ _i174.GetIt $initGetIt(
       () => _i444.StreamAuthStatus(gh<_i800.AuthRepository>()));
   gh.factory<_i828.IsOnboardingCompleted>(
       () => _i828.IsOnboardingCompleted(gh<_i800.AuthRepository>()));
+  gh.factory<_i375.MarkWelcomeOfferSeen>(
+      () => _i375.MarkWelcomeOfferSeen(gh<_i800.AuthRepository>()));
+  gh.factory<_i514.IsWelcomeOfferSeen>(
+      () => _i514.IsWelcomeOfferSeen(gh<_i800.AuthRepository>()));
   gh.lazySingleton<_i161.BudgetPeriodStateSyncHandler>(
       () => _i161.BudgetPeriodStateSyncHandler(
             gh<_i704.AppDatabase>(),
@@ -713,6 +714,16 @@ _i174.GetIt $initGetIt(
         gh<_i358.HoldingRemoteDataSource>(),
         gh<_i1057.HoldingLocalDataSource>(),
         gh<_i683.PreferenceManager>(),
+      ));
+  gh.factory<_i805.BillingCubit>(() => _i805.BillingCubit(
+        gh<_i596.GetBillingStatusUseCase>(),
+        gh<_i907.CreateCheckoutUseCase>(),
+        gh<_i213.CreatePortalUseCase>(),
+        gh<_i412.PurchasePlanUseCase>(),
+        gh<_i851.RestorePurchasesUseCase>(),
+        gh<_i623.HasPremiumEntitlementUseCase>(),
+        gh<_i832.GetOfferingPricesUseCase>(),
+        gh<_i136.GetStoreManagementUrlUseCase>(),
       ));
   gh.factory<_i82.ConfirmActionUseCase>(
       () => _i82.ConfirmActionUseCase(gh<_i542.AiRepository>()));

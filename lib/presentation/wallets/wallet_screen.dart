@@ -7,6 +7,8 @@ import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/domain/entities/transaction_complete_entity.dart';
 import 'package:trakli/domain/entities/wallet_entity.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/billing/plan_gate.dart';
+import 'package:trakli/presentation/billing/widgets/plan_limit_cues.dart';
 import 'package:trakli/presentation/config/cubit/config_cubit.dart';
 import 'package:trakli/presentation/currency/cubit/currency_cubit.dart';
 import 'package:trakli/presentation/info_interfaces/data.dart';
@@ -36,6 +38,17 @@ class _WalletScreenState extends State<WalletScreen> {
 
   void _add() {
     AppNavigator.push(context, const AddWalletScreen());
+  }
+
+  /// Opens the add screen when the plan has room, and the upsell sheet when
+  /// it does not — before any form is filled in.
+  void _addGated(int walletCount) {
+    guardPremiumAction(
+      context,
+      feature: PremiumFeature.wallets,
+      used: walletCount,
+      onAllowed: _add,
+    );
   }
 
   _Totals _walletTotals(
@@ -125,26 +138,39 @@ class _WalletScreenState extends State<WalletScreen> {
             onSearchChanged: isEmpty ? null : (v) => setState(() => _query = v),
             searchHint: LocaleKeys.walletsSearchHint.tr(),
             actions: [
-              PageAppBarAction(
-                icon: LucideIcons.plus,
-                onTap: _add,
-                primary: true,
+              PlanGatedAddAction(
+                feature: PremiumFeature.wallets,
+                used: state.wallets.length,
+                onAdd: _add,
               ),
             ],
           ),
           body: state.isLoading
               ? const Center(child: CircularProgressIndicator())
               : isEmpty
-                  ? InfoInterface(action: _add, data: emptyWalletData)
+                  ? InfoInterface(
+                      action: () => _addGated(state.wallets.length),
+                      data: emptyWalletData,
+                    )
                   : ListView(
                       padding: EdgeInsets.fromLTRB(14.lx, 6.lx, 14.lx, 120.lx),
                       children: [
-                        Text(
-                          LocaleKeys.walletsBalanceIn.tr(args: [money]),
-                          style: TextStyle(
-                            fontSize: 12.5.lx,
-                            color: tones.textMuted,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                LocaleKeys.walletsBalanceIn.tr(args: [money]),
+                                style: TextStyle(
+                                  fontSize: 12.5.lx,
+                                  color: tones.textMuted,
+                                ),
+                              ),
+                            ),
+                            PlanLimitPill(
+                              feature: PremiumFeature.wallets,
+                              used: state.wallets.length,
+                            ),
+                          ],
                         ),
                         LedgerBigNumber(
                           LedgerMoney.format(balance, money),

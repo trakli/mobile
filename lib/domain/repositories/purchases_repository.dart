@@ -12,6 +12,10 @@ abstract class PurchasesRepository {
 
   Future<Either<Failure, bool>> hasPremiumEntitlement();
 
+  /// Store subscription management URL from RevenueCat `CustomerInfo`.
+  /// Null when there is no active store subscription to manage.
+  Future<Either<Failure, String?>> getManagementUrl();
+
   /// Prices from `offerings.current` monthly/annual packages.
   /// Returns [Failure.notFound] when offerings fail or current is null.
   Future<Either<Failure, StoreOfferingPrices>> getCurrentOfferingPrices();

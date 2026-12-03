@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/ai_chat/dictation/dictation_cubit.dart';
+import 'package:trakli/presentation/billing/widgets/plan_limit_cues.dart';
 import 'package:trakli/presentation/imports/widgets/import_file_picker.dart';
 import 'package:trakli/presentation/imports/widgets/import_source_button.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
@@ -59,12 +60,17 @@ class ComposerState extends State<Composer> {
   void _submit() {
     final text = widget.controller.text.trim();
     if (text.isEmpty && _files.isEmpty) return;
-    context.read<DictationCubit>().cancel();
-    widget.onSend(text, List.of(_files), _documentType);
-    setState(() {
-      _files.clear();
-      _documentType = null;
-    });
+    guardAiAction(
+      context,
+      onAllowed: () {
+        context.read<DictationCubit>().cancel();
+        widget.onSend(text, List.of(_files), _documentType);
+        setState(() {
+          _files.clear();
+          _documentType = null;
+        });
+      },
+    );
   }
 
   void _toggleDictation() {

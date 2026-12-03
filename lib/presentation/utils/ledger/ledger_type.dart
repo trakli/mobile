@@ -38,6 +38,28 @@ class LedgerText {
     );
   }
 
+  /// A one-off headline figure, such as a price on the paywall.
+  ///
+  /// The body face, not the mono one: a monospace period occupies a whole
+  /// digit cell, which renders a price as "$49 . 99". Nothing on a paywall
+  /// has to line up in a column, so the proportional face is the right one.
+  static TextStyle price({
+    required double size,
+    FontWeight weight = FontWeight.w700,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+  }) {
+    return TextStyle(
+      fontFamily: AppFonts.body,
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+
   static TextStyle display({
     required double size,
     Color? color,

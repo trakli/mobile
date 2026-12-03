@@ -92,7 +92,11 @@ class SubscriptionEntity extends Equatable {
       ),
       region: region,
       currency: 'USD',
-      trialDays: 3,
+      // No introductory offer is requested at purchase time, so promising a
+      // trial here would advertise one the store may never grant. A real
+      // trial comes back from `cloud/plans` as `trial_days`, and both the
+      // paywall and the welcome offer light up again when it does.
+      trialDays: 0,
       freePlanEnabled: true,
       plans: [
         PlanEntity(
@@ -101,7 +105,6 @@ class SubscriptionEntity extends Equatable {
           interval: LocaleKeys.intervalMonth.tr(),
           features: [
             LocaleKeys.premiumFeatureUnlimitedWalletsCategories.tr(),
-            LocaleKeys.premiumFeatureUnlimitedBankConnections.tr(),
             LocaleKeys.premiumFeatureAiTokens.tr(),
           ],
           cta: cta,
@@ -112,10 +115,14 @@ class SubscriptionEntity extends Equatable {
           id: 'yearly',
           name: LocaleKeys.yearly.tr(),
           interval: LocaleKeys.intervalYear.tr(),
+          // The same concrete promises as monthly: only one plan card is on
+          // screen at a time, so bullets that refer to the other plan
+          // ("everything in monthly") have nothing to point at. The yearly
+          // saving is carried by the badge beside the switch, which derives it
+          // from the store's real prices.
           features: [
-            LocaleKeys.premiumFeatureEverythingInMonthly.tr(),
-            LocaleKeys.premiumFeatureYearlySavings.tr(),
-            LocaleKeys.premiumFeaturePremiumSupport.tr(),
+            LocaleKeys.premiumFeatureUnlimitedWalletsCategories.tr(),
+            LocaleKeys.premiumFeatureAiTokens.tr(),
           ],
           cta: cta,
           price: 0,

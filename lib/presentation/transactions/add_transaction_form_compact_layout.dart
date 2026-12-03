@@ -15,6 +15,8 @@ import 'package:trakli/domain/entities/transaction_complete_entity.dart';
 import 'package:trakli/domain/entities/wallet_entity.dart';
 import 'package:trakli/gen/assets.gen.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/billing/plan_gate.dart';
+import 'package:trakli/presentation/billing/widgets/plan_limit_cues.dart';
 import 'package:trakli/presentation/category/add_category_screen.dart';
 import 'package:trakli/presentation/category/cubit/category_cubit.dart';
 import 'package:trakli/presentation/config/cubit/config_cubit.dart';
@@ -371,9 +373,15 @@ class _AddTransactionFormCompactLayoutState
                     ),
                   ),
                   _AddBesideField(
-                    onTap: () async {
-                      AppNavigator.push(context, const AddWalletScreen());
-                    },
+                    onTap: () => guardPremiumAction(
+                      context,
+                      feature: PremiumFeature.wallets,
+                      used: context.read<WalletCubit>().state.wallets.length,
+                      onAllowed: () => AppNavigator.push(
+                        context,
+                        const AddWalletScreen(),
+                      ),
+                    ),
                     accent: widget.accentColor,
                   ),
                 ],
@@ -584,15 +592,22 @@ class _AddTransactionFormCompactLayoutState
                     ),
                   ),
                   _AddBesideField(
-                    onTap: () async {
-                      AppNavigator.push(
+                    onTap: () => guardPremiumAction(
+                      context,
+                      feature: PremiumFeature.categories,
+                      used: context
+                          .read<CategoryCubit>()
+                          .state
+                          .categories
+                          .length,
+                      onAllowed: () => AppNavigator.push(
                         context,
                         AddCategoryScreen(
                           accentColor: widget.accentColor,
                           type: widget.transactionType,
                         ),
-                      );
-                    },
+                      ),
+                    ),
                     accent: widget.accentColor,
                   ),
                 ],

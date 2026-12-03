@@ -19,6 +19,16 @@ class BillingState with _$BillingState {
     required bool offeringsUnavailable,
     required String? monthlyPrice,
     required String? yearlyPrice,
+
+    /// Whole-percent saving of yearly over twelve monthly payments, derived
+    /// from the store's own prices. Null when it cannot be proven, and the
+    /// paywall then shows a neutral badge instead of a discount claim.
+    required int? yearlySavingsPercent,
+
+    /// Yearly price divided by twelve, with the code it is quoted in, so the
+    /// yearly plan can show what it costs per month after the discount.
+    required double? yearlyPerMonthPrice,
+    required String? currencyCode,
   }) = _BillingState;
 
   factory BillingState.initial() => const BillingState(
@@ -35,5 +45,8 @@ class BillingState with _$BillingState {
         offeringsUnavailable: false,
         monthlyPrice: null,
         yearlyPrice: null,
+        yearlySavingsPercent: null,
+        yearlyPerMonthPrice: null,
+        currencyCode: null,
       );
 }

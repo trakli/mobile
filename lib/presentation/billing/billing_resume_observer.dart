@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/gen/translations/locale_keys.g.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/utils/helpers.dart'
@@ -51,7 +52,9 @@ class _BillingResumeObserverState extends State<BillingResumeObserver>
           } catch (e) {
             showSnackBar(message: LocaleKeys.couldNotLaunchUrl.tr());
           }
-        } else if (state.failure.hasError) {
+        } else if (state.failure.hasError &&
+            state.failure is! CancelFailure) {
+          // Store sheet dismiss / back is Failure.cancel — not an error.
           showSnackBar(message: state.failure);
         }
       },

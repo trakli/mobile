@@ -121,10 +121,6 @@ class _BudgetDetailScreenState extends State<BudgetDetailScreen> {
             }
 
             if (_budgetWasDeleted(state)) {
-              showSnackBar(
-                message: LocaleKeys.deleteBudgetSuccess.tr(),
-                isSuccess: true,
-              );
               AppNavigator.pop(context);
             } else {
               showSnackBar(

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/billing/plan_gate.dart';
+import 'package:trakli/presentation/billing/widgets/plan_limit_cues.dart';
 import 'package:trakli/presentation/category/add_category_screen.dart';
 import 'package:trakli/presentation/category/category_detail_screen.dart';
 import 'package:trakli/presentation/category/cubit/category_cubit.dart';
@@ -40,9 +42,24 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
+  /// Opens the add screen when the plan has room, and the upsell sheet when
+  /// it does not — before any form is filled in.
+  void _addGated(int categoryCount) {
+    guardPremiumAction(
+      context,
+      feature: PremiumFeature.categories,
+      used: categoryCount,
+      onAllowed: _add,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tones;
+    final categoryCount =
+        context.watch<CategoryCubit>().state.categories.length;
+    final metered = !context.planGate.isUnlimited(PremiumFeature.categories);
+
     return Scaffold(
       backgroundColor: t.bgPage,
       appBar: PageAppBar(
@@ -50,7 +67,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
         onSearchChanged: (v) => setState(() => _query = v),
         searchHint: LocaleKeys.categoriesSearchHint.tr(),
         actions: [
-          PageAppBarAction(icon: LucideIcons.plus, onTap: _add, primary: true),
+          PlanGatedAddAction(
+            feature: PremiumFeature.categories,
+            used: categoryCount,
+            onAdd: _add,
+          ),
         ],
       ),
       body: BlocBuilder<CategoryCubit, CategoryState>(
@@ -72,24 +93,44 @@ class _CategoryScreenState extends State<CategoryScreen> {
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(14.lx, 6.lx, 14.lx, 10.lx),
-                child: LedgerSeg<TransactionType>(
-                  options: [
-                    LedgerSegOption(
-                      TransactionType.expense,
-                      '${LocaleKeys.transactionExpense.tr()} · ${all.where((c) => c.type == TransactionType.expense).length}',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: LedgerSeg<TransactionType>(
+                          options: [
+                            LedgerSegOption(
+                              TransactionType.expense,
+                              '${LocaleKeys.transactionExpense.tr()} · ${all.where((c) => c.type == TransactionType.expense).length}',
+                            ),
+                            LedgerSegOption(
+                              TransactionType.income,
+                              '${LocaleKeys.transactionIncome.tr()} · ${all.where((c) => c.type == TransactionType.income).length}',
+                            ),
+                          ],
+                          selected: _type,
+                          onChanged: (v) => setState(() => _type = v),
+                        ),
+                      ),
                     ),
-                    LedgerSegOption(
-                      TransactionType.income,
-                      '${LocaleKeys.transactionIncome.tr()} · ${all.where((c) => c.type == TransactionType.income).length}',
-                    ),
+                    if (metered) ...[
+                      SizedBox(width: 8.lx),
+                      PlanLimitPill(
+                        feature: PremiumFeature.categories,
+                        used: all.length,
+                      ),
+                    ],
                   ],
-                  selected: _type,
-                  onChanged: (v) => setState(() => _type = v),
                 ),
               ),
               Expanded(
                 child: ofType.isEmpty
-                    ? InfoInterface(action: _add, data: emptyCategoryData)
+                    ? InfoInterface(
+                        action: () => _addGated(categoryCount),
+                        data: emptyCategoryData,
+                      )
                     : filtered.isEmpty
                         ? LedgerEmptyState(
                             icon: LucideIcons.searchX,

@@ -66,6 +66,10 @@ abstract class AuthRepository {
 
   Future<Either<Failure, Unit>> onboardingCompleted();
 
+  Future<Either<Failure, bool>> isWelcomeOfferSeen();
+
+  Future<Either<Failure, Unit>> markWelcomeOfferSeen();
+
   Future<void> validateAuthConsistency();
 
   Future<Either<Failure, Unit>> deleteAccount({String? reason});

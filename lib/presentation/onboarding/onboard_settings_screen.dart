@@ -19,6 +19,7 @@ import 'package:trakli/presentation/onboarding/widgets/category_setup_widget.dar
 import 'package:trakli/presentation/onboarding/widgets/group_setup_widget.dart';
 import 'package:trakli/presentation/onboarding/widgets/language_setting_widget.dart';
 import 'package:trakli/presentation/onboarding/widgets/wallet_setup_widget.dart';
+import 'package:trakli/presentation/plans/welcome_offer_screen.dart';
 import 'package:trakli/presentation/root/main_navigation_screen.dart';
 import 'package:trakli/presentation/splash/splash_screen.dart';
 import 'package:trakli/presentation/utils/app_navigator.dart';
@@ -393,6 +394,13 @@ class _OnboardSettingsScreenState extends State<OnboardSettingsScreen> {
     );
   }
 
+  /// Replaces the whole stack with the app. Called either straight after
+  /// onboarding or once the welcome offer has been answered — [from] is the
+  /// context of whichever screen is on top at that point.
+  void _enterApp(BuildContext from) {
+    AppNavigator.removeAllPreviousAndPush(from, const MainNavigationScreen());
+  }
+
   Widget get pageFour {
     return AllSetWidget(
       onTap: () async {
@@ -401,12 +409,21 @@ class _OnboardSettingsScreenState extends State<OnboardSettingsScreen> {
 
         getIt<SynchAppDatabase>().sync();
 
-        if (mounted) {
+        if (!mounted) return;
+
+        // Offer premium once, right after setup, while the user is still in
+        // a "getting started" frame of mind. Skipping goes straight in.
+        if (await shouldShowWelcomeOffer()) {
+          if (!mounted) return;
           AppNavigator.removeAllPreviousAndPush(
             context,
-            const MainNavigationScreen(),
+            WelcomeOfferScreen(onDone: _enterApp),
           );
+          return;
         }
+
+        if (!mounted) return;
+        _enterApp(context);
       },
       onPrev: () {
         prevPage();

@@ -40,10 +40,7 @@ class HoldingsScreen extends StatelessWidget {
       message: LocaleKeys.holdingDeleteMessage.tr(),
     );
     if (!confirmed || !context.mounted) return;
-    final ok = await context.read<HoldingCubit>().deleteHolding(holding.id);
-    if (ok) {
-      showSnackBar(message: LocaleKeys.holdingDeleted.tr(), isSuccess: true);
-    }
+    await context.read<HoldingCubit>().deleteHolding(holding.id);
   }
 
   @override

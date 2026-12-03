@@ -476,23 +476,43 @@ class LedgerBigNumber extends StatelessWidget {
   final Color? color;
   final double size;
 
-  const LedgerBigNumber(this.text, {super.key, this.color, this.size = 34});
+  /// Money in the app is monospaced so that figures stacked in a column line
+  /// up digit for digit. A lone figure has nothing to line up with, and the
+  /// monospace period sits in a full digit cell — "$49 . 99" — so a headline
+  /// price passes false and gets the proportional face instead.
+  final bool mono;
+
+  const LedgerBigNumber(
+    this.text, {
+    super.key,
+    this.color,
+    this.size = 34,
+    this.mono = true,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final resolved = color ?? context.tones.textPrimary;
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
       child: Text(
         text,
         maxLines: 1,
-        style: LedgerText.money(
-          size: size.lx,
-          weight: FontWeight.w600,
-          color: color ?? context.tones.textPrimary,
-          letterSpacing: -0.04 * size.lx,
-          height: 1,
-        ),
+        style: mono
+            ? LedgerText.money(
+                size: size.lx,
+                weight: FontWeight.w600,
+                color: resolved,
+                letterSpacing: -0.04 * size.lx,
+                height: 1,
+              )
+            : LedgerText.price(
+                size: size.lx,
+                color: resolved,
+                letterSpacing: -0.03 * size.lx,
+                height: 1,
+              ),
       ),
     );
   }

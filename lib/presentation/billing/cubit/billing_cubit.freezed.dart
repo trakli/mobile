@@ -33,6 +33,16 @@ mixin _$BillingState {
   String? get monthlyPrice => throw _privateConstructorUsedError;
   String? get yearlyPrice => throw _privateConstructorUsedError;
 
+  /// Whole-percent saving of yearly over twelve monthly payments, derived
+  /// from the store's own prices. Null when it cannot be proven, and the
+  /// paywall then shows a neutral badge instead of a discount claim.
+  int? get yearlySavingsPercent => throw _privateConstructorUsedError;
+
+  /// Yearly price divided by twelve, with the code it is quoted in, so the
+  /// yearly plan can show what it costs per month after the discount.
+  double? get yearlyPerMonthPrice => throw _privateConstructorUsedError;
+  String? get currencyCode => throw _privateConstructorUsedError;
+
   /// Create a copy of BillingState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -59,7 +69,10 @@ abstract class $BillingStateCopyWith<$Res> {
       bool isLoadingOfferings,
       bool offeringsUnavailable,
       String? monthlyPrice,
-      String? yearlyPrice});
+      String? yearlyPrice,
+      int? yearlySavingsPercent,
+      double? yearlyPerMonthPrice,
+      String? currencyCode});
 
   $BillingStatusEntityCopyWith<$Res>? get status;
   $FailureCopyWith<$Res> get failure;
@@ -93,6 +106,9 @@ class _$BillingStateCopyWithImpl<$Res, $Val extends BillingState>
     Object? offeringsUnavailable = null,
     Object? monthlyPrice = freezed,
     Object? yearlyPrice = freezed,
+    Object? yearlySavingsPercent = freezed,
+    Object? yearlyPerMonthPrice = freezed,
+    Object? currencyCode = freezed,
   }) {
     return _then(_value.copyWith(
       status: freezed == status
@@ -147,6 +163,18 @@ class _$BillingStateCopyWithImpl<$Res, $Val extends BillingState>
           ? _value.yearlyPrice
           : yearlyPrice // ignore: cast_nullable_to_non_nullable
               as String?,
+      yearlySavingsPercent: freezed == yearlySavingsPercent
+          ? _value.yearlySavingsPercent
+          : yearlySavingsPercent // ignore: cast_nullable_to_non_nullable
+              as int?,
+      yearlyPerMonthPrice: freezed == yearlyPerMonthPrice
+          ? _value.yearlyPerMonthPrice
+          : yearlyPerMonthPrice // ignore: cast_nullable_to_non_nullable
+              as double?,
+      currencyCode: freezed == currencyCode
+          ? _value.currencyCode
+          : currencyCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 
@@ -196,7 +224,10 @@ abstract class _$$BillingStateImplCopyWith<$Res>
       bool isLoadingOfferings,
       bool offeringsUnavailable,
       String? monthlyPrice,
-      String? yearlyPrice});
+      String? yearlyPrice,
+      int? yearlySavingsPercent,
+      double? yearlyPerMonthPrice,
+      String? currencyCode});
 
   @override
   $BillingStatusEntityCopyWith<$Res>? get status;
@@ -230,6 +261,9 @@ class __$$BillingStateImplCopyWithImpl<$Res>
     Object? offeringsUnavailable = null,
     Object? monthlyPrice = freezed,
     Object? yearlyPrice = freezed,
+    Object? yearlySavingsPercent = freezed,
+    Object? yearlyPerMonthPrice = freezed,
+    Object? currencyCode = freezed,
   }) {
     return _then(_$BillingStateImpl(
       status: freezed == status
@@ -284,6 +318,18 @@ class __$$BillingStateImplCopyWithImpl<$Res>
           ? _value.yearlyPrice
           : yearlyPrice // ignore: cast_nullable_to_non_nullable
               as String?,
+      yearlySavingsPercent: freezed == yearlySavingsPercent
+          ? _value.yearlySavingsPercent
+          : yearlySavingsPercent // ignore: cast_nullable_to_non_nullable
+              as int?,
+      yearlyPerMonthPrice: freezed == yearlyPerMonthPrice
+          ? _value.yearlyPerMonthPrice
+          : yearlyPerMonthPrice // ignore: cast_nullable_to_non_nullable
+              as double?,
+      currencyCode: freezed == currencyCode
+          ? _value.currencyCode
+          : currencyCode // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -304,7 +350,10 @@ class _$BillingStateImpl implements _BillingState {
       required this.isLoadingOfferings,
       required this.offeringsUnavailable,
       required this.monthlyPrice,
-      required this.yearlyPrice});
+      required this.yearlyPrice,
+      required this.yearlySavingsPercent,
+      required this.yearlyPerMonthPrice,
+      required this.currencyCode});
 
   @override
   final BillingStatusEntity? status;
@@ -336,9 +385,22 @@ class _$BillingStateImpl implements _BillingState {
   @override
   final String? yearlyPrice;
 
+  /// Whole-percent saving of yearly over twelve monthly payments, derived
+  /// from the store's own prices. Null when it cannot be proven, and the
+  /// paywall then shows a neutral badge instead of a discount claim.
+  @override
+  final int? yearlySavingsPercent;
+
+  /// Yearly price divided by twelve, with the code it is quoted in, so the
+  /// yearly plan can show what it costs per month after the discount.
+  @override
+  final double? yearlyPerMonthPrice;
+  @override
+  final String? currencyCode;
+
   @override
   String toString() {
-    return 'BillingState(status: $status, isLoading: $isLoading, isRedirecting: $isRedirecting, isPurchasing: $isPurchasing, purchaseCompleted: $purchaseCompleted, awaitingReturn: $awaitingReturn, isSyncingStatus: $isSyncingStatus, redirectUrl: $redirectUrl, failure: $failure, isLoadingOfferings: $isLoadingOfferings, offeringsUnavailable: $offeringsUnavailable, monthlyPrice: $monthlyPrice, yearlyPrice: $yearlyPrice)';
+    return 'BillingState(status: $status, isLoading: $isLoading, isRedirecting: $isRedirecting, isPurchasing: $isPurchasing, purchaseCompleted: $purchaseCompleted, awaitingReturn: $awaitingReturn, isSyncingStatus: $isSyncingStatus, redirectUrl: $redirectUrl, failure: $failure, isLoadingOfferings: $isLoadingOfferings, offeringsUnavailable: $offeringsUnavailable, monthlyPrice: $monthlyPrice, yearlyPrice: $yearlyPrice, yearlySavingsPercent: $yearlySavingsPercent, yearlyPerMonthPrice: $yearlyPerMonthPrice, currencyCode: $currencyCode)';
   }
 
   @override
@@ -369,7 +431,13 @@ class _$BillingStateImpl implements _BillingState {
             (identical(other.monthlyPrice, monthlyPrice) ||
                 other.monthlyPrice == monthlyPrice) &&
             (identical(other.yearlyPrice, yearlyPrice) ||
-                other.yearlyPrice == yearlyPrice));
+                other.yearlyPrice == yearlyPrice) &&
+            (identical(other.yearlySavingsPercent, yearlySavingsPercent) ||
+                other.yearlySavingsPercent == yearlySavingsPercent) &&
+            (identical(other.yearlyPerMonthPrice, yearlyPerMonthPrice) ||
+                other.yearlyPerMonthPrice == yearlyPerMonthPrice) &&
+            (identical(other.currencyCode, currencyCode) ||
+                other.currencyCode == currencyCode));
   }
 
   @override
@@ -387,7 +455,10 @@ class _$BillingStateImpl implements _BillingState {
       isLoadingOfferings,
       offeringsUnavailable,
       monthlyPrice,
-      yearlyPrice);
+      yearlyPrice,
+      yearlySavingsPercent,
+      yearlyPerMonthPrice,
+      currencyCode);
 
   /// Create a copy of BillingState
   /// with the given fields replaced by the non-null parameter values.
@@ -412,7 +483,10 @@ abstract class _BillingState implements BillingState {
       required final bool isLoadingOfferings,
       required final bool offeringsUnavailable,
       required final String? monthlyPrice,
-      required final String? yearlyPrice}) = _$BillingStateImpl;
+      required final String? yearlyPrice,
+      required final int? yearlySavingsPercent,
+      required final double? yearlyPerMonthPrice,
+      required final String? currencyCode}) = _$BillingStateImpl;
 
   @override
   BillingStatusEntity? get status;
@@ -443,6 +517,19 @@ abstract class _BillingState implements BillingState {
   String? get monthlyPrice;
   @override
   String? get yearlyPrice;
+
+  /// Whole-percent saving of yearly over twelve monthly payments, derived
+  /// from the store's own prices. Null when it cannot be proven, and the
+  /// paywall then shows a neutral badge instead of a discount claim.
+  @override
+  int? get yearlySavingsPercent;
+
+  /// Yearly price divided by twelve, with the code it is quoted in, so the
+  /// yearly plan can show what it costs per month after the discount.
+  @override
+  double? get yearlyPerMonthPrice;
+  @override
+  String? get currencyCode;
 
   /// Create a copy of BillingState
   /// with the given fields replaced by the non-null parameter values.

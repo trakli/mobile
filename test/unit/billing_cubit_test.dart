@@ -10,6 +10,7 @@ import 'package:trakli/domain/usecases/billing/create_checkout_usecase.dart';
 import 'package:trakli/domain/usecases/billing/create_portal_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_billing_status_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart';
+import 'package:trakli/domain/usecases/billing/get_store_management_url_usecase.dart';
 import 'package:trakli/domain/usecases/billing/has_premium_entitlement_usecase.dart';
 import 'package:trakli/domain/usecases/billing/purchase_plan_usecase.dart';
 import 'package:trakli/domain/usecases/billing/restore_purchases_usecase.dart';
@@ -28,6 +29,9 @@ class _MockRestorePurchases extends Mock implements RestorePurchasesUseCase {}
 class _MockHasPremium extends Mock implements HasPremiumEntitlementUseCase {}
 
 class _MockGetOfferingPrices extends Mock implements GetOfferingPricesUseCase {}
+
+class _MockGetStoreManagementUrl extends Mock
+    implements GetStoreManagementUrlUseCase {}
 
 BillingStatusEntity _status({
   bool paidAccess = false,
@@ -56,6 +60,7 @@ void main() {
   late _MockRestorePurchases restorePurchases;
   late _MockHasPremium hasPremium;
   late _MockGetOfferingPrices getOfferingPrices;
+  late _MockGetStoreManagementUrl getStoreManagementUrl;
 
   setUpAll(() {
     registerFallbackValue(NoParams());
@@ -73,9 +78,12 @@ void main() {
     restorePurchases = _MockRestorePurchases();
     hasPremium = _MockHasPremium();
     getOfferingPrices = _MockGetOfferingPrices();
+    getStoreManagementUrl = _MockGetStoreManagementUrl();
 
     when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
     when(() => hasPremium(any())).thenAnswer((_) async => const Right(false));
+    when(() => getStoreManagementUrl(any()))
+        .thenAnswer((_) async => const Right(null));
   });
 
   BillingCubit buildCubit() => BillingCubit(
@@ -86,6 +94,7 @@ void main() {
         restorePurchases,
         hasPremium,
         getOfferingPrices,
+        getStoreManagementUrl,
       );
 
   group('load', () {
@@ -205,7 +214,7 @@ void main() {
       verify(() => getStatus(any())).called(1);
     });
 
-    test('reports a cancelled purchase as a failure and clears the spinner',
+    test('treats a cancelled purchase as a quiet dismiss, not a failure',
         () async {
       when(() => purchasePlan(any()))
           .thenAnswer((_) async => const Left(Failure.cancel()));
@@ -215,13 +224,13 @@ void main() {
 
       expect(cubit.state.isPurchasing, isFalse);
       expect(cubit.state.purchaseCompleted, isFalse);
-      expect(cubit.state.failure, const Failure.cancel());
+      expect(cubit.state.failure.hasError, isFalse);
       verifyNever(() => getStatus(any()));
     });
 
     test('clears a previous failure when a new purchase starts', () async {
       when(() => purchasePlan(any()))
-          .thenAnswer((_) async => const Left(Failure.cancel()));
+          .thenAnswer((_) async => const Left(Failure.networkError()));
       final cubit = buildCubit();
       await cubit.purchasePlan(plan: 'monthly');
       expect(cubit.state.failure.hasError, isTrue);
@@ -475,7 +484,35 @@ void main() {
   });
 
   group('openManage', () {
-    test('prefers the store manage_url over the Stripe portal', () async {
+    test('prefers the SDK management URL over the Stripe portal', () async {
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(
+          paidAccess: true,
+          status: 'active',
+          hasBillingAccount: true,
+        )),
+      );
+      when(() => getStoreManagementUrl(any())).thenAnswer(
+        (_) async =>
+            const Right('https://play.google.com/store/account/subscriptions'),
+      );
+
+      final cubit = buildCubit();
+      await cubit.load();
+      await cubit.openManage();
+
+      expect(
+        cubit.state.redirectUrl,
+        'https://play.google.com/store/account/subscriptions',
+      );
+      expect(
+        cubit.state.status!.manageUrl,
+        'https://play.google.com/store/account/subscriptions',
+      );
+      verifyNever(() => createPortal(any()));
+    });
+
+    test('falls back to server manage_url when the SDK has none', () async {
       when(() => getStatus(any())).thenAnswer(
         (_) async => Right(_status(
           paidAccess: true,

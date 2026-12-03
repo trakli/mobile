@@ -108,7 +108,9 @@ class AppWidget extends StatelessWidget {
           create: (_) => getIt<PlansCubit>(),
         ),
         BlocProvider(
-          create: (_) => getIt<BillingCubit>(),
+          // Loaded up front so plan limits are known before the user reaches
+          // a gated action; a failure leaves limits null, which gates nothing.
+          create: (_) => getIt<BillingCubit>()..load(),
         ),
         BlocProvider(
           create: (_) => getIt<BenefitsCubit>(),
@@ -193,6 +195,9 @@ class _AppViewState extends State<AppView> {
         unawaited(getIt<SynchAppDatabase>().sync());
         // Login proves connectivity — best moment to cache exchange rates.
         context.read<ExchangeRateCubit>().getExchangeRate();
+        // Re-read entitlement and plan limits for the account that just
+        // signed in; the app-start load ran before anyone was logged in.
+        unawaited(context.read<BillingCubit>().load());
 
         final isOnboardingComplete = await _isOnboardingCompleteWithDefaults();
 

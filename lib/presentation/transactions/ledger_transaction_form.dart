@@ -12,6 +12,8 @@ import 'package:trakli/domain/entities/party_entity.dart';
 import 'package:trakli/domain/entities/transaction_complete_entity.dart';
 import 'package:trakli/domain/entities/wallet_entity.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/billing/plan_gate.dart';
+import 'package:trakli/presentation/billing/widgets/plan_limit_cues.dart';
 import 'package:trakli/presentation/category/add_category_screen.dart';
 import 'package:trakli/presentation/parties/add_party_screen.dart';
 import 'package:trakli/presentation/category/cubit/category_cubit.dart';
@@ -236,7 +238,13 @@ class _LedgerTransactionFormState extends State<LedgerTransactionForm>
       subtitle: (w) => w.currencyCode,
       leading: (w) => LedgerCoin(icon: ledgerWalletIcon(w.type), media: w.icon),
       isSelected: (w) => w.clientId == _wallet?.clientId,
-      onAddNew: (ctx) => AppNavigator.push(ctx, const AddWalletScreen()),
+      onAddNew: (ctx) => guardPremiumActionInSheet(
+        context,
+        sheetContext: ctx,
+        feature: PremiumFeature.wallets,
+        used: context.read<WalletCubit>().state.wallets.length,
+        onAllowed: () => AppNavigator.push(ctx, const AddWalletScreen()),
+      ),
     );
     if (picked == null || !mounted) return;
     setState(() => _wallet = picked.value ?? _wallet);
@@ -256,11 +264,17 @@ class _LedgerTransactionFormState extends State<LedgerTransactionForm>
       label: (c) => c.name,
       leading: (c) => LedgerCoin(media: c.icon, icon: LucideIcons.tag),
       isSelected: (c) => c.clientId == _category?.clientId,
-      onAddNew: (ctx) => AppNavigator.push(
-        ctx,
-        AddCategoryScreen(
-          accentColor: _accent(context),
-          type: widget.transactionType,
+      onAddNew: (ctx) => guardPremiumActionInSheet(
+        context,
+        sheetContext: ctx,
+        feature: PremiumFeature.categories,
+        used: context.read<CategoryCubit>().state.categories.length,
+        onAllowed: () => AppNavigator.push(
+          ctx,
+          AddCategoryScreen(
+            accentColor: _accent(context),
+            type: widget.transactionType,
+          ),
         ),
       ),
     );

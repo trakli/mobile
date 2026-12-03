@@ -119,7 +119,6 @@ class _AddHoldingScreenState extends State<AddHoldingScreen> {
         : await cubit.addHolding(draft);
 
     if (ok && mounted) {
-      showSnackBar(message: LocaleKeys.holdingSaved.tr(), isSuccess: true);
       Navigator.of(context).maybePop();
     }
   }

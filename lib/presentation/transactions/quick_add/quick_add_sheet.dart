@@ -402,7 +402,6 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           showSnackBar(message: state.failure.customMessage);
         } else {
           Navigator.of(context).pop();
-          showSnackBar(message: LocaleKeys.quickAddSaved.tr(), isSuccess: true);
         }
       },
       child: Padding(

@@ -1,15 +1,22 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:trakli/domain/entities/subscription_entity.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:trakli/domain/entities/billing_status_entity.dart';
 import 'package:trakli/gen/translations/locale_keys.g.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
-import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
+import 'package:trakli/presentation/category/cubit/category_cubit.dart';
+import 'package:trakli/presentation/plans/plans_screen.dart';
+import 'package:trakli/presentation/utils/app_navigator.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
-import 'package:trakli/presentation/utils/dialogs/premium_dialog.dart';
-import 'package:trakli/presentation/utils/helpers.dart' show showCustomDialog;
+import 'package:trakli/presentation/utils/ledger/ledger_settings.dart';
+import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
+import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
+import 'package:trakli/presentation/utils/page_app_bar.dart';
+import 'package:trakli/presentation/wallets/cubit/wallet_cubit.dart';
 
+/// Plan management for an account that already has one: what it is, how much
+/// of it is used, and the actions the store allows on it.
 class BillingScreen extends StatefulWidget {
   const BillingScreen({super.key});
 
@@ -24,157 +31,118 @@ class _BillingScreenState extends State<BillingScreen> {
     context.read<BillingCubit>().load();
   }
 
-  String _limit(int? value) =>
-      value == null ? LocaleKeys.unlimited.tr() : value.toString();
-
-  void _openChangePlan() {
-    final subscription = context.read<PlansCubit>().state.subscription ??
-        SubscriptionEntity.fallback();
-    showCustomDialog(
-      widget: PremiumDialog(
-        subscription: subscription,
-        isPlanChange: true,
-      ),
-    );
-  }
+  void _openPlans() => AppNavigator.push(context, const PlansScreen());
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tones;
+
     return Scaffold(
-      appBar: AppBar(title: Text(LocaleKeys.yourPlan.tr())),
+      backgroundColor: t.bgPage,
+      appBar: PageAppBar(
+        title: LocaleKeys.yourPlan.tr(),
+        actions: [
+          PageAppBarAction(
+            icon: LucideIcons.refreshCw,
+            tooltip: LocaleKeys.refreshStatus.tr(),
+            onTap: context.read<BillingCubit>().load,
+          ),
+        ],
+      ),
       body: BlocBuilder<BillingCubit, BillingState>(
         builder: (context, state) {
           final status = state.status;
           if (status == null) {
             return Center(
               child: state.isLoading
-                  ? const CircularProgressIndicator.adaptive()
-                  : TextButton(
+                  ? const CircularProgressIndicator()
+                  : LedgerButton(
+                      label: LocaleKeys.refreshStatus.tr(),
+                      icon: LucideIcons.refreshCw,
                       onPressed: context.read<BillingCubit>().load,
-                      child: Text(LocaleKeys.refreshStatus.tr()),
                     ),
             );
           }
 
-          final tones = context.tones;
           final manageUrl = status.manageUrl;
           final hasStoreManage = manageUrl != null && manageUrl.isNotEmpty;
-          final showPending = (state.isSyncingStatus || state.awaitingReturn) &&
-              !status.paidAccess;
           final canManage = hasStoreManage || status.hasBillingAccount;
+          final pending = (state.isSyncingStatus || state.awaitingReturn) &&
+                  !status.paidAccess
+              ? (state.isSyncingStatus
+                  ? LocaleKeys.paymentSyncing.tr()
+                  : LocaleKeys.paymentPending.tr())
+              : null;
 
           return RefreshIndicator(
             onRefresh: context.read<BillingCubit>().load,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
+            child: LedgerSettingsList(
               children: [
-                _PlanHeader(
-                  paidAccess: status.paidAccess,
-                  paidThrough: status.paidThrough,
-                  pendingMessage: showPending
-                      ? (state.isSyncingStatus
-                          ? LocaleKeys.paymentSyncing.tr()
-                          : LocaleKeys.paymentPending.tr())
-                      : null,
+                _StatusHero(
+                  status: status,
+                  pendingMessage: pending,
+                  onSeePlans: _openPlans,
                 ),
-                SizedBox(height: 20.h),
-                _SectionLabel(LocaleKeys.planLimits.tr()),
-                SizedBox(height: 8.h),
-                _LimitsPanel(
-                  rows: [
-                    (
-                      LocaleKeys.walletLimit.tr(),
-                      _limit(status.limits.wallets),
-                      Icons.account_balance_wallet_outlined,
+                _UsagePanel(status: status),
+                LedgerSettingsGroup(
+                  title: LocaleKeys.planManageSection.tr(),
+                  children: [
+                    LedgerSettingsRow(
+                      icon: LucideIcons.arrowLeftRight,
+                      title: LocaleKeys.changePlan.tr(),
+                      subtitle: LocaleKeys.changePlanHint.tr(),
+                      onTap: state.isPurchasing || state.isSyncingStatus
+                          ? null
+                          : _openPlans,
                     ),
-                    (
-                      LocaleKeys.categoryLimit.tr(),
-                      _limit(status.limits.categories),
-                      Icons.category_outlined,
-                    ),
-                    (
-                      LocaleKeys.bankConnectionsLimit.tr(),
-                      _limit(status.limits.bankConnections),
-                      Icons.account_balance_outlined,
-                    ),
+                    if (canManage)
+                      LedgerSettingsRow(
+                        icon: hasStoreManage
+                            ? LucideIcons.store
+                            : LucideIcons.creditCard,
+                        title: hasStoreManage
+                            ? LocaleKeys.manageInAppStore.tr()
+                            : LocaleKeys.manageBilling.tr(),
+                        onTap: state.isRedirecting || state.isSyncingStatus
+                            ? null
+                            : context.read<BillingCubit>().openManage,
+                      )
+                    else
+                      LedgerSettingsRow(
+                        icon: LucideIcons.creditCard,
+                        title: LocaleKeys.manageBilling.tr(),
+                        subtitle: LocaleKeys.manageUnavailable.tr(),
+                      ),
+                    if (hasStoreManage && status.hasBillingAccount)
+                      LedgerSettingsRow(
+                        icon: LucideIcons.creditCard,
+                        title: LocaleKeys.manageBilling.tr(),
+                        onTap: state.isRedirecting
+                            ? null
+                            : context.read<BillingCubit>().openPortal,
+                      ),
                   ],
                 ),
-                if (status.paidAccess && status.aiUsage.allowance > 0) ...[
-                  SizedBox(height: 20.h),
-                  _SectionLabel(LocaleKeys.aiUsage.tr()),
-                  SizedBox(height: 8.h),
-                  _AiUsageCard(
-                    used: status.aiUsage.used,
-                    allowance: status.aiUsage.allowance,
-                  ),
-                ],
-                SizedBox(height: 24.h),
-                _SectionLabel(LocaleKeys.planActions.tr()),
-                SizedBox(height: 8.h),
-                if (status.paidAccess) ...[
-                  _ActionTile(
-                    icon: Icons.swap_horiz_outlined,
-                    title: LocaleKeys.changePlan.tr(),
-                    subtitle: LocaleKeys.changePlanHint.tr(),
-                    enabled: !state.isPurchasing && !state.isSyncingStatus,
-                    onTap: _openChangePlan,
-                  ),
-                  SizedBox(height: 8.h),
-                ],
-                if (canManage)
-                  FilledButton.icon(
-                    onPressed: state.isRedirecting || state.isSyncingStatus
-                        ? null
-                        : context.read<BillingCubit>().openManage,
-                    icon: Icon(
-                      hasStoreManage
-                          ? Icons.storefront_outlined
-                          : Icons.credit_card_outlined,
-                      size: 18.sp,
+                LedgerSettingsGroup(
+                  title: LocaleKeys.planPurchasesSection.tr(),
+                  children: [
+                    LedgerSettingsRow(
+                      icon: LucideIcons.rotateCcw,
+                      title: LocaleKeys.restorePurchases.tr(),
+                      subtitle: LocaleKeys.restorePurchasesHint.tr(),
+                      onTap: state.isPurchasing || state.isSyncingStatus
+                          ? null
+                          : context.read<BillingCubit>().restorePurchases,
                     ),
-                    label: Text(
-                      hasStoreManage
-                          ? LocaleKeys.manageInAppStore.tr()
-                          : LocaleKeys.manageBilling.tr(),
+                    LedgerSettingsRow(
+                      icon: LucideIcons.refreshCw,
+                      title: LocaleKeys.refreshStatus.tr(),
+                      subtitle: LocaleKeys.refreshStatusHint.tr(),
+                      onTap: state.isLoading || state.isSyncingStatus
+                          ? null
+                          : context.read<BillingCubit>().load,
                     ),
-                  ),
-                if (hasStoreManage && status.hasBillingAccount) ...[
-                  SizedBox(height: 8.h),
-                  OutlinedButton.icon(
-                    onPressed: state.isRedirecting
-                        ? null
-                        : context.read<BillingCubit>().openPortal,
-                    icon: Icon(Icons.credit_card_outlined, size: 18.sp),
-                    label: Text(LocaleKeys.manageBilling.tr()),
-                  ),
-                ],
-                if (!canManage)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 8.h),
-                    child: Text(
-                      LocaleKeys.manageUnavailable.tr(),
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: tones.textMuted,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                SizedBox(height: 8.h),
-                _ActionTile(
-                  icon: Icons.restore_outlined,
-                  title: LocaleKeys.restorePurchases.tr(),
-                  subtitle: LocaleKeys.restorePurchasesHint.tr(),
-                  enabled: !state.isPurchasing && !state.isSyncingStatus,
-                  onTap: context.read<BillingCubit>().restorePurchases,
-                ),
-                SizedBox(height: 8.h),
-                _ActionTile(
-                  icon: Icons.refresh_outlined,
-                  title: LocaleKeys.refreshStatus.tr(),
-                  subtitle: LocaleKeys.refreshStatusHint.tr(),
-                  enabled: !state.isLoading && !state.isSyncingStatus,
-                  onTap: context.read<BillingCubit>().load,
+                  ],
                 ),
               ],
             ),
@@ -185,94 +153,92 @@ class _BillingScreenState extends State<BillingScreen> {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
+/// Plan name, state and renewal date — and, on the free plan, the way out.
+class _StatusHero extends StatelessWidget {
+  final BillingStatusEntity status;
+  final String? pendingMessage;
+  final VoidCallback onSeePlans;
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 13.sp,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
-        color: context.tones.textSecondary,
-      ),
-    );
-  }
-}
-
-class _PlanHeader extends StatelessWidget {
-  const _PlanHeader({
-    required this.paidAccess,
-    required this.paidThrough,
+  const _StatusHero({
+    required this.status,
     required this.pendingMessage,
+    required this.onSeePlans,
   });
 
-  final bool paidAccess;
-  final DateTime? paidThrough;
-  final String? pendingMessage;
-
   @override
   Widget build(BuildContext context) {
-    final tones = context.tones;
-    final tone = paidAccess ? tones.brand : tones.neutral;
+    final t = context.tones;
+    final paid = status.paidAccess;
+    final paidThrough = status.paidThrough;
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: tone.background,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: tones.borderLight),
-      ),
+    return LedgerCard(
+      padding: EdgeInsets.all(14.lx),
+      color: paid ? t.brand.background : t.bgSurface,
+      borderColor: paid ? t.brand.background : t.borderLight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: tone.accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(6.r),
-            ),
-            child: Text(
-              paidAccess
-                  ? LocaleKeys.paidAccessActive.tr()
-                  : LocaleKeys.freePlan.tr(),
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w700,
-                color: tone.deep,
-              ),
+          LedgerChip(
+            paid ? LocaleKeys.paidAccessActive.tr() : LocaleKeys.freePlan.tr(),
+            icon: paid ? LucideIcons.sparkles : LucideIcons.user,
+            tone: paid ? LedgerChipTone.good : LedgerChipTone.neutral,
+          ),
+          SizedBox(height: 10.lx),
+          Text(
+            paid ? LocaleKeys.plansTitle.tr() : LocaleKeys.plansFreeName.tr(),
+            style: TextStyle(
+              fontSize: 22.lx,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.02 * 22.lx,
+              color: t.textPrimary,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 4.lx),
           Text(
-            LocaleKeys.yourPlan.tr(),
+            paid
+                ? LocaleKeys.planPremiumHeroBody.tr()
+                : LocaleKeys.planFreeHeroBody.tr(),
             style: TextStyle(
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w700,
-              color: tones.textPrimary,
+              fontSize: 12.5.lx,
+              height: 1.45,
+              color: t.textSecondary,
             ),
           ),
           if (paidThrough != null) ...[
-            SizedBox(height: 6.h),
-            Text(
-              '${LocaleKeys.paidThrough.tr()}: '
-              '${DateFormat.yMMMd().format(paidThrough!.toLocal())}',
-              style: TextStyle(fontSize: 14.sp, color: tones.textMuted),
+            SizedBox(height: 10.lx),
+            Row(
+              children: [
+                Icon(
+                  LucideIcons.calendarClock,
+                  size: 14.lx,
+                  color: t.textMuted,
+                ),
+                SizedBox(width: 6.lx),
+                Text(
+                  LocaleKeys.planRenews.tr(
+                    args: [DateFormat.yMMMd().format(paidThrough.toLocal())],
+                  ),
+                  style: TextStyle(fontSize: 12.5.lx, color: t.textMuted),
+                ),
+              ],
             ),
           ],
           if (pendingMessage != null) ...[
-            SizedBox(height: 10.h),
-            Text(
-              pendingMessage!,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: tones.textSecondary,
-                height: 1.35,
+            SizedBox(height: 12.lx),
+            LedgerInsight(
+              icon: LucideIcons.refreshCw,
+              child: Text(pendingMessage!),
+            ),
+          ],
+          if (!paid) ...[
+            SizedBox(height: 14.lx),
+            SizedBox(
+              width: double.infinity,
+              child: LedgerButton(
+                label: LocaleKeys.planSeePlans.tr(),
+                icon: LucideIcons.sparkles,
+                large: true,
+                onPressed: onSeePlans,
               ),
             ),
           ],
@@ -282,189 +248,126 @@ class _PlanHeader extends StatelessWidget {
   }
 }
 
-class _LimitsPanel extends StatelessWidget {
-  const _LimitsPanel({required this.rows});
+/// What the plan allows against what the account actually uses. Wallet and
+/// category counts come from the local database, so they stay honest offline.
+class _UsagePanel extends StatelessWidget {
+  final BillingStatusEntity status;
 
-  final List<(String, String, IconData)> rows;
+  const _UsagePanel({required this.status});
 
   @override
   Widget build(BuildContext context) {
-    final tones = context.tones;
+    final walletCount = context.watch<WalletCubit>().state.wallets.length;
+    final categoryCount =
+        context.watch<CategoryCubit>().state.categories.length;
+    final ai = status.aiUsage;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: tones.bgCard,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: tones.borderLight),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0)
-              Divider(height: 1, thickness: 1, color: tones.borderLight),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-              child: Row(
-                children: [
-                  Icon(rows[i].$3, size: 20.sp, color: tones.brand.deep),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Text(
-                      rows[i].$1,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: tones.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    rows[i].$2,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w700,
-                      color: tones.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
+    return LedgerSettingsGroup(
+      title: LocaleKeys.planUsage.tr(),
+      children: [
+        _UsageRow(
+          icon: LucideIcons.wallet,
+          label: LocaleKeys.wallets.tr(),
+          used: walletCount,
+          limit: status.limits.wallets,
+        ),
+        _UsageRow(
+          icon: LucideIcons.tags,
+          label: LocaleKeys.categories.tr(),
+          used: categoryCount,
+          limit: status.limits.categories,
+        ),
+        if (ai.allowance > 0)
+          _UsageRow(
+            icon: LucideIcons.sparkles,
+            label: LocaleKeys.aiUsage.tr(),
+            used: ai.used,
+            limit: ai.allowance,
+          ),
+      ],
     );
   }
 }
 
-class _AiUsageCard extends StatelessWidget {
-  const _AiUsageCard({
+/// One metered line: label, "used of limit", and a bar when both are known.
+class _UsageRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  /// Null when the app cannot count this locally — the limit is still shown.
+  final int? used;
+
+  /// Null means unlimited.
+  final int? limit;
+
+  const _UsageRow({
+    required this.icon,
+    required this.label,
     required this.used,
-    required this.allowance,
+    required this.limit,
   });
 
-  final int used;
-  final int allowance;
-
   @override
   Widget build(BuildContext context) {
-    final tones = context.tones;
-    final progress = (used / allowance).clamp(0.0, 1.0);
+    final t = context.tones;
+    final unlimited = limit == null;
+    final metered = used != null && limit != null && limit! > 0;
+    final ratio = metered ? (used! / limit!).clamp(0.0, 1.0) : 0.0;
+    final full = metered && used! >= limit!;
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: tones.bgCard,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: tones.borderLight),
-      ),
+    final String value;
+    if (unlimited) {
+      value = used == null
+          ? LocaleKeys.unlimited.tr()
+          : '$used · ${LocaleKeys.unlimited.tr()}';
+    } else if (used == null) {
+      value = limit.toString();
+    } else {
+      value = LocaleKeys.planUsedOf.tr(
+        namedArgs: {'used': used.toString(), 'limit': limit.toString()},
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 11.lx),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              Icon(icon, size: 17.lx, color: t.textSecondary),
+              SizedBox(width: 12.lx),
               Expanded(
                 child: Text(
-                  LocaleKeys.aiUsage.tr(),
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14.sp,
-                    color: tones.textPrimary,
+                    fontSize: 14.lx,
+                    fontWeight: FontWeight.w500,
+                    color: t.textPrimary,
                   ),
                 ),
               ),
-              Text(
-                '$used / $allowance',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: tones.textSecondary,
+              SizedBox(width: 8.lx),
+              if (unlimited && used == null)
+                Icon(LucideIcons.infinity, size: 16.lx, color: t.brandText)
+              else
+                LedgerAmount(
+                  value,
+                  size: 12.5,
+                  color: full ? t.warmText : t.textMuted,
                 ),
-              ),
             ],
           ),
-          SizedBox(height: 10.h),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99.r),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8.h,
-              backgroundColor: tones.borderLight,
-              color: tones.brand.accent,
+          if (metered) ...[
+            SizedBox(height: 8.lx),
+            LedgerBar(
+              value: ratio.toDouble(),
+              color: full ? t.accentWarm : t.brandFill,
             ),
-          ),
+          ],
         ],
-      ),
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tones = context.tones;
-
-    return Material(
-      color: tones.bgCard,
-      borderRadius: BorderRadius.circular(12.r),
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(12.r),
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: tones.borderLight),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                icon,
-                size: 20.sp,
-                color: enabled ? tones.brand.deep : tones.textMuted,
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: enabled ? tones.textPrimary : tones.textMuted,
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: tones.textMuted,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
