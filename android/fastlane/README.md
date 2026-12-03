@@ -88,7 +88,7 @@ Release to Play Store
 [bundle exec] fastlane android release_play_store_using_firebase
 ```
 
-Release to Play Store using Firebase App Distribution
+Distribute staging debug APK via Firebase App Distribution
 
 ----
 

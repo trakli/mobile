@@ -11,6 +11,9 @@ class KeyConstants {
   static const String defaultCurrencyCode = 'USD';
   static const String usdCode = 'USD';
 
+  /// One-time welcome offer shown after onboarding.
+  static const String welcomeOfferSeenKey = 'welcome_offer_seen';
+
   /// App update skip info (for optional update "Later")
   static const String appUpdateSkipDateKey = 'app_update_skip_date';
   static const String appUpdateLastSkipVersionKey =

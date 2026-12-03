@@ -25,11 +25,14 @@ import '../core/error/crash_reporting/implementations/firebase_crashlytics_servi
     as _i529;
 import '../core/error/crash_reporting/user_context_service.dart' as _i481;
 import '../core/module/http_module.dart' as _i488;
+import '../core/module/realtime_module.dart' as _i571;
 import '../core/module/sync_module.dart' as _i680;
 import '../core/network/network_info.dart' as _i6;
+import '../core/realtime/reverb_socket_client.dart' as _i337;
 import '../core/services/auth_service.dart' as _i377;
 import '../core/services/oauth_service.dart' as _i624;
 import '../core/services/request_authorization_service.dart' as _i1066;
+import '../core/services/speech_recognition_service.dart' as _i48;
 import '../core/sync/sync_crash_reporter_impl.dart' as _i947;
 import '../core/sync/sync_database.dart' as _i646;
 import '../core/sync/sync_logger_impl.dart' as _i422;
@@ -43,6 +46,7 @@ import '../data/datasources/auth/preference_manager.dart' as _i683;
 import '../data/datasources/auth/token_manager.dart' as _i483;
 import '../data/datasources/benefits/cloud_benefit_remote_data_source.dart'
     as _i61;
+import '../data/datasources/billing/billing_remote_datasource.dart' as _i249;
 import '../data/datasources/budget/budget_local_datasource.dart' as _i293;
 import '../data/datasources/budget/budget_remote_datasource.dart' as _i760;
 import '../data/datasources/category/category_local_datasource.dart' as _i148;
@@ -73,6 +77,7 @@ import '../data/datasources/party/party_local_datasource.dart' as _i655;
 import '../data/datasources/party/party_remote_datasource.dart' as _i656;
 import '../data/datasources/reminder/reminder_local_datasource.dart' as _i111;
 import '../data/datasources/reminder/reminder_remote_datasource.dart' as _i390;
+import '../data/datasources/space/space_remote_datasource.dart' as _i642;
 import '../data/datasources/stats/financial_position_local_datasource.dart'
     as _i11;
 import '../data/datasources/stats/stats_remote_datasource.dart' as _i738;
@@ -88,6 +93,7 @@ import '../data/datasources/wallet/wallet_local_datasource.dart' as _i849;
 import '../data/datasources/wallet/wallet_remote_datasource.dart' as _i624;
 import '../data/repositories/ai_repository_impl.dart' as _i841;
 import '../data/repositories/auth_repository_imp.dart' as _i135;
+import '../data/repositories/billing_repository_impl.dart' as _i330;
 import '../data/repositories/budget_repository_impl.dart' as _i81;
 import '../data/repositories/category_repository_impl.dart' as _i324;
 import '../data/repositories/cloud_benefit_repository_imp.dart' as _i415;
@@ -101,7 +107,9 @@ import '../data/repositories/import_repository_impl.dart' as _i337;
 import '../data/repositories/media_repository_impl.dart' as _i74;
 import '../data/repositories/notification_repository_impl.dart' as _i888;
 import '../data/repositories/party_repository_impl.dart' as _i168;
+import '../data/repositories/purchases_repository_impl.dart' as _i757;
 import '../data/repositories/reminder_repository_impl.dart' as _i1029;
+import '../data/repositories/space_repository_impl.dart' as _i325;
 import '../data/repositories/subscription_repository_imp.dart' as _i1047;
 import '../data/repositories/transaction_repository_impl.dart' as _i114;
 import '../data/repositories/transfer_repository_impl.dart' as _i268;
@@ -121,6 +129,7 @@ import '../data/sync/transfer_sync_handler.dart' as _i225;
 import '../data/sync/wallet_sync_handler.dart' as _i849;
 import '../domain/repositories/ai_repository.dart' as _i542;
 import '../domain/repositories/auth_repository.dart' as _i800;
+import '../domain/repositories/billing_repository.dart' as _i134;
 import '../domain/repositories/budget_repository.dart' as _i340;
 import '../domain/repositories/category_repository.dart' as _i410;
 import '../domain/repositories/cloud_benefit_repository.dart' as _i11;
@@ -134,7 +143,9 @@ import '../domain/repositories/import_repository.dart' as _i32;
 import '../domain/repositories/media_repository.dart' as _i442;
 import '../domain/repositories/notification_repository.dart' as _i965;
 import '../domain/repositories/party_repository.dart' as _i661;
+import '../domain/repositories/purchases_repository.dart' as _i193;
 import '../domain/repositories/reminder_repository.dart' as _i868;
+import '../domain/repositories/space_repository.dart' as _i971;
 import '../domain/repositories/subscription_repository.dart' as _i804;
 import '../domain/repositories/transaction_repository.dart' as _i118;
 import '../domain/repositories/transfer_repository.dart' as _i55;
@@ -153,6 +164,7 @@ import '../domain/usecases/auth/delete_account_usecase.dart' as _i684;
 import '../domain/usecases/auth/get_loggedin_user.dart' as _i880;
 import '../domain/usecases/auth/get_otp_usecase.dart' as _i402;
 import '../domain/usecases/auth/is_onboarding_completed.dart' as _i828;
+import '../domain/usecases/auth/is_welcome_offer_seen.dart' as _i514;
 import '../domain/usecases/auth/login_by_email_usecase.dart' as _i42;
 import '../domain/usecases/auth/login_by_phone_usecase.dart' as _i498;
 import '../domain/usecases/auth/login_with_email_password.dart' as _i768;
@@ -160,12 +172,26 @@ import '../domain/usecases/auth/login_with_email_usecase.dart' as _i524;
 import '../domain/usecases/auth/login_with_phone_password.dart' as _i723;
 import '../domain/usecases/auth/login_with_phone_usecase.dart' as _i400;
 import '../domain/usecases/auth/logout_usecase.dart' as _i640;
+import '../domain/usecases/auth/mark_welcome_offer_seen.dart' as _i375;
 import '../domain/usecases/auth/onboarding_completed.dart' as _i2;
 import '../domain/usecases/auth/password_reset_code_usecase.dart' as _i542;
 import '../domain/usecases/auth/password_reset_usecase.dart' as _i494;
 import '../domain/usecases/auth/register_usecase.dart' as _i705;
 import '../domain/usecases/auth/stream_auth_status.dart' as _i444;
 import '../domain/usecases/auth/verify_email_usecase.dart' as _i100;
+import '../domain/usecases/billing/create_checkout_usecase.dart' as _i907;
+import '../domain/usecases/billing/create_portal_usecase.dart' as _i213;
+import '../domain/usecases/billing/get_billing_status_usecase.dart' as _i596;
+import '../domain/usecases/billing/get_offering_prices_usecase.dart' as _i832;
+import '../domain/usecases/billing/get_store_management_url_usecase.dart'
+    as _i136;
+import '../domain/usecases/billing/has_premium_entitlement_usecase.dart'
+    as _i623;
+import '../domain/usecases/billing/identify_purchases_user_usecase.dart'
+    as _i118;
+import '../domain/usecases/billing/logout_purchases_user_usecase.dart' as _i813;
+import '../domain/usecases/billing/purchase_plan_usecase.dart' as _i412;
+import '../domain/usecases/billing/restore_purchases_usecase.dart' as _i851;
 import '../domain/usecases/budget/close_budget_period_usecase.dart' as _i893;
 import '../domain/usecases/budget/delete_budget_usecase.dart' as _i748;
 import '../domain/usecases/budget/get_all_budgets_usecase.dart' as _i884;
@@ -232,6 +258,24 @@ import '../domain/usecases/reminder/update_reminder_usecase.dart' as _i781;
 import '../domain/usecases/reminder/usecase.dart' as _i14;
 import '../domain/usecases/remote_config/get_remote_feature_config_usecase.dart'
     as _i466;
+import '../domain/usecases/space/accept_space_invitation_usecase.dart'
+    as _i1069;
+import '../domain/usecases/space/active_space_usecase.dart' as _i883;
+import '../domain/usecases/space/close_space_budget_period_usecase.dart'
+    as _i860;
+import '../domain/usecases/space/create_space_usecase.dart' as _i262;
+import '../domain/usecases/space/decline_space_invitation_usecase.dart'
+    as _i451;
+import '../domain/usecases/space/get_space_budget_transactions_usecase.dart'
+    as _i623;
+import '../domain/usecases/space/get_space_members_usecase.dart' as _i1034;
+import '../domain/usecases/space/get_space_overview_usecase.dart' as _i199;
+import '../domain/usecases/space/get_space_transactions_usecase.dart' as _i407;
+import '../domain/usecases/space/get_spaces_usecase.dart' as _i387;
+import '../domain/usecases/space/preview_space_invitation_usecase.dart'
+    as _i382;
+import '../domain/usecases/space/share_transaction_to_space_usecase.dart'
+    as _i318;
 import '../domain/usecases/subscription/fetch_subscription_usecase.dart'
     as _i314;
 import '../domain/usecases/sync/check_pending_changes_usecase.dart' as _i662;
@@ -268,6 +312,7 @@ import '../domain/usecases/wallet/get_wallets_usecase.dart' as _i713;
 import '../domain/usecases/wallet/listen_to_wallets_usecase.dart' as _i82;
 import '../domain/usecases/wallet/update_wallet_usecase.dart' as _i418;
 import '../presentation/ai_chat/cubit/ai_chat_cubit.dart' as _i415;
+import '../presentation/ai_chat/dictation/dictation_cubit.dart' as _i297;
 import '../presentation/app_update/cubit/app_update_cubit.dart' as _i559;
 import '../presentation/app_update/cubit/in_app_update_cubit.dart' as _i288;
 import '../presentation/app_update/in_app_update_cubit.dart' as _i78;
@@ -276,6 +321,7 @@ import '../presentation/auth/cubits/login/login_cubit.dart' as _i15;
 import '../presentation/auth/cubits/oauth/oauth_cubit.dart' as _i91;
 import '../presentation/auth/cubits/register/register_cubit.dart' as _i831;
 import '../presentation/benefits/cubit/benefits_cubit.dart' as _i88;
+import '../presentation/billing/cubit/billing_cubit.dart' as _i805;
 import '../presentation/budget/cubit/budget_cubit.dart' as _i1064;
 import '../presentation/category/cubit/category_cubit.dart' as _i455;
 import '../presentation/config/cubit/config_cubit.dart' as _i408;
@@ -293,6 +339,7 @@ import '../presentation/parties/cubit/party_cubit.dart' as _i841;
 import '../presentation/plans/cubit/plans_cubit.dart' as _i977;
 import '../presentation/reminders/cubit/reminder_cubit.dart' as _i1071;
 import '../presentation/remote_config/cubit/remote_config_cubit.dart' as _i594;
+import '../presentation/spaces/cubit/space_cubit.dart' as _i123;
 import '../presentation/statistics/cubit/statistics_filter_cubit.dart' as _i363;
 import '../presentation/transactions/cubit/transaction_cubit.dart' as _i117;
 import '../presentation/transfers/cubit/transfer_cubit.dart' as _i611;
@@ -315,6 +362,7 @@ _i174.GetIt $initGetIt(
   );
   final syncModule = _$SyncModule();
   final injectHttpClientModule = _$InjectHttpClientModule();
+  final realtimeModule = _$RealtimeModule();
   gh.factory<_i624.OAuthService>(() => _i624.OAuthService());
   gh.factory<_i1041.SyncCubit>(() => _i1041.SyncCubit());
   gh.factory<_i363.StatisticsFilterCubit>(() => _i363.StatisticsFilterCubit());
@@ -325,6 +373,8 @@ _i174.GetIt $initGetIt(
   gh.lazySingleton<_i627.ThemeCubit>(() => _i627.ThemeCubit());
   gh.factory<_i6.NetworkInfo>(() => _i6.NetworkInfoImpl()..init());
   gh.lazySingleton<_i877.SyncLogger>(() => _i422.SyncLoggerImpl());
+  gh.lazySingleton<_i48.SpeechRecognitionService>(
+      () => _i48.SpeechToTextRecognitionService());
   gh.factory<_i91.OAuthCubit>(() => _i91.OAuthCubit(gh<_i624.OAuthService>()));
   gh.singleton<_i1063.AppVersionInfo>(() => _i1063.AppVersionInfoImpl());
   gh.singleton<_i789.SharedPrefs>(() => _i789.SharedPrefsImpl());
@@ -332,6 +382,10 @@ _i174.GetIt $initGetIt(
   gh.singleton<_i493.RemoteUpdateCheck>(() => _i493.RemoteUpdateCheckImpl());
   gh.factory<_i377.AuthService>(
       () => _i377.AuthService(gh<_i483.TokenManager>()));
+  gh.factory<_i297.DictationCubit>(
+      () => _i297.DictationCubit(gh<_i48.SpeechRecognitionService>()));
+  gh.lazySingleton<_i193.PurchasesRepository>(
+      () => _i757.PurchasesRepositoryImpl());
   gh.singleton<_i47.InAppUpdateService>(
     () => _i0.FakeInAppUpdateService(),
     registerFor: {_dev},
@@ -394,6 +448,10 @@ _i174.GetIt $initGetIt(
       () => _i513.NotificationRemoteDataSourceImpl(dio: gh<_i361.Dio>()));
   gh.factory<_i1057.HoldingLocalDataSource>(
       () => _i1057.HoldingLocalDataSourceImpl(gh<_i704.AppDatabase>()));
+  gh.factory<_i642.SpaceRemoteDataSource>(
+      () => _i642.SpaceRemoteDataSourceImpl(dio: gh<_i361.Dio>()));
+  gh.factory<_i249.BillingRemoteDataSource>(
+      () => _i249.BillingRemoteDataSourceImpl(gh<_i361.Dio>()));
   gh.factory<_i594.RemoteConfigCubit>(
       () => _i594.RemoteConfigCubit(gh<_i466.GetRemoteFeatureConfigUseCase>()));
   gh.factory<_i877.RequestAuthorizationService>(
@@ -402,10 +460,26 @@ _i174.GetIt $initGetIt(
       () => _i61.CloudBenefitRemoteDataSourceImpl(gh<_i361.Dio>()));
   gh.factory<_i496.AuthRemoteDataSource>(
       () => _i496.AuthRemoteDataSourceImpl(gh<_i361.Dio>()));
+  gh.factory<_i832.GetOfferingPricesUseCase>(
+      () => _i832.GetOfferingPricesUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i412.PurchasePlanUseCase>(
+      () => _i412.PurchasePlanUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i813.LogoutPurchasesUserUseCase>(
+      () => _i813.LogoutPurchasesUserUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i851.RestorePurchasesUseCase>(
+      () => _i851.RestorePurchasesUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i623.HasPremiumEntitlementUseCase>(() =>
+      _i623.HasPremiumEntitlementUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i136.GetStoreManagementUrlUseCase>(() =>
+      _i136.GetStoreManagementUrlUseCase(gh<_i193.PurchasesRepository>()));
+  gh.lazySingleton<_i971.SpaceRepository>(() =>
+      _i325.SpaceRepositoryImpl(remote: gh<_i642.SpaceRemoteDataSource>()));
   gh.factory<_i538.CrashReportingService>(
       () => _i538.CrashReportingService(gh<_i414.CrashReportingInterface>()));
   gh.factory<_i682.SubscriptionRemoteDataSource>(
       () => _i682.SubscriptionRemoteDataSourceImpl(gh<_i361.Dio>()));
+  gh.lazySingleton<_i571.ReverbConfig>(
+      () => realtimeModule.reverbConfig(gh<String>(instanceName: 'HttpUrl')));
   gh.factory<_i900.ExchangeRateLocalDataSource>(() =>
       _i900.ExchangeRateLocalDataSourceImpl(gh<_i683.PreferenceManager>()));
   gh.lazySingleton<_i410.CategoryRepository>(() => _i324.CategoryRepositoryImpl(
@@ -416,8 +490,14 @@ _i174.GetIt $initGetIt(
       ));
   gh.lazySingleton<_i877.SyncCrashReporter>(
       () => _i947.SyncCrashReporterImpl(gh<_i538.CrashReportingService>()));
+  gh.lazySingleton<_i134.BillingRepository>(
+      () => _i330.BillingRepositoryImpl(gh<_i249.BillingRemoteDataSource>()));
   gh.factory<_i514.AiRemoteDataSource>(
       () => _i514.AiRemoteDataSourceImpl(dio: gh<_i361.Dio>()));
+  gh.lazySingleton<_i337.ReverbSocketClient>(() => _i337.ReverbSocketClient(
+        gh<_i571.ReverbConfig>(),
+        gh<_i361.Dio>(),
+      ));
   gh.lazySingleton<_i280.PartySyncHandler>(() => _i280.PartySyncHandler(
         gh<_i704.AppDatabase>(),
         gh<_i656.PartyRemoteDataSource>(),
@@ -432,6 +512,12 @@ _i174.GetIt $initGetIt(
       () => _i481.UserContextService(gh<_i538.CrashReportingService>()));
   gh.factory<_i632.ExchangeRateRemoteDataSource>(
       () => _i632.ExchangeRateRemoteDataSourceImpl(dio: gh<_i361.Dio>()));
+  gh.factory<_i596.GetBillingStatusUseCase>(
+      () => _i596.GetBillingStatusUseCase(gh<_i134.BillingRepository>()));
+  gh.factory<_i907.CreateCheckoutUseCase>(
+      () => _i907.CreateCheckoutUseCase(gh<_i134.BillingRepository>()));
+  gh.factory<_i213.CreatePortalUseCase>(
+      () => _i213.CreatePortalUseCase(gh<_i134.BillingRepository>()));
   gh.lazySingleton<_i542.AiRepository>(
       () => _i841.AiRepositoryImpl(remote: gh<_i514.AiRemoteDataSource>()));
   gh.lazySingleton<_i32.ImportRepository>(() => _i337.ImportRepositoryImpl(
@@ -503,6 +589,32 @@ _i174.GetIt $initGetIt(
             gh<_i704.AppDatabase>(),
             gh<_i79.TransactionRemoteDataSource>(),
           ));
+  gh.factory<_i1069.AcceptSpaceInvitationUseCase>(
+      () => _i1069.AcceptSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i262.CreateSpaceUseCase>(
+      () => _i262.CreateSpaceUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i199.GetSpaceOverviewUseCase>(
+      () => _i199.GetSpaceOverviewUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i407.GetSpaceTransactionsUseCase>(
+      () => _i407.GetSpaceTransactionsUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i623.GetSpaceBudgetTransactionsUseCase>(() =>
+      _i623.GetSpaceBudgetTransactionsUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i382.PreviewSpaceInvitationUseCase>(
+      () => _i382.PreviewSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i883.GetActiveSpaceSlugUseCase>(
+      () => _i883.GetActiveSpaceSlugUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i883.SetActiveSpaceSlugUseCase>(
+      () => _i883.SetActiveSpaceSlugUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i1034.GetSpaceMembersUseCase>(
+      () => _i1034.GetSpaceMembersUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i860.CloseSpaceBudgetPeriodUseCase>(
+      () => _i860.CloseSpaceBudgetPeriodUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i318.ShareTransactionToSpaceUseCase>(
+      () => _i318.ShareTransactionToSpaceUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i387.GetSpacesUseCase>(
+      () => _i387.GetSpacesUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i451.DeclineSpaceInvitationUseCase>(
+      () => _i451.DeclineSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
   gh.lazySingleton<_i661.PartyRepository>(() => _i168.PartyRepositoryImpl(
         syncHandler: gh<_i280.PartySyncHandler>(),
         localDataSource: gh<_i655.PartyLocalDataSource>(),
@@ -561,10 +673,19 @@ _i174.GetIt $initGetIt(
       () => _i444.StreamAuthStatus(gh<_i800.AuthRepository>()));
   gh.factory<_i828.IsOnboardingCompleted>(
       () => _i828.IsOnboardingCompleted(gh<_i800.AuthRepository>()));
+  gh.factory<_i375.MarkWelcomeOfferSeen>(
+      () => _i375.MarkWelcomeOfferSeen(gh<_i800.AuthRepository>()));
+  gh.factory<_i514.IsWelcomeOfferSeen>(
+      () => _i514.IsWelcomeOfferSeen(gh<_i800.AuthRepository>()));
   gh.lazySingleton<_i161.BudgetPeriodStateSyncHandler>(
       () => _i161.BudgetPeriodStateSyncHandler(
             gh<_i704.AppDatabase>(),
             gh<_i760.BudgetRemoteDataSource>(),
+          ));
+  gh.factory<_i118.IdentifyPurchasesUserUseCase>(
+      () => _i118.IdentifyPurchasesUserUseCase(
+            gh<_i134.BillingRepository>(),
+            gh<_i193.PurchasesRepository>(),
           ));
   gh.factory<_i26.GetFinancialPositionUseCase>(() =>
       _i26.GetFinancialPositionUseCase(
@@ -593,6 +714,16 @@ _i174.GetIt $initGetIt(
         gh<_i358.HoldingRemoteDataSource>(),
         gh<_i1057.HoldingLocalDataSource>(),
         gh<_i683.PreferenceManager>(),
+      ));
+  gh.factory<_i805.BillingCubit>(() => _i805.BillingCubit(
+        gh<_i596.GetBillingStatusUseCase>(),
+        gh<_i907.CreateCheckoutUseCase>(),
+        gh<_i213.CreatePortalUseCase>(),
+        gh<_i412.PurchasePlanUseCase>(),
+        gh<_i851.RestorePurchasesUseCase>(),
+        gh<_i623.HasPremiumEntitlementUseCase>(),
+        gh<_i832.GetOfferingPricesUseCase>(),
+        gh<_i136.GetStoreManagementUrlUseCase>(),
       ));
   gh.factory<_i82.ConfirmActionUseCase>(
       () => _i82.ConfirmActionUseCase(gh<_i542.AiRepository>()));
@@ -633,11 +764,35 @@ _i174.GetIt $initGetIt(
       () => _i640.LogoutUsecase(gh<_i800.AuthRepository>()));
   gh.factory<_i684.DeleteAccountUseCase>(
       () => _i684.DeleteAccountUseCase(gh<_i800.AuthRepository>()));
+  gh.factory<_i872.AuthCubit>(() => _i872.AuthCubit(
+        gh<_i444.StreamAuthStatus>(),
+        gh<_i880.GetLoggedInUser>(),
+        gh<_i640.LogoutUsecase>(),
+        gh<_i684.DeleteAccountUseCase>(),
+        gh<_i481.UserContextService>(),
+        gh<_i118.IdentifyPurchasesUserUseCase>(),
+        gh<_i813.LogoutPurchasesUserUseCase>(),
+      ));
   gh.lazySingleton<_i368.WalletRepository>(() => _i305.WalletRepositoryImpl(
         syncHandler: gh<_i849.WalletSyncHandler>(),
         localDataSource: gh<_i849.WalletLocalDataSource>(),
         db: gh<_i704.AppDatabase>(),
         requestAuthorizationService: gh<_i877.RequestAuthorizationService>(),
+      ));
+  gh.factory<_i123.SpaceCubit>(() => _i123.SpaceCubit(
+        getSpaces: gh<_i387.GetSpacesUseCase>(),
+        createSpaceUseCase: gh<_i262.CreateSpaceUseCase>(),
+        getOverview: gh<_i199.GetSpaceOverviewUseCase>(),
+        getTransactions: gh<_i407.GetSpaceTransactionsUseCase>(),
+        getMembers: gh<_i1034.GetSpaceMembersUseCase>(),
+        shareTransaction: gh<_i318.ShareTransactionToSpaceUseCase>(),
+        getBudgetTransactions: gh<_i623.GetSpaceBudgetTransactionsUseCase>(),
+        closeBudgetPeriodUseCase: gh<_i860.CloseSpaceBudgetPeriodUseCase>(),
+        previewInvitationUseCase: gh<_i382.PreviewSpaceInvitationUseCase>(),
+        acceptInvitationUseCase: gh<_i1069.AcceptSpaceInvitationUseCase>(),
+        declineInvitationUseCase: gh<_i451.DeclineSpaceInvitationUseCase>(),
+        getActiveSlug: gh<_i883.GetActiveSpaceSlugUseCase>(),
+        setActiveSlug: gh<_i883.SetActiveSpaceSlugUseCase>(),
       ));
   gh.factory<_i679.UpdateHoldingUseCase>(
       () => _i679.UpdateHoldingUseCase(gh<_i645.HoldingRepository>()));
@@ -673,6 +828,17 @@ _i174.GetIt $initGetIt(
         deleteHoldingUseCase: gh<_i301.DeleteHoldingUseCase>(),
         repriceHoldingsUseCase: gh<_i583.RepriceHoldingsUseCase>(),
         searchCoinsUseCase: gh<_i15.SearchCoinsUseCase>(),
+      ));
+  gh.lazySingleton<_i415.AiChatCubit>(() => _i415.AiChatCubit(
+        listSessionsUseCase: gh<_i505.ListSessionsUseCase>(),
+        getSessionUseCase: gh<_i752.GetSessionUseCase>(),
+        createSessionUseCase: gh<_i995.CreateSessionUseCase>(),
+        sendMessageUseCase: gh<_i308.SendMessageUseCase>(),
+        deleteSessionUseCase: gh<_i236.DeleteSessionUseCase>(),
+        confirmActionUseCase: gh<_i82.ConfirmActionUseCase>(),
+        rejectActionUseCase: gh<_i391.RejectActionUseCase>(),
+        uploadFilesUseCase: gh<_i633.UploadFilesUseCase>(),
+        socket: gh<_i337.ReverbSocketClient>(),
       ));
   gh.factory<_i80.AddWalletUseCase>(
       () => _i80.AddWalletUseCase(gh<_i368.WalletRepository>()));
@@ -720,16 +886,6 @@ _i174.GetIt $initGetIt(
       _i225.EnsureDefaultWalletExistsUseCase(gh<_i368.WalletRepository>()));
   gh.factory<_i82.ListenToWalletsUseCase>(
       () => _i82.ListenToWalletsUseCase(gh<_i368.WalletRepository>()));
-  gh.lazySingleton<_i415.AiChatCubit>(() => _i415.AiChatCubit(
-        listSessionsUseCase: gh<_i505.ListSessionsUseCase>(),
-        getSessionUseCase: gh<_i752.GetSessionUseCase>(),
-        createSessionUseCase: gh<_i995.CreateSessionUseCase>(),
-        sendMessageUseCase: gh<_i308.SendMessageUseCase>(),
-        deleteSessionUseCase: gh<_i236.DeleteSessionUseCase>(),
-        confirmActionUseCase: gh<_i82.ConfirmActionUseCase>(),
-        rejectActionUseCase: gh<_i391.RejectActionUseCase>(),
-        uploadFilesUseCase: gh<_i633.UploadFilesUseCase>(),
-      ));
   gh.factory<_i524.LoginWithEmailUseCase>(
       () => _i524.LoginWithEmailUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i705.RegisterUseCase>(
@@ -763,13 +919,6 @@ _i174.GetIt $initGetIt(
         gh<_i705.RegisterUseCase>(),
         gh<_i402.GetOtpCodeUseCase>(),
         gh<_i100.VerifyEmailUseCase>(),
-      ));
-  gh.factory<_i872.AuthCubit>(() => _i872.AuthCubit(
-        gh<_i444.StreamAuthStatus>(),
-        gh<_i880.GetLoggedInUser>(),
-        gh<_i640.LogoutUsecase>(),
-        gh<_i684.DeleteAccountUseCase>(),
-        gh<_i481.UserContextService>(),
       ));
   gh.factory<_i320.ListenToNotificationsUseCase>(() =>
       _i320.ListenToNotificationsUseCase(gh<_i965.NotificationRepository>()));
@@ -1025,3 +1174,5 @@ _i174.GetIt $initGetIt(
 class _$SyncModule extends _i680.SyncModule {}
 
 class _$InjectHttpClientModule extends _i488.InjectHttpClientModule {}
+
+class _$RealtimeModule extends _i571.RealtimeModule {}

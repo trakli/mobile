@@ -12,6 +12,8 @@ abstract class PreferenceManager {
   Future<void> clearAll();
   Future<void> onboardingCompleted();
   Future<bool> isOnboardingCompleted();
+  Future<void> markWelcomeOfferSeen();
+  Future<bool> isWelcomeOfferSeen();
   Future<void> saveExchangeRate(
       String baseCurrency, ExchangeRateDto exchangeRate);
   Future<ExchangeRateDto?> getExchangeRate(String baseCurrency);
@@ -60,6 +62,16 @@ class PreferenceManagerImpl implements PreferenceManager {
   @override
   Future<bool> isOnboardingCompleted() async {
     return _prefs.getBool(KeyConstants.onboardingCompletedKey) ?? false;
+  }
+
+  @override
+  Future<void> markWelcomeOfferSeen() async {
+    await _prefs.setBool(KeyConstants.welcomeOfferSeenKey, true);
+  }
+
+  @override
+  Future<bool> isWelcomeOfferSeen() async {
+    return _prefs.getBool(KeyConstants.welcomeOfferSeenKey) ?? false;
   }
 
   @override

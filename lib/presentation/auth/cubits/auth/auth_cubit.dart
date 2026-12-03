@@ -13,6 +13,8 @@ import 'package:trakli/domain/usecases/auth/delete_account_usecase.dart';
 import 'package:trakli/domain/usecases/auth/get_loggedin_user.dart';
 import 'package:trakli/domain/usecases/auth/logout_usecase.dart';
 import 'package:trakli/domain/usecases/auth/stream_auth_status.dart';
+import 'package:trakli/domain/usecases/billing/identify_purchases_user_usecase.dart';
+import 'package:trakli/domain/usecases/billing/logout_purchases_user_usecase.dart';
 
 part 'auth_cubit.freezed.dart';
 part 'auth_state.dart';
@@ -25,6 +27,8 @@ class AuthCubit extends Cubit<AuthState> {
   final LogoutUsecase _logoutUsecase;
   final DeleteAccountUseCase _deleteAccountUseCase;
   final UserContextService _userContextService;
+  final IdentifyPurchasesUserUseCase _identifyPurchasesUser;
+  final LogoutPurchasesUserUseCase _logoutPurchasesUser;
 
   AuthCubit(
     this._streamAuthStatus,
@@ -32,6 +36,8 @@ class AuthCubit extends Cubit<AuthState> {
     this._logoutUsecase,
     this._deleteAccountUseCase,
     this._userContextService,
+    this._identifyPurchasesUser,
+    this._logoutPurchasesUser,
   ) : super(const AuthState.initial());
 
   void listenToAuthStatus() {
@@ -46,16 +52,19 @@ class AuthCubit extends Cubit<AuthState> {
             (user) {
               emit(AuthState.authenticated(user));
               _setUserContext(user);
+              unawaited(_identifyPurchasesUser(NoParams()));
             },
           );
           break;
         case AuthStatus.unauthenticated:
           emit(const AuthState.unauthenticated());
           _clearUserContext();
+          unawaited(_logoutPurchasesUser(NoParams()));
           break;
         case AuthStatus.unknown:
           emit(const AuthState.unauthenticated());
           _clearUserContext();
+          unawaited(_logoutPurchasesUser(NoParams()));
           break;
       }
     });

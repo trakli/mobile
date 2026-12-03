@@ -79,6 +79,9 @@ jobs:
           storeFile=../key.jks
           EOF
 
+      - name: Use Test Store RevenueCat keys (staging App Distribution)
+        run: bash scripts/inject_revenuecat_dart_defines.sh staging-android
+
       - name: Distribute to Firebase App Distribution
         working-directory: android/fastlane
         run: bundle exec fastlane release_play_store_using_firebase release_notes:"${{ github.event.inputs.release_notes }}"
@@ -146,6 +149,11 @@ jobs:
           CREDENTIAL_FILE_CONTENT: ${{ secrets.CREDENTIAL_FILE_CONTENT }}
         run: |
           cat <<< "$CREDENTIAL_FILE_CONTENT" > service_credentials_content.json
+
+      - name: Inject RevenueCat staging iOS key
+        env:
+          REVENUECAT_API_KEY_IOS_STAGING: ${{ secrets.REVENUECAT_API_KEY_IOS_STAGING }}
+        run: bash scripts/inject_revenuecat_dart_defines.sh staging-ios
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs

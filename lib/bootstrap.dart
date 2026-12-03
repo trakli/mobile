@@ -15,6 +15,7 @@ import 'package:trakli/core/app_update/remote_update_check.dart';
 import 'package:trakli/core/error/crash_reporting.dart';
 import 'package:trakli/core/error/crash_reporting/user_context_service.dart';
 import 'package:trakli/core/error/error_handler.dart';
+import 'package:trakli/core/purchases/revenue_cat_bootstrap.dart';
 import 'package:trakli/core/sync/sync_database.dart';
 import 'package:trakli/data/services/budget/budget_progress_recomputer.dart';
 import 'package:trakli/di/injection.dart';
@@ -52,6 +53,8 @@ Future<void> bootstrap(
       await Firebase.initializeApp(
         options: firebaseOptions,
       );
+
+      await configureRevenueCat();
 
       configureDependencies(environment);
 

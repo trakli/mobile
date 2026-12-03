@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.0.1+7
+version: 2.0.2+10
 environment:
   sdk: ">=3.4.3 <4.0.0"
 
@@ -47,6 +47,7 @@ dependencies:
   currency_picker: ^2.0.21
   smooth_page_indicator: ^1.2.0+3
   url_launcher: ^6.3.1
+  purchases_flutter: ^11.0.4
   equatable: ^2.0.7
   emoji_picker_flutter: ^4.3.0
   image_picker: ^1.1.2
@@ -55,13 +56,13 @@ dependencies:
   sqflite: ^2.4.2
   path: ^1.9.1
   dio: ^5.8.0+1
-  web_socket_channel: ^3.0.3
   http: ^1.3.0
   json_annotation: ^4.9.0
   drift_db_viewer: ^2.1.0
   path_provider: ^2.1.5
   pdfx: ^2.9.2
   share_plus: ^10.0.2
+  web_socket_channel: ^3.0.3
   drift_sync_core:
     git:
       url: https://github.com/whilesmartflutter/drift_sync.git
@@ -108,6 +109,8 @@ dependencies:
   in_app_update: ^4.2.5
   firebase_remote_config: ^5.5.0
   gpt_markdown: ^1.1.7
+  speech_to_text: ^7.4.0
+  lucide_icons_flutter: ^3.1.12
 
 # Pinning these to the versions in pubspec.lock; the current Flutter SDK
 # pins newer matcher/test_api but other transitives (freezed, bloc_test)
@@ -123,6 +126,8 @@ dev_dependencies:
     sdk: flutter
   mocktail: ^1.0.4
   bloc_test: ^10.0.0
+  stream_channel: ^2.1.2
+  fake_async: ^1.3.3
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -159,6 +164,31 @@ flutter:
     - assets/translations/
     - assets/images/
     - assets/images/onboarding/
+
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Geist-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Geist-ExtraBold.ttf
+          weight: 800
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/GeistMono-Regular.ttf
+        - asset: assets/fonts/GeistMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GeistMono-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/GeistMono-Bold.ttf
+          weight: 700
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

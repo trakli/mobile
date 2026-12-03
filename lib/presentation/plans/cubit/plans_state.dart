@@ -9,8 +9,8 @@ class PlansState with _$PlansState {
   }) = _PlansState;
 
   factory PlansState.initial() => const PlansState(
-    subscription: null,
-    isLoading: false,
-    failure: Failure.none(),
-  );
+        subscription: null,
+        isLoading: false,
+        failure: Failure.none(),
+      );
 }

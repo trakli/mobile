@@ -55,6 +55,9 @@ app.*.map.json
 *.jks
 key.properties
 google_service_account.json
+playstore*_deployment_google_service_account.json
+playstore _deployment_google_service_account.json
+service_credentials_content.json
 **/fastlane/report.xml
 **/fastlane/Preview.html
 **/fastlane/screenshots

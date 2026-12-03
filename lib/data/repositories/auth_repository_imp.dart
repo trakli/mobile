@@ -339,6 +339,21 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, bool>> isWelcomeOfferSeen() async {
+    return RepositoryErrorHandler.handleApiCall<bool>(() async {
+      return await _preferenceManager.isWelcomeOfferSeen();
+    });
+  }
+
+  @override
+  Future<Either<Failure, Unit>> markWelcomeOfferSeen() async {
+    return RepositoryErrorHandler.handleApiCall<Unit>(() async {
+      await _preferenceManager.markWelcomeOfferSeen();
+      return unit;
+    });
+  }
+
+  @override
   Future<Either<Failure, ApiResponse>> passwordResetCode({
     required String email,
   }) async {

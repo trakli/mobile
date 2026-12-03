@@ -26,6 +26,39 @@ lane :lint do
   sh_on_root(command: "flutter format --suppress-analytics --set-exit-if-changed -n lib/main.dart lib/src/ test/")
 end
 
+def dart_defines_file_for_environment(environment)
+  case environment.to_s
+  when 'prod', 'production' then 'dart_defines/production.json'
+  when 'staging' then 'dart_defines/staging.json'
+  else 'dart_defines/development.json'
+  end
+end
+
+# Fail CI/release builds that would ship a Test Store (test_…) RevenueCat key.
+# Only the key for the platform being built is checked (ipa → iOS, apk/aab → Android).
+def verify_revenuecat_keys_for_release!(defines_path, build_type:)
+  require 'json'
+  path = File.expand_path("#{root_path}/#{defines_path}")
+  unless File.exist?(path)
+    UI.user_error!("dart_defines file missing at #{path}")
+  end
+  data = JSON.parse(File.read(path))
+  key = case build_type.to_s
+        when 'ipa', 'ios' then 'REVENUECAT_API_KEY_IOS'
+        else 'REVENUECAT_API_KEY_ANDROID'
+        end
+  value = data[key].to_s
+  if value.empty?
+    UI.user_error!("#{key} is empty in #{defines_path}. Inject store keys before a release build.")
+  end
+  if value.start_with?('test_')
+    UI.user_error!(
+      "#{key} starts with test_ in a release build (#{defines_path}). " \
+      "Use appl_/goog_ keys for release, or build --debug for Test Store."
+    )
+  end
+end
+
 lane :build_flutter_app do |options|
   type = options[:type]
   app_identifier_arg = options[:app_identifier]
@@ -33,22 +66,30 @@ lane :build_flutter_app do |options|
   version_number = options[:version_number] || get_version_from_tag_or_pubspec()
   no_codesign = options[:no_codesign] || false
   config_only = options[:config_only] || false
+  debug_build = options[:debug] == true
   commit = last_git_commit
   
   # Determine environment and flavor - default to dev/production, allow override
   environment = options[:environment] || 'dev'
   flavor = options[:flavor] || 'production'
   target = options[:target]
+  defines_file = options[:dart_defines_file] || dart_defines_file_for_environment(environment)
 
-  command = "flutter build #{type} --release --no-pub --suppress-analytics"
+  mode_flag = debug_build ? "--debug" : "--release"
+  unless debug_build
+    verify_revenuecat_keys_for_release!(defines_file, build_type: type)
+  end
+
+  command = "flutter build #{type} #{mode_flag} --no-pub --suppress-analytics"
   command += " --flavor #{flavor}" if flavor.to_s != ""
   command += " --target #{target}" if target.to_s != ""
   command += " --build-number=#{build_number}" if build_number.to_s != ""
   command += " --build-name=#{version_number}" if version_number.to_s != ""
   command += " --no-codesign" if no_codesign
   command += " --config-only" if config_only
+  command += " --dart-define-from-file=#{defines_file}"
 
-  UI.message("Building #{type} - version: #{version_number} - build: #{build_number} - commit: #{commit[:abbreviated_commit_hash]} - env: #{environment} - flavor: #{flavor}")
+  UI.message("Building #{type} - version: #{version_number} - build: #{build_number} - commit: #{commit[:abbreviated_commit_hash]} - env: #{environment} - flavor: #{flavor} - mode: #{debug_build ? 'debug' : 'release'} - defines: #{defines_file}")
 
   fetch_dependencies
 
