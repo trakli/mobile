@@ -14,6 +14,10 @@ class RemoteUpdateCheckImpl implements RemoteUpdateCheck {
 
   @override
   Future<void> initialize() async {
-    updateAvailability = await getUpdateAvailability();
+    // Play / store probes can hang offline or behind VPN; don't block bootstrap.
+    updateAvailability = await getUpdateAvailability().timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => const UnknownAvailability(),
+    );
   }
 }

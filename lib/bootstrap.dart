@@ -54,7 +54,12 @@ Future<void> bootstrap(
         options: firebaseOptions,
       );
 
-      await configureRevenueCat();
+      // RevenueCat can stall on bad networks; don't hold the native splash forever.
+      try {
+        await configureRevenueCat().timeout(const Duration(seconds: 10));
+      } catch (e, st) {
+        log('configureRevenueCat failed/timed out: $e', stackTrace: st);
+      }
 
       configureDependencies(environment);
 
@@ -63,13 +68,19 @@ Future<void> bootstrap(
       await crashReportingService?.initialize();
       await crashReportingService?.setCustomKey('environment', environment);
 
-      // Initialize independent services in parallel
+      // Initialize independent services in parallel (each has its own timeout).
       await Future.wait([
         getIt<UserContextService>().initialize(),
         getIt<AppVersionInfo>().initialize(),
         getIt<RemoteUpdateCheck>().initialize(),
         FeatureRemoteConfig.initialize(),
-      ]);
+      ]).timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          log('bootstrap: service init timed out; continuing to runApp');
+          return <void>[];
+        },
+      );
 
       // Wire sync triggers: lifecycle, connectivity, periodic timer.
       final synchronizer = getIt<SynchAppDatabase>();
@@ -106,9 +117,9 @@ Future<void> bootstrap(
     },
     (error, stackTrace) {
       log(error.toString(), stackTrace: stackTrace);
-      // Record unhandled errors in crash reporting
-      final crashReportingService = getIt<CrashReportingService>();
-      crashReportingService.recordFatalError(
+      // Prefer the instance captured after DI init — looking up GetIt here
+      // can itself throw if configureDependencies never finished.
+      crashReportingService?.recordFatalError(
         error,
         stackTrace: stackTrace,
         reason: 'Unhandled Error',
