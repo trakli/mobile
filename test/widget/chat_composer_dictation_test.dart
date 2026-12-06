@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,13 +11,20 @@ import 'package:trakli/core/services/speech_recognition_service.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/ai_chat/dictation/dictation_cubit.dart';
 import 'package:trakli/presentation/ai_chat/widgets/chat_composer.dart';
+import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
 
 class _MockSpeechService extends Mock implements SpeechRecognitionService {}
 
+/// Sending is guarded by the plan gate, which reads [BillingCubit]. A fresh
+/// state has no billing status, which the gate treats as unlimited (fail open).
+class _MockBillingCubit extends MockCubit<BillingState>
+    implements BillingCubit {}
+
 void main() {
   late _MockSpeechService speech;
   late DictationCubit cubit;
+  late _MockBillingCubit billing;
   late TextEditingController controller;
   late FocusNode focus;
   late List<String> sent;
@@ -40,6 +48,8 @@ void main() {
     when(() => speech.stop()).thenAnswer((_) async {});
     when(() => speech.cancel()).thenAnswer((_) async {});
     cubit = DictationCubit(speech);
+    billing = _MockBillingCubit();
+    when(() => billing.state).thenReturn(BillingState.initial());
     controller = TextEditingController();
     focus = FocusNode();
     sent = [];
@@ -60,8 +70,11 @@ void main() {
             extensions: const [AppTones.light, AppElevations.light],
           ),
           home: Scaffold(
-            body: BlocProvider.value(
-              value: cubit,
+            body: MultiBlocProvider(
+              providers: [
+                BlocProvider<DictationCubit>.value(value: cubit),
+                BlocProvider<BillingCubit>.value(value: billing),
+              ],
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Composer(
