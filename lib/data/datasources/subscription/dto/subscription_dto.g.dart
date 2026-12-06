@@ -12,7 +12,6 @@ _$SubscriptionDtoImpl _$$SubscriptionDtoImplFromJson(
       overview: OverviewDto.fromJson(json['overview'] as Map<String, dynamic>),
       region: json['region'] as String,
       currency: json['currency'] as String,
-      trialDays: (json['trial_days'] as num).toInt(),
       freePlanEnabled: json['free_plan_enabled'] as bool,
       plans: (json['plans'] as List<dynamic>)
           .map((e) => PlanDto.fromJson(e as Map<String, dynamic>))
@@ -25,7 +24,6 @@ Map<String, dynamic> _$$SubscriptionDtoImplToJson(
       'overview': instance.overview.toJson(),
       'region': instance.region,
       'currency': instance.currency,
-      'trial_days': instance.trialDays,
       'free_plan_enabled': instance.freePlanEnabled,
       'plans': instance.plans.map((e) => e.toJson()).toList(),
     };

@@ -1,0 +1,611 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:trakli/domain/entities/subscription_entity.dart';
+import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
+import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
+import 'package:trakli/presentation/utils/design_tokens.dart';
+import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
+import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
+
+/// The paywall: a value hero, a billing-period switch and one card per plan,
+/// over a sticky purchase bar.
+///
+/// It doubles as the change-plan screen — when the account already has paid
+/// access the call to action switches billing period instead of starting a
+/// subscription, and the store handles proration.
+///
+/// It is also the first-run offer shown once straight after onboarding. That
+/// is the same decision with the same facts, so it is the same screen rather
+/// than a cut-down copy of it; only the way out differs, via [onDone].
+class PlansScreen extends StatefulWidget {
+  /// Set only when this is the first-run offer. It replaces the whole stack
+  /// there, so there is nothing to pop back to: closing, a system back and a
+  /// completed purchase all call this instead, with this screen's own context
+  /// so the caller can replace the stack from here. The header then offers
+  /// Skip in place of the close button.
+  final ValueChanged<BuildContext>? onDone;
+
+  const PlansScreen({super.key, this.onDone});
+
+  @override
+  State<PlansScreen> createState() => _PlansScreenState();
+}
+
+class _PlansScreenState extends State<PlansScreen> {
+  /// `monthly` or `yearly` — the id of the paid plan in focus.
+  String _selected = 'yearly';
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<BillingCubit>().loadOfferingPrices();
+  }
+
+  /// Paid plans in a stable order; the store only ships these two packages.
+  List<PlanEntity> _paidPlans(SubscriptionEntity subscription) {
+    final byId = {
+      for (final plan in subscription.plans)
+        if (plan.id == 'monthly' || plan.id == 'yearly') plan.id: plan,
+    };
+    return [
+      if (byId['yearly'] != null) byId['yearly']!,
+      if (byId['monthly'] != null) byId['monthly']!,
+    ];
+  }
+
+  String? _storePrice(String planId, BillingState state) =>
+      planId == 'yearly' ? state.yearlyPrice : state.monthlyPrice;
+
+  /// "≈ $4.17 / month, billed yearly" under the yearly price. Derived here
+  /// rather than quoted by the store, so it is formatted from the currency the
+  /// store used and omitted entirely when that is unknown.
+  String? _perMonthLabel(String planId, BillingState state) {
+    if (planId != 'yearly') return null;
+    final perMonth = state.yearlyPerMonthPrice;
+    final code = state.currencyCode;
+    if (perMonth == null || code == null || code.isEmpty) return null;
+    return LocaleKeys.plansPerMonth.tr(
+      args: [NumberFormat.simpleCurrency(name: code).format(perMonth)],
+    );
+  }
+
+  bool get _isFirstRun => widget.onDone != null;
+
+  void _leave() {
+    if (!mounted) return;
+    final onDone = widget.onDone;
+    if (onDone == null) {
+      Navigator.of(context).maybePop();
+    } else {
+      onDone(context);
+    }
+  }
+
+  void _retryPlans(BuildContext context) {
+    context.read<PlansCubit>().fetchSubscriptionPlans();
+    context.read<BillingCubit>().loadOfferingPrices();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+    final plansState = context.watch<PlansCubit>().state;
+    final subscription = plansState.subscription;
+    final plans =
+        subscription == null ? <PlanEntity>[] : _paidPlans(subscription);
+
+    // First run replaces the whole stack, so a system back would otherwise
+    // strand the user on a screen with nothing behind it.
+    return PopScope(
+      canPop: !_isFirstRun,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        backgroundColor: t.bgPage,
+        body: BlocConsumer<BillingCubit, BillingState>(
+          // Failures are surfaced globally by BillingResumeObserver; this
+          // listener only has to close the paywall once access is granted —
+          // by a purchase, or by a restore, which sets no purchase flag.
+          listenWhen: (p, c) =>
+              (!p.purchaseCompleted && c.purchaseCompleted) ||
+              (!(p.status?.paidAccess ?? false) &&
+                  (c.status?.paidAccess ?? false)),
+          listener: (context, state) {
+            _leave();
+          },
+          builder: (context, state) {
+            final paid = state.status?.paidAccess ?? false;
+            // Fall back to the first plan the store actually ships, so the
+            // card, the price and the purchase button never disagree.
+            final focused = plans.isEmpty
+                ? null
+                : plans.firstWhere(
+                    (p) => p.id == _selected,
+                    orElse: () => plans.first,
+                  );
+            final loading = plansState.isLoading || state.isLoadingOfferings;
+            final unavailable = subscription == null ||
+                state.offeringsUnavailable ||
+                focused == null;
+            return SafeArea(
+              child: Column(
+                children: [
+                  _Header(
+                    busy: state.isPurchasing,
+                    firstRun: _isFirstRun,
+                    onLeave: _leave,
+                  ),
+                  Expanded(
+                    child: loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : unavailable
+                            ? _Unavailable(onRetry: () => _retryPlans(context))
+                            : _Body(
+                                subscription: subscription,
+                                plans: plans,
+                                focused: focused,
+                                paidAccess: paid,
+                                price: _storePrice(focused.id, state),
+                                savingsPercent: state.yearlySavingsPercent,
+                                perMonth: _perMonthLabel(focused.id, state),
+                                onSelect: (id) =>
+                                    setState(() => _selected = id),
+                              ),
+                  ),
+                  if (!loading && !unavailable)
+                    _PurchaseBar(
+                      plan: focused,
+                      price: _storePrice(focused.id, state),
+                      paidAccess: paid,
+                      busy: state.isPurchasing,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  final bool busy;
+
+  /// First run has no screen behind it, so the close button would be a lie;
+  /// it says Skip instead, in the same slot and with the same meaning.
+  final bool firstRun;
+  final VoidCallback onLeave;
+
+  const _Header({
+    required this.busy,
+    required this.firstRun,
+    required this.onLeave,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14.lx, 10.lx, 14.lx, 4.lx),
+      child: Row(
+        children: [
+          if (firstRun)
+            TextButton(
+              onPressed: busy ? null : onLeave,
+              style: TextButton.styleFrom(foregroundColor: t.textSecondary),
+              child: Text(
+                LocaleKeys.skip.tr(),
+                style: TextStyle(fontSize: 13.lx, fontWeight: FontWeight.w600),
+              ),
+            )
+          else
+            LedgerIconButton(
+              icon: LucideIcons.x,
+              onTap: onLeave,
+            ),
+          const Spacer(),
+          TextButton(
+            onPressed:
+                busy ? null : context.read<BillingCubit>().restorePurchases,
+            style: TextButton.styleFrom(foregroundColor: t.textSecondary),
+            child: Text(
+              LocaleKeys.restorePurchases.tr(),
+              style: TextStyle(fontSize: 12.5.lx, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  final SubscriptionEntity subscription;
+  final List<PlanEntity> plans;
+
+  final PlanEntity focused;
+  final bool paidAccess;
+
+  final String? price;
+
+  /// Real saving of yearly over monthly, or null when it cannot be proven.
+  final int? savingsPercent;
+
+  /// What the focused plan costs per month, on the yearly plan only.
+  final String? perMonth;
+  final ValueChanged<String> onSelect;
+
+  const _Body({
+    required this.subscription,
+    required this.plans,
+    required this.focused,
+    required this.paidAccess,
+    required this.price,
+    required this.savingsPercent,
+    required this.perMonth,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(16.lx, 6.lx, 16.lx, 24.lx),
+      children: [
+        // Aligned, not bare: a ListView hands its children tight width
+        // constraints, which would stretch the chip across the page.
+        Align(
+          alignment: Alignment.centerLeft,
+          child: LedgerChip(
+            LocaleKeys.plansTitle.tr(),
+            icon: LucideIcons.sparkles,
+            tone: LedgerChipTone.good,
+          ),
+        ),
+        SizedBox(height: 12.lx),
+        Text(
+          LocaleKeys.plansHeroSubtitle.tr(),
+          style: TextStyle(
+            fontSize: 15.lx,
+            height: 1.45,
+            fontWeight: FontWeight.w600,
+            color: t.textPrimary,
+          ),
+        ),
+        if (paidAccess) ...[
+          SizedBox(height: 14.lx),
+          LedgerInsight(
+            icon: LucideIcons.shieldCheck,
+            child: Text(LocaleKeys.plansAlreadyPremium.tr()),
+          ),
+        ],
+        SizedBox(height: 18.lx),
+        // Wrap, not Row: the badge drops to its own line rather than
+        // overflowing when a translation runs long.
+        Wrap(
+          spacing: 8.lx,
+          runSpacing: 8.lx,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            LedgerSeg<String>(
+              options: [
+                for (final plan in plans) LedgerSegOption(plan.id, plan.name),
+              ],
+              selected: focused.id,
+              onChanged: onSelect,
+            ),
+            // A real number when the store's prices prove one, and a neutral
+            // badge otherwise — never an unbacked discount claim.
+            if (focused.id == 'yearly')
+              LedgerChip(
+                savingsPercent != null
+                    ? LocaleKeys.plansSavePercent
+                        .tr(args: [savingsPercent.toString()])
+                    : LocaleKeys.plansBestValue.tr(),
+                icon: LucideIcons.zap,
+                tone: LedgerChipTone.warm,
+              ),
+          ],
+        ),
+        SizedBox(height: 12.lx),
+        _PremiumPlanCard(
+          plan: focused,
+          price: price,
+          perMonth: perMonth,
+          paidAccess: paidAccess,
+        ),
+        if (subscription.freePlanEnabled) ...[
+          SizedBox(height: 10.lx),
+          _FreePlanCard(isCurrent: !paidAccess),
+        ],
+        SizedBox(height: 14.lx),
+        LedgerNote(
+          icon: LucideIcons.shieldCheck,
+          text: LocaleKeys.plansFinePrint.tr(),
+        ),
+      ],
+    );
+  }
+}
+
+/// The paid plan in focus: its price and what it includes.
+class _PremiumPlanCard extends StatelessWidget {
+  final PlanEntity plan;
+  final String? price;
+
+  final String? perMonth;
+  final bool paidAccess;
+
+  const _PremiumPlanCard({
+    required this.plan,
+    required this.price,
+    required this.perMonth,
+    required this.paidAccess,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+    final hasPrice = price != null && price!.isNotEmpty;
+    return LedgerCard(
+      padding: EdgeInsets.all(14.lx),
+      borderColor: t.brandFill,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  plan.name.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 11.lx,
+                    letterSpacing: 0.09 * 11.lx,
+                    fontWeight: FontWeight.w600,
+                    color: t.brandText,
+                  ),
+                ),
+              ),
+              if (paidAccess)
+                LedgerChip(
+                  LocaleKeys.paidAccessActive.tr(),
+                  icon: LucideIcons.check,
+                  tone: LedgerChipTone.good,
+                )
+              else
+                LedgerChip(
+                  LocaleKeys.plansMostPopular.tr(),
+                  tone: LedgerChipTone.good,
+                ),
+            ],
+          ),
+          SizedBox(height: 10.lx),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Flexible(
+                child: LedgerBigNumber(
+                  hasPrice ? price! : LocaleKeys.plansPriceUnavailable.tr(),
+                  size: hasPrice ? 30 : 17,
+                  mono: false,
+                ),
+              ),
+              if (hasPrice) ...[
+                SizedBox(width: 6.lx),
+                Padding(
+                  padding: EdgeInsets.only(bottom: 3.lx),
+                  child: Text(
+                    '/ ${plan.interval}',
+                    style: TextStyle(fontSize: 13.lx, color: t.textMuted),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (hasPrice && perMonth != null) ...[
+            SizedBox(height: 4.lx),
+            Text(
+              perMonth!,
+              style: TextStyle(fontSize: 12.lx, color: t.textMuted),
+            ),
+          ],
+          SizedBox(height: 12.lx),
+          Divider(height: 1, color: t.borderLight),
+          SizedBox(height: 4.lx),
+          for (final feature in plan.features)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 7.lx),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const LedgerCheck(value: true),
+                  SizedBox(width: 10.lx),
+                  Expanded(
+                    child: Text(
+                      feature,
+                      style: TextStyle(
+                        fontSize: 13.lx,
+                        height: 1.4,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The free tier, stating the ceilings it comes with. Limits come from the
+/// account's own billing status, so the numbers match what is enforced.
+class _FreePlanCard extends StatelessWidget {
+  final bool isCurrent;
+
+  const _FreePlanCard({required this.isCurrent});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+    final limits = context.watch<BillingCubit>().state.status?.limits;
+    final lines = <String>[
+      if (limits?.wallets != null)
+        LocaleKeys.plansFreeFeatureWallets
+            .tr(args: [limits!.wallets.toString()]),
+      if (limits?.categories != null)
+        LocaleKeys.plansFreeFeatureCategories
+            .tr(args: [limits!.categories.toString()]),
+      LocaleKeys.plansFreeFeatureCore.tr(),
+    ];
+
+    return LedgerCard(
+      color: t.surface2,
+      padding: EdgeInsets.all(14.lx),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  LocaleKeys.plansFreeName.tr().toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 11.lx,
+                    letterSpacing: 0.09 * 11.lx,
+                    fontWeight: FontWeight.w600,
+                    color: t.textMuted,
+                  ),
+                ),
+              ),
+              if (isCurrent) LedgerChip(LocaleKeys.plansCurrent.tr()),
+            ],
+          ),
+          SizedBox(height: 8.lx),
+          Text(
+            lines.join(' · '),
+            style: TextStyle(
+              fontSize: 12.5.lx,
+              height: 1.45,
+              color: t.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sticky purchase bar: the single decision the page asks for.
+class _PurchaseBar extends StatelessWidget {
+  final PlanEntity plan;
+  final String? price;
+  final bool paidAccess;
+  final bool busy;
+
+  const _PurchaseBar({
+    required this.plan,
+    required this.price,
+    required this.paidAccess,
+    required this.busy,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+    final hasPrice = price != null && price!.isNotEmpty;
+    final label = paidAccess
+        ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
+        : LocaleKeys.plansStartPremium.tr();
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(16.lx, 10.lx, 16.lx, 12.lx),
+      decoration: BoxDecoration(
+        color: t.bgSurface,
+        border: Border(top: BorderSide(color: t.borderLight)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: LedgerButton(
+              label: label,
+              icon: paidAccess
+                  ? LucideIcons.arrowLeftRight
+                  : LucideIcons.sparkles,
+              large: true,
+              busy: busy,
+              onPressed: hasPrice
+                  ? () =>
+                      context.read<BillingCubit>().purchasePlan(plan: plan.id)
+                  : null,
+            ),
+          ),
+          SizedBox(height: 8.lx),
+          Text(
+            hasPrice
+                ? '$price / ${plan.interval}'
+                : LocaleKeys.plansPriceUnavailable.tr(),
+            style: TextStyle(fontSize: 11.5.lx, color: t.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Unavailable extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _Unavailable({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 32.lx),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const LedgerCoin(icon: LucideIcons.store, size: 48),
+            SizedBox(height: 14.lx),
+            Text(
+              LocaleKeys.plansUnavailableTitle.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17.lx,
+                fontWeight: FontWeight.w700,
+                color: t.textPrimary,
+              ),
+            ),
+            SizedBox(height: 6.lx),
+            Text(
+              LocaleKeys.plansUnavailableBody.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.lx,
+                height: 1.45,
+                color: t.textSecondary,
+              ),
+            ),
+            SizedBox(height: 18.lx),
+            LedgerButton(
+              label: LocaleKeys.plansRetry.tr(),
+              icon: LucideIcons.refreshCw,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

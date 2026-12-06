@@ -108,6 +108,8 @@ class TransactionCubit extends Cubit<TransactionState> {
     required DateTime datetime,
     required String walletClientId,
     String? partyClientId,
+    String? groupClientId,
+    bool withoutGroup = false,
     List<String> attachedFilePaths = const [],
     RecurrenceInput? recurrence,
     bool isRefund = false,
@@ -124,7 +126,9 @@ class TransactionCubit extends Cubit<TransactionState> {
         datetime: datetime,
         walletClientId: walletClientId,
         partyClientId: partyClientId,
-        groupClientId: state.selectedGroup?.clientId,
+        groupClientId: withoutGroup
+            ? null
+            : groupClientId ?? state.selectedGroup?.clientId,
         attachedFilePaths: attachedFilePaths,
         recurrence: recurrence,
         isRefund: isRefund,

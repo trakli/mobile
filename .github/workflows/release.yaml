@@ -124,6 +124,12 @@ jobs:
         run: |
           cat <<< "$CREDENTIAL_FILE_CONTENT" > service_credentials_content.json
 
+      - name: Inject RevenueCat production keys
+        env:
+          REVENUECAT_API_KEY_IOS_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_IOS_PRODUCTION }}
+          REVENUECAT_API_KEY_ANDROID_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_ANDROID_PRODUCTION }}
+        run: bash scripts/inject_revenuecat_dart_defines.sh production
+
       - name: Generate code
         if: matrix.os == 'ios'
         run: flutter pub run build_runner build --delete-conflicting-outputs

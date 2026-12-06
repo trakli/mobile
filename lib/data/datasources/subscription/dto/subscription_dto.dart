@@ -11,7 +11,6 @@ class SubscriptionDto with _$SubscriptionDto {
     required OverviewDto overview,
     required String region,
     required String currency,
-    @JsonKey(name: 'trial_days') required int trialDays,
     @JsonKey(name: 'free_plan_enabled') required bool freePlanEnabled,
     required List<PlanDto> plans,
   }) = _SubscriptionDto;
@@ -25,10 +24,22 @@ class SubscriptionDto with _$SubscriptionDto {
         overview: overview.toEntity(),
         region: region,
         currency: currency,
-        trialDays: trialDays,
         freePlanEnabled: freePlanEnabled,
         plans: plans.map((e) => e.toEntity()).toList(),
       );
+
+  factory SubscriptionDto.fromEntity(SubscriptionEntity entity) {
+    return SubscriptionDto(
+      overview: OverviewDto(
+        title: entity.overview.title,
+        description: entity.overview.description,
+      ),
+      region: entity.region,
+      currency: entity.currency,
+      freePlanEnabled: entity.freePlanEnabled,
+      plans: entity.plans.map(PlanDto.fromEntity).toList(),
+    );
+  }
 }
 
 @freezed
@@ -75,6 +86,21 @@ class PlanDto with _$PlanDto {
         price: price,
         priceFormatted: priceFormatted,
       );
+
+  factory PlanDto.fromEntity(PlanEntity entity) {
+    return PlanDto(
+      id: entity.id,
+      name: entity.name,
+      interval: entity.interval,
+      features: entity.features,
+      cta: CtaDto(
+        text: entity.cta.text,
+        buttonText: entity.cta.buttonText,
+      ),
+      price: entity.price,
+      priceFormatted: entity.priceFormatted,
+    );
+  }
 }
 
 @freezed

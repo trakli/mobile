@@ -13,7 +13,6 @@ class OverviewEntity extends Equatable {
   List<Object?> get props => [title, description];
 }
 
-
 class CtaEntity extends Equatable {
   final String text;
   final String buttonText;
@@ -36,7 +35,6 @@ class PlanEntity extends Equatable {
   final double price;
   final String priceFormatted;
 
-
   const PlanEntity({
     required this.id,
     required this.name,
@@ -49,21 +47,20 @@ class PlanEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-    id,
-    name,
-    interval,
-    features,
-    cta,
-    price,
-    priceFormatted,
-  ];
+        id,
+        name,
+        interval,
+        features,
+        cta,
+        price,
+        priceFormatted,
+      ];
 }
 
 class SubscriptionEntity extends Equatable {
   final OverviewEntity overview;
   final String region;
   final String currency;
-  final int trialDays;
   final bool freePlanEnabled;
   final List<PlanEntity> plans;
 
@@ -71,17 +68,15 @@ class SubscriptionEntity extends Equatable {
     required this.overview,
     required this.region,
     required this.currency,
-    required this.trialDays,
     required this.freePlanEnabled,
     required this.plans,
   });
 
   @override
   List<Object?> get props => [
-    region,
-    currency,
-    trialDays,
-    freePlanEnabled,
-    plans,
-  ];
+        region,
+        currency,
+        freePlanEnabled,
+        plans,
+      ];
 }

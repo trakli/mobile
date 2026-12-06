@@ -22,8 +22,6 @@ CloudBenefitDto _$CloudBenefitDtoFromJson(Map<String, dynamic> json) {
 mixin _$CloudBenefitDto {
   OverviewDto get overview => throw _privateConstructorUsedError;
   List<BenefitDto> get benefits => throw _privateConstructorUsedError;
-  @JsonKey(name: 'trial_days')
-  int get trialDays => throw _privateConstructorUsedError;
 
   /// Serializes this CloudBenefitDto to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -41,10 +39,7 @@ abstract class $CloudBenefitDtoCopyWith<$Res> {
           CloudBenefitDto value, $Res Function(CloudBenefitDto) then) =
       _$CloudBenefitDtoCopyWithImpl<$Res, CloudBenefitDto>;
   @useResult
-  $Res call(
-      {OverviewDto overview,
-      List<BenefitDto> benefits,
-      @JsonKey(name: 'trial_days') int trialDays});
+  $Res call({OverviewDto overview, List<BenefitDto> benefits});
 
   $OverviewDtoCopyWith<$Res> get overview;
 }
@@ -66,7 +61,6 @@ class _$CloudBenefitDtoCopyWithImpl<$Res, $Val extends CloudBenefitDto>
   $Res call({
     Object? overview = null,
     Object? benefits = null,
-    Object? trialDays = null,
   }) {
     return _then(_value.copyWith(
       overview: null == overview
@@ -77,10 +71,6 @@ class _$CloudBenefitDtoCopyWithImpl<$Res, $Val extends CloudBenefitDto>
           ? _value.benefits
           : benefits // ignore: cast_nullable_to_non_nullable
               as List<BenefitDto>,
-      trialDays: null == trialDays
-          ? _value.trialDays
-          : trialDays // ignore: cast_nullable_to_non_nullable
-              as int,
     ) as $Val);
   }
 
@@ -103,10 +93,7 @@ abstract class _$$CloudBenefitDtoImplCopyWith<$Res>
       __$$CloudBenefitDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {OverviewDto overview,
-      List<BenefitDto> benefits,
-      @JsonKey(name: 'trial_days') int trialDays});
+  $Res call({OverviewDto overview, List<BenefitDto> benefits});
 
   @override
   $OverviewDtoCopyWith<$Res> get overview;
@@ -127,7 +114,6 @@ class __$$CloudBenefitDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? overview = null,
     Object? benefits = null,
-    Object? trialDays = null,
   }) {
     return _then(_$CloudBenefitDtoImpl(
       overview: null == overview
@@ -138,10 +124,6 @@ class __$$CloudBenefitDtoImplCopyWithImpl<$Res>
           ? _value._benefits
           : benefits // ignore: cast_nullable_to_non_nullable
               as List<BenefitDto>,
-      trialDays: null == trialDays
-          ? _value.trialDays
-          : trialDays // ignore: cast_nullable_to_non_nullable
-              as int,
     ));
   }
 }
@@ -150,9 +132,7 @@ class __$$CloudBenefitDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CloudBenefitDtoImpl extends _CloudBenefitDto {
   const _$CloudBenefitDtoImpl(
-      {required this.overview,
-      required final List<BenefitDto> benefits,
-      @JsonKey(name: 'trial_days') required this.trialDays})
+      {required this.overview, required final List<BenefitDto> benefits})
       : _benefits = benefits,
         super._();
 
@@ -170,12 +150,8 @@ class _$CloudBenefitDtoImpl extends _CloudBenefitDto {
   }
 
   @override
-  @JsonKey(name: 'trial_days')
-  final int trialDays;
-
-  @override
   String toString() {
-    return 'CloudBenefitDto(overview: $overview, benefits: $benefits, trialDays: $trialDays)';
+    return 'CloudBenefitDto(overview: $overview, benefits: $benefits)';
   }
 
   @override
@@ -185,15 +161,13 @@ class _$CloudBenefitDtoImpl extends _CloudBenefitDto {
             other is _$CloudBenefitDtoImpl &&
             (identical(other.overview, overview) ||
                 other.overview == overview) &&
-            const DeepCollectionEquality().equals(other._benefits, _benefits) &&
-            (identical(other.trialDays, trialDays) ||
-                other.trialDays == trialDays));
+            const DeepCollectionEquality().equals(other._benefits, _benefits));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, overview,
-      const DeepCollectionEquality().hash(_benefits), trialDays);
+  int get hashCode => Object.hash(
+      runtimeType, overview, const DeepCollectionEquality().hash(_benefits));
 
   /// Create a copy of CloudBenefitDto
   /// with the given fields replaced by the non-null parameter values.
@@ -214,10 +188,8 @@ class _$CloudBenefitDtoImpl extends _CloudBenefitDto {
 
 abstract class _CloudBenefitDto extends CloudBenefitDto {
   const factory _CloudBenefitDto(
-          {required final OverviewDto overview,
-          required final List<BenefitDto> benefits,
-          @JsonKey(name: 'trial_days') required final int trialDays}) =
-      _$CloudBenefitDtoImpl;
+      {required final OverviewDto overview,
+      required final List<BenefitDto> benefits}) = _$CloudBenefitDtoImpl;
   const _CloudBenefitDto._() : super._();
 
   factory _CloudBenefitDto.fromJson(Map<String, dynamic> json) =
@@ -227,9 +199,6 @@ abstract class _CloudBenefitDto extends CloudBenefitDto {
   OverviewDto get overview;
   @override
   List<BenefitDto> get benefits;
-  @override
-  @JsonKey(name: 'trial_days')
-  int get trialDays;
 
   /// Create a copy of CloudBenefitDto
   /// with the given fields replaced by the non-null parameter values.

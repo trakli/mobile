@@ -23,8 +23,6 @@ mixin _$SubscriptionDto {
   OverviewDto get overview => throw _privateConstructorUsedError;
   String get region => throw _privateConstructorUsedError;
   String get currency => throw _privateConstructorUsedError;
-  @JsonKey(name: 'trial_days')
-  int get trialDays => throw _privateConstructorUsedError;
   @JsonKey(name: 'free_plan_enabled')
   bool get freePlanEnabled => throw _privateConstructorUsedError;
   List<PlanDto> get plans => throw _privateConstructorUsedError;
@@ -49,7 +47,6 @@ abstract class $SubscriptionDtoCopyWith<$Res> {
       {OverviewDto overview,
       String region,
       String currency,
-      @JsonKey(name: 'trial_days') int trialDays,
       @JsonKey(name: 'free_plan_enabled') bool freePlanEnabled,
       List<PlanDto> plans});
 
@@ -74,7 +71,6 @@ class _$SubscriptionDtoCopyWithImpl<$Res, $Val extends SubscriptionDto>
     Object? overview = null,
     Object? region = null,
     Object? currency = null,
-    Object? trialDays = null,
     Object? freePlanEnabled = null,
     Object? plans = null,
   }) {
@@ -91,10 +87,6 @@ class _$SubscriptionDtoCopyWithImpl<$Res, $Val extends SubscriptionDto>
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
               as String,
-      trialDays: null == trialDays
-          ? _value.trialDays
-          : trialDays // ignore: cast_nullable_to_non_nullable
-              as int,
       freePlanEnabled: null == freePlanEnabled
           ? _value.freePlanEnabled
           : freePlanEnabled // ignore: cast_nullable_to_non_nullable
@@ -129,7 +121,6 @@ abstract class _$$SubscriptionDtoImplCopyWith<$Res>
       {OverviewDto overview,
       String region,
       String currency,
-      @JsonKey(name: 'trial_days') int trialDays,
       @JsonKey(name: 'free_plan_enabled') bool freePlanEnabled,
       List<PlanDto> plans});
 
@@ -153,7 +144,6 @@ class __$$SubscriptionDtoImplCopyWithImpl<$Res>
     Object? overview = null,
     Object? region = null,
     Object? currency = null,
-    Object? trialDays = null,
     Object? freePlanEnabled = null,
     Object? plans = null,
   }) {
@@ -170,10 +160,6 @@ class __$$SubscriptionDtoImplCopyWithImpl<$Res>
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
               as String,
-      trialDays: null == trialDays
-          ? _value.trialDays
-          : trialDays // ignore: cast_nullable_to_non_nullable
-              as int,
       freePlanEnabled: null == freePlanEnabled
           ? _value.freePlanEnabled
           : freePlanEnabled // ignore: cast_nullable_to_non_nullable
@@ -193,7 +179,6 @@ class _$SubscriptionDtoImpl extends _SubscriptionDto {
       {required this.overview,
       required this.region,
       required this.currency,
-      @JsonKey(name: 'trial_days') required this.trialDays,
       @JsonKey(name: 'free_plan_enabled') required this.freePlanEnabled,
       required final List<PlanDto> plans})
       : _plans = plans,
@@ -209,9 +194,6 @@ class _$SubscriptionDtoImpl extends _SubscriptionDto {
   @override
   final String currency;
   @override
-  @JsonKey(name: 'trial_days')
-  final int trialDays;
-  @override
   @JsonKey(name: 'free_plan_enabled')
   final bool freePlanEnabled;
   final List<PlanDto> _plans;
@@ -224,7 +206,7 @@ class _$SubscriptionDtoImpl extends _SubscriptionDto {
 
   @override
   String toString() {
-    return 'SubscriptionDto(overview: $overview, region: $region, currency: $currency, trialDays: $trialDays, freePlanEnabled: $freePlanEnabled, plans: $plans)';
+    return 'SubscriptionDto(overview: $overview, region: $region, currency: $currency, freePlanEnabled: $freePlanEnabled, plans: $plans)';
   }
 
   @override
@@ -237,8 +219,6 @@ class _$SubscriptionDtoImpl extends _SubscriptionDto {
             (identical(other.region, region) || other.region == region) &&
             (identical(other.currency, currency) ||
                 other.currency == currency) &&
-            (identical(other.trialDays, trialDays) ||
-                other.trialDays == trialDays) &&
             (identical(other.freePlanEnabled, freePlanEnabled) ||
                 other.freePlanEnabled == freePlanEnabled) &&
             const DeepCollectionEquality().equals(other._plans, _plans));
@@ -247,7 +227,7 @@ class _$SubscriptionDtoImpl extends _SubscriptionDto {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, overview, region, currency,
-      trialDays, freePlanEnabled, const DeepCollectionEquality().hash(_plans));
+      freePlanEnabled, const DeepCollectionEquality().hash(_plans));
 
   /// Create a copy of SubscriptionDto
   /// with the given fields replaced by the non-null parameter values.
@@ -271,7 +251,6 @@ abstract class _SubscriptionDto extends SubscriptionDto {
       {required final OverviewDto overview,
       required final String region,
       required final String currency,
-      @JsonKey(name: 'trial_days') required final int trialDays,
       @JsonKey(name: 'free_plan_enabled') required final bool freePlanEnabled,
       required final List<PlanDto> plans}) = _$SubscriptionDtoImpl;
   const _SubscriptionDto._() : super._();
@@ -285,9 +264,6 @@ abstract class _SubscriptionDto extends SubscriptionDto {
   String get region;
   @override
   String get currency;
-  @override
-  @JsonKey(name: 'trial_days')
-  int get trialDays;
   @override
   @JsonKey(name: 'free_plan_enabled')
   bool get freePlanEnabled;

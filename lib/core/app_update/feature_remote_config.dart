@@ -16,13 +16,16 @@ class FeatureRemoteConfig {
 
     await remoteConfig.setConfigSettings(
       RemoteConfigSettings(
-        fetchTimeout: const Duration(minutes: 1),
+        // Keep short — bootstrap awaits this before the first Flutter frame.
+        fetchTimeout: const Duration(seconds: 8),
         minimumFetchInterval: const Duration(hours: 1),
       ),
     );
 
     try {
-      await remoteConfig.fetchAndActivate();
+      await remoteConfig.fetchAndActivate().timeout(
+        const Duration(seconds: 8),
+      );
     } catch (e) {
       logger.e('FeatureRemoteConfig: failed to fetch remote config', error: e);
     }

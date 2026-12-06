@@ -18,6 +18,7 @@ import 'package:trakli/di/injection.dart';
 import 'package:trakli/domain/repositories/config_repository.dart';
 import 'package:trakli/gen/assets.gen.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/ai_chat/cubit/ai_chat_cubit.dart';
 import 'package:trakli/presentation/app_update/app_update_gate_screen.dart';
 import 'package:trakli/presentation/app_update/cubit/in_app_update_cubit.dart';
 import 'package:trakli/presentation/app_update/update_ready_banner.dart';
@@ -39,6 +40,8 @@ import 'package:trakli/presentation/linear_indicator.dart';
 import 'package:trakli/presentation/onboarding/onboard_settings_screen.dart';
 import 'package:trakli/presentation/onboarding/onboarding_screen.dart';
 import 'package:trakli/presentation/parties/cubit/party_cubit.dart';
+import 'package:trakli/presentation/billing/billing_resume_observer.dart';
+import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
 import 'package:trakli/presentation/remote_config/cubit/remote_config_cubit.dart';
 import 'package:trakli/presentation/root/main_navigation_screen.dart';
@@ -48,6 +51,7 @@ import 'package:trakli/presentation/transfers/cubit/transfer_cubit.dart';
 import 'package:trakli/presentation/utils/colors.dart';
 import 'package:trakli/presentation/utils/globals.dart';
 import 'package:trakli/presentation/utils/helpers.dart';
+import 'package:trakli/presentation/spaces/cubit/space_cubit.dart';
 import 'package:trakli/presentation/utils/sync_cubit.dart';
 import 'package:trakli/presentation/utils/theme.dart';
 import 'package:trakli/presentation/wallets/cubit/wallet_cubit.dart';
@@ -104,6 +108,12 @@ class AppWidget extends StatelessWidget {
           create: (_) => getIt<PlansCubit>(),
         ),
         BlocProvider(
+          // Loaded up front so plan limits are known before the user reaches
+          // a gated action. On API failure the repository falls back to a
+          // cached status or free-plan defaults so ceilings still apply.
+          create: (_) => getIt<BillingCubit>()..load(),
+        ),
+        BlocProvider(
           create: (_) => getIt<BenefitsCubit>(),
         ),
         BlocProvider(
@@ -136,6 +146,7 @@ class AppWidget extends StatelessWidget {
         BlocProvider(
           create: (_) => getIt<ReminderCubit>(),
         ),
+        BlocProvider(create: (_) => getIt<SpaceCubit>()..restore()),
       ],
       child: const AppView(),
     );
@@ -185,6 +196,9 @@ class _AppViewState extends State<AppView> {
         unawaited(getIt<SynchAppDatabase>().sync());
         // Login proves connectivity — best moment to cache exchange rates.
         context.read<ExchangeRateCubit>().getExchangeRate();
+        // Re-read entitlement and plan limits for the account that just
+        // signed in; the app-start load ran before anyone was logged in.
+        unawaited(context.read<BillingCubit>().load());
 
         final isOnboardingComplete = await _isOnboardingCompleteWithDefaults();
 
@@ -232,6 +246,7 @@ class _AppViewState extends State<AppView> {
       },
       unauthenticated: () async {
         getIt<SynchAppDatabase>().cancel();
+        getIt<AiChatCubit>().reset();
         context.read<TransactionCubit>().setCurrentGroup(null);
         context.read<ConfigCubit>().resetDebugMode();
 
@@ -393,6 +408,7 @@ class _AppViewState extends State<AppView> {
                   child: Stack(
                     children: [
                       child ?? const SizedBox.shrink(),
+                      const BillingResumeObserver(),
                       // Sync indicator at bottom
                       Positioned(
                         left: 0,

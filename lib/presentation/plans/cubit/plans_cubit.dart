@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/domain/usecases/subscription/fetch_subscription_usecase.dart';
-
+import 'package:trakli/presentation/billing/billing_region.dart';
 
 part 'plans_state.dart';
 part 'plans_cubit.freezed.dart';
@@ -13,17 +13,21 @@ part 'plans_cubit.freezed.dart';
 class PlansCubit extends Cubit<PlansState> {
   final FetchSubscriptionPlans _fetchSubscriptionPlans;
 
-  PlansCubit(this._fetchSubscriptionPlans) : super(PlansState.initial()){
+  PlansCubit(this._fetchSubscriptionPlans) : super(PlansState.initial()) {
     fetchSubscriptionPlans();
   }
 
   Future<void> fetchSubscriptionPlans() async {
     emit(state.copyWith(isLoading: true, failure: const Failure.none()));
     final result = await _fetchSubscriptionPlans(
-      FetchSubscriptionUseCaseParams(region: "en"),
+      FetchSubscriptionUseCaseParams(region: resolveBillingRegion()),
     );
     result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
+      (failure) => emit(state.copyWith(
+        isLoading: false,
+        subscription: null,
+        failure: failure,
+      )),
       (subscription) => emit(state.copyWith(
         isLoading: false,
         subscription: subscription,

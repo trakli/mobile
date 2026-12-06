@@ -15,6 +15,7 @@ import 'package:trakli/core/app_update/remote_update_check.dart';
 import 'package:trakli/core/error/crash_reporting.dart';
 import 'package:trakli/core/error/crash_reporting/user_context_service.dart';
 import 'package:trakli/core/error/error_handler.dart';
+import 'package:trakli/core/purchases/revenue_cat_bootstrap.dart';
 import 'package:trakli/core/sync/sync_database.dart';
 import 'package:trakli/data/services/budget/budget_progress_recomputer.dart';
 import 'package:trakli/di/injection.dart';
@@ -53,6 +54,13 @@ Future<void> bootstrap(
         options: firebaseOptions,
       );
 
+      // RevenueCat can stall on bad networks; don't hold the native splash forever.
+      try {
+        await configureRevenueCat().timeout(const Duration(seconds: 10));
+      } catch (e, st) {
+        log('configureRevenueCat failed/timed out: $e', stackTrace: st);
+      }
+
       configureDependencies(environment);
 
       // Initialize crash reporting
@@ -60,13 +68,18 @@ Future<void> bootstrap(
       await crashReportingService?.initialize();
       await crashReportingService?.setCustomKey('environment', environment);
 
-      // Initialize independent services in parallel
       await Future.wait([
         getIt<UserContextService>().initialize(),
         getIt<AppVersionInfo>().initialize(),
         getIt<RemoteUpdateCheck>().initialize(),
         FeatureRemoteConfig.initialize(),
-      ]);
+      ]).timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          log('bootstrap: service init timed out; continuing to runApp');
+          return <void>[];
+        },
+      );
 
       // Wire sync triggers: lifecycle, connectivity, periodic timer.
       final synchronizer = getIt<SynchAppDatabase>();
@@ -103,9 +116,9 @@ Future<void> bootstrap(
     },
     (error, stackTrace) {
       log(error.toString(), stackTrace: stackTrace);
-      // Record unhandled errors in crash reporting
-      final crashReportingService = getIt<CrashReportingService>();
-      crashReportingService.recordFatalError(
+      // Prefer the instance captured after DI init — looking up GetIt here
+      // can itself throw if configureDependencies never finished.
+      crashReportingService?.recordFatalError(
         error,
         stackTrace: stackTrace,
         reason: 'Unhandled Error',
