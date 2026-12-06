@@ -66,4 +66,14 @@ void main() {
 
     expect(result.getRight().toNullable(), freeBillingFallback);
   });
+
+  test('a cached status dated in the future is ignored', () async {
+    await prefs.saveBillingStatusCache(
+      cacheJson(DateTime.now().add(const Duration(days: 1))),
+    );
+
+    final result = await repository.getStatus();
+
+    expect(result.getRight().toNullable(), freeBillingFallback);
+  });
 }

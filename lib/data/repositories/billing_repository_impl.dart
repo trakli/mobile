@@ -45,7 +45,8 @@ class BillingRepositoryImpl implements BillingRepository {
       final cachedAt = DateTime.tryParse('${json['cached_at']}');
       final status = json['status'];
       if (cachedAt == null || status is! Map<String, dynamic>) return null;
-      if (DateTime.now().difference(cachedAt) > _cacheMaxAge) return null;
+      final age = DateTime.now().difference(cachedAt);
+      if (age.isNegative || age > _cacheMaxAge) return null;
       return BillingStatusDto.fromJson(status).toEntity();
     } catch (_) {
       return null;
