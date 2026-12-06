@@ -1,0 +1,8 @@
+# Screenshot harnesses used to review design, not to assert pixels. They are
+# font- and platform-sensitive, so they stay out of the default `flutter test`
+# run (and therefore out of the pre-push hook). Regenerate them with:
+#
+#   fvm flutter test --update-goldens --tags golden --run-skipped test/golden
+tags:
+  golden:
+    skip: "Design screenshots: run with --tags golden"

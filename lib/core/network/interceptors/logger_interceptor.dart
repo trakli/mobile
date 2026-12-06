@@ -17,7 +17,7 @@ class LoggerInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final options = err.requestOptions;
-    final requestPath = '${options.baseUrl}${options.path}';
+    final requestPath = options.uri.toString();
     logger
       ..e('${options.method} request => $requestPath') // Debug log
       ..d('Error: ${err.error}, Message: ${err.message}') // Error log
@@ -28,7 +28,7 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final requestPath = '${options.baseUrl}${options.path}';
+    final requestPath = options.uri.toString();
     logger.i('${options.method} request => $requestPath'); // Info log
     logger.i('Headers:');
 

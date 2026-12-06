@@ -1,0 +1,52 @@
+part of 'billing_cubit.dart';
+
+@freezed
+class BillingState with _$BillingState {
+  const factory BillingState({
+    required BillingStatusEntity? status,
+    required bool isLoading,
+    required bool isRedirecting,
+    required bool isPurchasing,
+    required bool purchaseCompleted,
+    required bool awaitingReturn,
+
+    /// True while polling `billing/status` for server `paid_access` after a
+    /// store purchase/restore (or Stripe return).
+    required bool isSyncingStatus,
+    required String? redirectUrl,
+    required Failure failure,
+    required bool isLoadingOfferings,
+    required bool offeringsUnavailable,
+    required String? monthlyPrice,
+    required String? yearlyPrice,
+
+    /// Whole-percent saving of yearly over twelve monthly payments, derived
+    /// from the store's own prices. Null when it cannot be proven, and the
+    /// paywall then shows a neutral badge instead of a discount claim.
+    required int? yearlySavingsPercent,
+
+    /// Yearly price divided by twelve, with the code it is quoted in, so the
+    /// yearly plan can show what it costs per month after the discount.
+    required double? yearlyPerMonthPrice,
+    required String? currencyCode,
+  }) = _BillingState;
+
+  factory BillingState.initial() => const BillingState(
+        status: null,
+        isLoading: false,
+        isRedirecting: false,
+        isPurchasing: false,
+        purchaseCompleted: false,
+        awaitingReturn: false,
+        isSyncingStatus: false,
+        redirectUrl: null,
+        failure: Failure.none(),
+        isLoadingOfferings: false,
+        offeringsUnavailable: false,
+        monthlyPrice: null,
+        yearlyPrice: null,
+        yearlySavingsPercent: null,
+        yearlyPerMonthPrice: null,
+        currencyCode: null,
+      );
+}

@@ -9,7 +9,6 @@ class CloudBenefitDto with _$CloudBenefitDto {
   const factory CloudBenefitDto({
     required OverviewDto overview,
     required List<BenefitDto> benefits,
-    @JsonKey(name: 'trial_days') required int trialDays,
   }) = _CloudBenefitDto;
 
   factory CloudBenefitDto.fromJson(Map<String, dynamic> json) =>
@@ -20,7 +19,6 @@ class CloudBenefitDto with _$CloudBenefitDto {
   CloudBenefitEntity toEntity() => CloudBenefitEntity(
     overview: overview.toEntity(),
     benefits: benefits.map((b) => b.toEntity()).toList(),
-    trialDays: trialDays,
   );
 }
 

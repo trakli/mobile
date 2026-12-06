@@ -13,7 +13,6 @@ _$CloudBenefitDtoImpl _$$CloudBenefitDtoImplFromJson(
       benefits: (json['benefits'] as List<dynamic>)
           .map((e) => BenefitDto.fromJson(e as Map<String, dynamic>))
           .toList(),
-      trialDays: (json['trial_days'] as num).toInt(),
     );
 
 Map<String, dynamic> _$$CloudBenefitDtoImplToJson(
@@ -21,7 +20,6 @@ Map<String, dynamic> _$$CloudBenefitDtoImplToJson(
     <String, dynamic>{
       'overview': instance.overview.toJson(),
       'benefits': instance.benefits.map((e) => e.toJson()).toList(),
-      'trial_days': instance.trialDays,
     };
 
 _$OverviewDtoImpl _$$OverviewDtoImplFromJson(Map<String, dynamic> json) =>

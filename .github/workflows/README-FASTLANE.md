@@ -14,8 +14,8 @@
 | **ios-release.yml** | Release to Firebase | `ios/fastlane` | `release_firebase` | ✓ |
 | **android-release.yml** | Setup Ruby | `android/fastlane` | — | ✓ Uses `android/fastlane/Gemfile` |
 | **android-release.yml** | Release to Firebase / Play Store | `android/fastlane` | `release_play_store_using_firebase`, `release_play_store` | ✓ |
-| **deploy-with-fastlane.yaml** | iOS: Set up Ruby, pod install, fastlane | `ios` | `release_app_store` | ✓ `ios/Gemfile` evals `fastlane/Gemfile` |
-| **deploy-with-fastlane.yaml** | Android: Set up Ruby, fastlane | `android` | `release_play_store` | ✓ Uses `android/Gemfile` |
+| **deploy-with-fastlane.yaml** (Production Store Testing) | iOS production → TestFlight | `ios` | `release_app_store` | ✓ Real IAP (`appl_` prod) |
+| **deploy-with-fastlane.yaml** (Production Store Testing) | Android production → Play Internal | `android` | `release_play_store` (`track: internal`, `completed`) | ✓ Real IAP (`goog_` prod) |
 | **ios-setup.yml** | Setup Ruby, fastlane | `ios` | `setup_certificates` | ✓ `ios/Gemfile` evals `fastlane/Gemfile` |
 
 ## Build number and version

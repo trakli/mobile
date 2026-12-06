@@ -16,6 +16,11 @@ on:
         description: 'Release notes'
         required: false
         type: string
+      distribute:
+        description: 'Upload to testers. Untick to only build (Android: APK kept as a run artifact)'
+        required: false
+        default: true
+        type: boolean
 
 env:
   FLUTTER_VERSION: "3.38.9"
@@ -79,7 +84,26 @@ jobs:
           storeFile=../key.jks
           EOF
 
+      - name: Use Test Store RevenueCat keys (staging App Distribution)
+        run: bash scripts/inject_revenuecat_dart_defines.sh staging-android
+
+      - name: Build staging APK only (no distribution)
+        if: ${{ !inputs.distribute }}
+        working-directory: android/fastlane
+        run: bundle exec fastlane build type:apk environment:staging flavor:staging target:lib/main_staging.dart debug:true
+        env:
+          APP_PACKAGE_NAME: ${{ vars.APP_PACKAGE_NAME }}
+
+      - name: Upload staging APK artifact
+        if: ${{ !inputs.distribute }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-staging-debug
+          path: build/app/outputs/flutter-apk/app-staging-debug.apk
+          retention-days: 7
+
       - name: Distribute to Firebase App Distribution
+        if: ${{ inputs.distribute }}
         working-directory: android/fastlane
         run: bundle exec fastlane release_play_store_using_firebase release_notes:"${{ github.event.inputs.release_notes }}"
         env:
@@ -147,10 +171,27 @@ jobs:
         run: |
           cat <<< "$CREDENTIAL_FILE_CONTENT" > service_credentials_content.json
 
+      - name: Inject RevenueCat staging iOS key
+        env:
+          REVENUECAT_API_KEY_IOS_STAGING: ${{ secrets.REVENUECAT_API_KEY_IOS_STAGING }}
+        run: bash scripts/inject_revenuecat_dart_defines.sh staging-ios
+
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
+      # Build-only: same release build as TestFlight, but unsigned and never
+      # uploaded (no signing certificates are fetched, no TestFlight step).
+      - name: Build staging iOS only (no signing, no upload)
+        if: ${{ !inputs.distribute }}
+        working-directory: ios/fastlane
+        run: bundle exec fastlane build_ipa flavor:staging target:lib/main_staging.dart app_identifier:com.whilesmart.trakli.stg build_number:1 no_codesign:true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+
       - name: Distribute to TestFlight (Staging)
+        if: ${{ inputs.distribute }}
         working-directory: ios/fastlane
         run: bundle exec fastlane release_testflight_staging
         env:
