@@ -25,12 +25,9 @@ class PlansCubit extends Cubit<PlansState> {
     result.fold(
       (failure) => emit(state.copyWith(
         isLoading: false,
-        // Keep the upgrade CTA available when the plans API is missing
-        // (production currently has no cloud/plans route).
-        subscription: SubscriptionEntity.fallback(
-          region: resolveBillingRegion(),
-        ),
-        failure: const Failure.none(),
+        // Repository already tried the plans cache. No hardcoded catalogue.
+        subscription: null,
+        failure: failure,
       )),
       (subscription) => emit(state.copyWith(
         isLoading: false,

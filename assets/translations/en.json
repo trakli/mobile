@@ -1270,8 +1270,6 @@
   "plansStartPremium": "Start Premium",
   "plansSwitchTo": "Switch to {}",
   "plansFinePrint": "Billed through your app store and renews until you cancel. Cancel any time from Manage plan.",
-  "plansTrialBadge": "{} days free",
-  "plansTrialLead": "{days} days free, then {price}",
   "plansUnavailableTitle": "Plans unavailable",
   "plansUnavailableBody": "The store did not return any prices. Check your connection and try again.",
   "plansRetry": "Try again",
@@ -1296,17 +1294,5 @@
   "gateFeatureSupport": "Priority support",
   "gateNotNow": "Not now",
   "gateLimitReached": "Limit reached",
-  "gateAiTitle": "You have used this month's AI messages",
-  "welcomeOfferTitle": "Start with Premium",
-  "welcomeOfferTrialTitle": "Try Premium free for {} days",
-  "welcomeOfferBody": "Trakli is free to use. Premium takes the ceilings off.",
-  "welcomeOfferToday": "Today",
-  "welcomeOfferTodayBody": "Full access unlocked",
-  "welcomeOfferDay": "Day {}",
-  "welcomeOfferReminderBody": "We remind you before it ends",
-  "welcomeOfferBillingBody": "Your subscription starts",
-  "welcomeOfferStartTrial": "Start my free trial",
-  "welcomeOfferNoCharge": "No charge today · Cancel any time",
-  "welcomeOfferRenews": "{} · Cancel any time",
-  "welcomeOfferContinueFree": "Continue with the free plan"
+  "gateAiTitle": "You have used this month's AI messages"
 }

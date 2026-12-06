@@ -1270,8 +1270,6 @@
   "plansStartPremium": "Empezar Premium",
   "plansSwitchTo": "Cambiar a {}",
   "plansFinePrint": "Se cobra a través de tu tienda de aplicaciones y se renueva hasta que canceles. Cancela cuando quieras desde Gestionar plan.",
-  "plansTrialBadge": "{} días gratis",
-  "plansTrialLead": "{days} días gratis, luego {price}",
   "plansUnavailableTitle": "Planes no disponibles",
   "plansUnavailableBody": "La tienda no devolvió ningún precio. Comprueba tu conexión e inténtalo de nuevo.",
   "plansRetry": "Reintentar",
@@ -1296,17 +1294,5 @@
   "gateFeatureSupport": "Soporte prioritario",
   "gateNotNow": "Ahora no",
   "gateLimitReached": "Límite alcanzado",
-  "gateAiTitle": "Has usado los mensajes de IA de este mes",
-  "welcomeOfferTitle": "Empieza con Premium",
-  "welcomeOfferTrialTitle": "Prueba Premium gratis {} días",
-  "welcomeOfferBody": "Trakli es gratis. Premium elimina todos los límites.",
-  "welcomeOfferToday": "Hoy",
-  "welcomeOfferTodayBody": "Acceso completo desbloqueado",
-  "welcomeOfferDay": "Día {}",
-  "welcomeOfferReminderBody": "Te avisamos antes de que termine",
-  "welcomeOfferBillingBody": "Empieza tu suscripción",
-  "welcomeOfferStartTrial": "Empezar prueba gratis",
-  "welcomeOfferNoCharge": "Hoy no se cobra · Cancela cuando quieras",
-  "welcomeOfferRenews": "{} · Cancela cuando quieras",
-  "welcomeOfferContinueFree": "Continuar con el plan gratuito"
+  "gateAiTitle": "Has usado los mensajes de IA de este mes"
 }

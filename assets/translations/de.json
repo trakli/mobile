@@ -1270,8 +1270,6 @@
   "plansStartPremium": "Premium starten",
   "plansSwitchTo": "Zu {} wechseln",
   "plansFinePrint": "Abrechnung über deinen App-Store, Verlängerung bis zur Kündigung. Jederzeit unter „Abo verwalten“ kündbar.",
-  "plansTrialBadge": "{} Tage gratis",
-  "plansTrialLead": "{days} Tage gratis, danach {price}",
   "plansUnavailableTitle": "Tarife nicht verfügbar",
   "plansUnavailableBody": "Der Store hat keine Preise geliefert. Prüfe deine Verbindung und versuche es erneut.",
   "plansRetry": "Erneut versuchen",
@@ -1296,17 +1294,5 @@
   "gateFeatureSupport": "Bevorzugter Support",
   "gateNotNow": "Jetzt nicht",
   "gateLimitReached": "Limit erreicht",
-  "gateAiTitle": "Du hast die KI-Nachrichten dieses Monats aufgebraucht",
-  "welcomeOfferTitle": "Mit Premium starten",
-  "welcomeOfferTrialTitle": "Premium {} Tage gratis testen",
-  "welcomeOfferBody": "Trakli ist kostenlos. Premium hebt alle Grenzen auf.",
-  "welcomeOfferToday": "Heute",
-  "welcomeOfferTodayBody": "Voller Zugriff freigeschaltet",
-  "welcomeOfferDay": "Tag {}",
-  "welcomeOfferReminderBody": "Wir erinnern dich vor dem Ende",
-  "welcomeOfferBillingBody": "Dein Abo beginnt",
-  "welcomeOfferStartTrial": "Gratis testen",
-  "welcomeOfferNoCharge": "Heute keine Zahlung · Jederzeit kündbar",
-  "welcomeOfferRenews": "{} · Jederzeit kündbar",
-  "welcomeOfferContinueFree": "Mit dem kostenlosen Tarif fortfahren"
+  "gateAiTitle": "Du hast die KI-Nachrichten dieses Monats aufgebraucht"
 }

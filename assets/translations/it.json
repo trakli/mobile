@@ -1270,8 +1270,6 @@
   "plansStartPremium": "Attiva Premium",
   "plansSwitchTo": "Passa a {}",
   "plansFinePrint": "Addebitato tramite il tuo store e rinnovato fino alla disdetta. Disdici quando vuoi da Gestisci piano.",
-  "plansTrialBadge": "{} giorni gratis",
-  "plansTrialLead": "{days} giorni gratis, poi {price}",
   "plansUnavailableTitle": "Piani non disponibili",
   "plansUnavailableBody": "Lo store non ha restituito prezzi. Controlla la connessione e riprova.",
   "plansRetry": "Riprova",
@@ -1296,17 +1294,5 @@
   "gateFeatureSupport": "Supporto prioritario",
   "gateNotNow": "Non ora",
   "gateLimitReached": "Limite raggiunto",
-  "gateAiTitle": "Hai usato i messaggi IA di questo mese",
-  "welcomeOfferTitle": "Inizia con Premium",
-  "welcomeOfferTrialTitle": "Prova Premium gratis per {} giorni",
-  "welcomeOfferBody": "Trakli è gratuito. Premium elimina ogni limite.",
-  "welcomeOfferToday": "Oggi",
-  "welcomeOfferTodayBody": "Accesso completo sbloccato",
-  "welcomeOfferDay": "Giorno {}",
-  "welcomeOfferReminderBody": "Ti avvisiamo prima della fine",
-  "welcomeOfferBillingBody": "Inizia il tuo abbonamento",
-  "welcomeOfferStartTrial": "Inizia la prova gratuita",
-  "welcomeOfferNoCharge": "Nessun addebito oggi · Disdici quando vuoi",
-  "welcomeOfferRenews": "{} · Disdici quando vuoi",
-  "welcomeOfferContinueFree": "Continua con il piano gratuito"
+  "gateAiTitle": "Hai usato i messaggi IA di questo mese"
 }

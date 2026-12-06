@@ -16,8 +16,19 @@ import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
 /// It doubles as the change-plan screen — when the account already has paid
 /// access the call to action switches billing period instead of starting a
 /// subscription, and the store handles proration.
+///
+/// It is also the first-run offer shown once straight after onboarding. That
+/// is the same decision with the same facts, so it is the same screen rather
+/// than a cut-down copy of it; only the way out differs, via [onDone].
 class PlansScreen extends StatefulWidget {
-  const PlansScreen({super.key});
+  /// Set only when this is the first-run offer. It replaces the whole stack
+  /// there, so there is nothing to pop back to: closing, a system back and a
+  /// completed purchase all call this instead, with this screen's own context
+  /// so the caller can replace the stack from here. The header then offers
+  /// Skip in place of the close button.
+  final ValueChanged<BuildContext>? onDone;
+
+  const PlansScreen({super.key, this.onDone});
 
   @override
   State<PlansScreen> createState() => _PlansScreenState();
@@ -61,74 +72,105 @@ class _PlansScreenState extends State<PlansScreen> {
     );
   }
 
+  /// True when the paywall is standing in as the first-run offer.
+  bool get _isFirstRun => widget.onDone != null;
+
+  /// The single way out, however the screen was entered.
+  void _leave() {
+    if (!mounted) return;
+    final onDone = widget.onDone;
+    if (onDone == null) {
+      Navigator.of(context).maybePop();
+    } else {
+      onDone(context);
+    }
+  }
+
+  void _retryPlans(BuildContext context) {
+    context.read<PlansCubit>().fetchSubscriptionPlans();
+    context.read<BillingCubit>().loadOfferingPrices();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tones;
-    final subscription = context.watch<PlansCubit>().state.subscription ??
-        SubscriptionEntity.fallback();
-    final plans = _paidPlans(subscription);
+    final plansState = context.watch<PlansCubit>().state;
+    final subscription = plansState.subscription;
+    final plans =
+        subscription == null ? <PlanEntity>[] : _paidPlans(subscription);
 
-    return Scaffold(
-      backgroundColor: t.bgPage,
-      body: BlocConsumer<BillingCubit, BillingState>(
-        // Failures are surfaced globally by BillingResumeObserver; this
-        // listener only has to close the paywall once access is granted —
-        // by a purchase, or by a restore, which sets no purchase flag.
-        listenWhen: (p, c) =>
-            (!p.purchaseCompleted && c.purchaseCompleted) ||
-            (!(p.status?.paidAccess ?? false) &&
-                (c.status?.paidAccess ?? false)),
-        listener: (context, state) {
-          // Closing the paywall is enough feedback; skip a success snackbar.
-          Navigator.of(context).maybePop();
-        },
-        builder: (context, state) {
-          final paid = state.status?.paidAccess ?? false;
-          // Fall back to the first plan the store actually ships, so the
-          // card, the price and the purchase button never disagree.
-          final focused = plans.isEmpty
-              ? null
-              : plans.firstWhere(
-                  (p) => p.id == _selected,
-                  orElse: () => plans.first,
-                );
-          return SafeArea(
-            child: Column(
-              children: [
-                _Header(busy: state.isPurchasing),
-                Expanded(
-                  child: state.isLoadingOfferings
-                      ? const Center(child: CircularProgressIndicator())
-                      : state.offeringsUnavailable || focused == null
-                          ? _Unavailable(
-                              onRetry: context
-                                  .read<BillingCubit>()
-                                  .loadOfferingPrices,
-                            )
-                          : _Body(
-                              subscription: subscription,
-                              plans: plans,
-                              focused: focused,
-                              paidAccess: paid,
-                              price: _storePrice(focused.id, state),
-                              savingsPercent: state.yearlySavingsPercent,
-                              perMonth: _perMonthLabel(focused.id, state),
-                              onSelect: (id) => setState(() => _selected = id),
-                            ),
-                ),
-                if (!state.isLoadingOfferings &&
-                    !state.offeringsUnavailable &&
-                    focused != null)
-                  _PurchaseBar(
-                    plan: focused,
-                    price: _storePrice(focused.id, state),
-                    paidAccess: paid,
+    // First run replaces the whole stack, so a system back would otherwise
+    // strand the user on a screen with nothing behind it.
+    return PopScope(
+      canPop: !_isFirstRun,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        backgroundColor: t.bgPage,
+        body: BlocConsumer<BillingCubit, BillingState>(
+          // Failures are surfaced globally by BillingResumeObserver; this
+          // listener only has to close the paywall once access is granted —
+          // by a purchase, or by a restore, which sets no purchase flag.
+          listenWhen: (p, c) =>
+              (!p.purchaseCompleted && c.purchaseCompleted) ||
+              (!(p.status?.paidAccess ?? false) &&
+                  (c.status?.paidAccess ?? false)),
+          listener: (context, state) {
+            // Leaving the paywall is enough feedback; skip a success snackbar.
+            _leave();
+          },
+          builder: (context, state) {
+            final paid = state.status?.paidAccess ?? false;
+            // Fall back to the first plan the store actually ships, so the
+            // card, the price and the purchase button never disagree.
+            final focused = plans.isEmpty
+                ? null
+                : plans.firstWhere(
+                    (p) => p.id == _selected,
+                    orElse: () => plans.first,
+                  );
+            final loading = plansState.isLoading || state.isLoadingOfferings;
+            final unavailable = subscription == null ||
+                state.offeringsUnavailable ||
+                focused == null;
+            return SafeArea(
+              child: Column(
+                children: [
+                  _Header(
                     busy: state.isPurchasing,
+                    firstRun: _isFirstRun,
+                    onLeave: _leave,
                   ),
-              ],
-            ),
-          );
-        },
+                  Expanded(
+                    child: loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : unavailable
+                            ? _Unavailable(onRetry: () => _retryPlans(context))
+                            : _Body(
+                                subscription: subscription,
+                                plans: plans,
+                                focused: focused,
+                                paidAccess: paid,
+                                price: _storePrice(focused.id, state),
+                                savingsPercent: state.yearlySavingsPercent,
+                                perMonth: _perMonthLabel(focused.id, state),
+                                onSelect: (id) =>
+                                    setState(() => _selected = id),
+                              ),
+                  ),
+                  if (!loading && !unavailable)
+                    _PurchaseBar(
+                      plan: focused,
+                      price: _storePrice(focused.id, state),
+                      paidAccess: paid,
+                      busy: state.isPurchasing,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -137,7 +179,16 @@ class _PlansScreenState extends State<PlansScreen> {
 class _Header extends StatelessWidget {
   final bool busy;
 
-  const _Header({required this.busy});
+  /// First run has no screen behind it, so the close button would be a lie;
+  /// it says Skip instead, in the same slot and with the same meaning.
+  final bool firstRun;
+  final VoidCallback onLeave;
+
+  const _Header({
+    required this.busy,
+    required this.firstRun,
+    required this.onLeave,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -146,10 +197,20 @@ class _Header extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(14.lx, 10.lx, 14.lx, 4.lx),
       child: Row(
         children: [
-          LedgerIconButton(
-            icon: LucideIcons.x,
-            onTap: () => Navigator.of(context).maybePop(),
-          ),
+          if (firstRun)
+            TextButton(
+              onPressed: busy ? null : onLeave,
+              style: TextButton.styleFrom(foregroundColor: t.textSecondary),
+              child: Text(
+                LocaleKeys.skip.tr(),
+                style: TextStyle(fontSize: 13.lx, fontWeight: FontWeight.w600),
+              ),
+            )
+          else
+            LedgerIconButton(
+              icon: LucideIcons.x,
+              onTap: onLeave,
+            ),
           const Spacer(),
           TextButton(
             onPressed:
@@ -198,7 +259,6 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tones;
-    final trialDays = subscription.trialDays;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(16.lx, 6.lx, 16.lx, 24.lx),
@@ -263,7 +323,6 @@ class _Body extends StatelessWidget {
           plan: focused,
           price: price,
           perMonth: perMonth,
-          trialDays: trialDays,
           paidAccess: paidAccess,
         ),
         if (subscription.freePlanEnabled) ...[
@@ -280,21 +339,19 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// The paid plan in focus: price, trial lead and its feature list.
+/// The paid plan in focus: its price and what it includes.
 class _PremiumPlanCard extends StatelessWidget {
   final PlanEntity plan;
   final String? price;
 
   /// Per-month equivalent of a yearly plan, null on any other plan.
   final String? perMonth;
-  final int trialDays;
   final bool paidAccess;
 
   const _PremiumPlanCard({
     required this.plan,
     required this.price,
     required this.perMonth,
-    required this.trialDays,
     required this.paidAccess,
   });
 
@@ -326,12 +383,6 @@ class _PremiumPlanCard extends StatelessWidget {
                   LocaleKeys.paidAccessActive.tr(),
                   icon: LucideIcons.check,
                   tone: LedgerChipTone.good,
-                )
-              else if (trialDays > 0)
-                LedgerChip(
-                  LocaleKeys.plansTrialBadge.tr(args: [trialDays.toString()]),
-                  icon: LucideIcons.sparkles,
-                  tone: LedgerChipTone.warm,
                 )
               else
                 LedgerChip(
@@ -368,15 +419,6 @@ class _PremiumPlanCard extends StatelessWidget {
             Text(
               perMonth!,
               style: TextStyle(fontSize: 12.lx, color: t.textMuted),
-            ),
-          ],
-          if (hasPrice && trialDays > 0 && !paidAccess) ...[
-            SizedBox(height: 4.lx),
-            Text(
-              LocaleKeys.plansTrialLead.tr(
-                namedArgs: {'days': trialDays.toString(), 'price': price!},
-              ),
-              style: TextStyle(fontSize: 12.5.lx, color: t.warmText),
             ),
           ],
           SizedBox(height: 12.lx),

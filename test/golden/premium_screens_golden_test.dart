@@ -19,9 +19,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trakli/core/constants/config_constants.dart';
+import 'package:trakli/core/usecases/usecase.dart';
 import 'package:trakli/data/datasources/auth/preference_manager.dart';
 import 'package:trakli/di/injection.dart';
 import 'package:trakli/domain/entities/billing_status_entity.dart';
@@ -30,6 +32,8 @@ import 'package:trakli/domain/entities/config_entity.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/domain/entities/transaction_complete_entity.dart';
 import 'package:trakli/domain/entities/wallet_entity.dart';
+import 'package:trakli/domain/usecases/auth/is_welcome_offer_seen.dart';
+import 'package:trakli/domain/usecases/auth/mark_welcome_offer_seen.dart';
 import 'package:trakli/presentation/billing/billing_screen.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/billing/plan_gate.dart';
@@ -39,7 +43,6 @@ import 'package:trakli/presentation/config/cubit/config_cubit.dart';
 import 'package:trakli/presentation/currency/cubit/currency_cubit.dart';
 import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
 import 'package:trakli/presentation/plans/plans_screen.dart';
-import 'package:trakli/presentation/plans/welcome_offer_screen.dart';
 import 'package:trakli/presentation/transactions/cubit/transaction_cubit.dart';
 import 'package:trakli/presentation/utils/enums.dart';
 import 'package:trakli/presentation/utils/theme.dart';
@@ -54,6 +57,10 @@ import 'package:trakli/presentation/wallets/wallet_screen.dart';
 /// It exists to review the design, not to assert pixels — it is tagged so the
 /// normal `flutter test` run skips it.
 class _FakePreferenceManager extends Mock implements PreferenceManager {}
+
+class _MockMarkWelcomeOfferSeen extends Mock implements MarkWelcomeOfferSeen {}
+
+class _MockIsWelcomeOfferSeen extends Mock implements IsWelcomeOfferSeen {}
 
 class _MockBillingCubit extends MockCubit<BillingState>
     implements BillingCubit {}
@@ -170,12 +177,24 @@ void main() {
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
-    // The welcome offer records that it has been shown.
+    registerFallbackValue(NoParams());
     final prefs = _FakePreferenceManager();
     when(() => prefs.getBool(any())).thenReturn(false);
     when(() => prefs.setBool(any(), any())).thenAnswer((_) async => true);
     if (!getIt.isRegistered<PreferenceManager>()) {
       getIt.registerSingleton<PreferenceManager>(prefs);
+    }
+    // The welcome offer resolves these from getIt as it opens, to record
+    // that it has been shown. Without them the screen throws in initState.
+    if (!getIt.isRegistered<MarkWelcomeOfferSeen>()) {
+      final mark = _MockMarkWelcomeOfferSeen();
+      when(() => mark(any())).thenAnswer((_) async => const Right(unit));
+      getIt.registerSingleton<MarkWelcomeOfferSeen>(mark);
+    }
+    if (!getIt.isRegistered<IsWelcomeOfferSeen>()) {
+      final seen = _MockIsWelcomeOfferSeen();
+      when(() => seen(any())).thenAnswer((_) async => const Right(false));
+      getIt.registerSingleton<IsWelcomeOfferSeen>(seen);
     }
     // Load the real English strings into easy_localization's singleton.
     // The EasyLocalization widget reads assets asynchronously, which a
@@ -224,7 +243,35 @@ void main() {
     when(() => billing.loadOfferingPrices()).thenAnswer((_) async {});
     when(() => plans.state).thenReturn(
       PlansState.initial().copyWith(
-        subscription: SubscriptionEntity.fallback(),
+        subscription: const SubscriptionEntity(
+          overview: OverviewEntity(
+            title: 'Upgrade to Premium',
+            description: 'Unlock powerful tools.',
+          ),
+          region: 'us',
+          currency: 'USD',
+          freePlanEnabled: true,
+          plans: [
+            PlanEntity(
+              id: 'monthly',
+              name: 'Monthly',
+              interval: 'month',
+              features: ['Unlimited wallets', 'AI tokens'],
+              cta: CtaEntity(text: 'Upgrade', buttonText: 'Get started'),
+              price: 0,
+              priceFormatted: '',
+            ),
+            PlanEntity(
+              id: 'yearly',
+              name: 'Yearly',
+              interval: 'year',
+              features: ['Unlimited wallets', 'AI tokens'],
+              cta: CtaEntity(text: 'Upgrade', buttonText: 'Get started'),
+              price: 0,
+              priceFormatted: '',
+            ),
+          ],
+        ),
       ),
     );
     when(() => wallets.state)
@@ -334,13 +381,15 @@ void main() {
       await shoot(tester, '3-manage-free-$mode');
     });
 
-    testWidgets('welcome offer · $mode', (tester) async {
+    // The first-run offer is the same paywall, entered with onDone: the
+    // header offers Skip instead of a close button.
+    testWidgets('first-run offer · $mode', (tester) async {
       await pump(
         tester,
-        WelcomeOfferScreen(onDone: (_) {}),
+        PlansScreen(onDone: (_) {}),
         brightness: brightness,
       );
-      await shoot(tester, '4-welcome-offer-$mode');
+      await shoot(tester, '4-first-run-offer-$mode');
     });
 
     testWidgets('wallets at limit · $mode', (tester) async {

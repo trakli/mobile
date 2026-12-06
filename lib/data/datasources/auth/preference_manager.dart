@@ -14,6 +14,12 @@ abstract class PreferenceManager {
   Future<bool> isOnboardingCompleted();
   Future<void> markWelcomeOfferSeen();
   Future<bool> isWelcomeOfferSeen();
+  Future<void> saveBillingStatusCache(String json);
+  String? getBillingStatusCache();
+  Future<void> clearBillingStatusCache();
+  Future<void> saveSubscriptionPlansCache(String region, String json);
+  String? getSubscriptionPlansCache(String region);
+  Future<void> clearSubscriptionPlansCache(String region);
   Future<void> saveExchangeRate(
       String baseCurrency, ExchangeRateDto exchangeRate);
   Future<ExchangeRateDto?> getExchangeRate(String baseCurrency);
@@ -72,6 +78,39 @@ class PreferenceManagerImpl implements PreferenceManager {
   @override
   Future<bool> isWelcomeOfferSeen() async {
     return _prefs.getBool(KeyConstants.welcomeOfferSeenKey) ?? false;
+  }
+
+  @override
+  Future<void> saveBillingStatusCache(String json) async {
+    await _prefs.setString(KeyConstants.billingStatusCacheKey, json);
+  }
+
+  @override
+  String? getBillingStatusCache() {
+    return _prefs.getString(KeyConstants.billingStatusCacheKey);
+  }
+
+  @override
+  Future<void> clearBillingStatusCache() async {
+    await _prefs.remove(KeyConstants.billingStatusCacheKey);
+  }
+
+  String _subscriptionPlansCacheKey(String region) =>
+      '${KeyConstants.subscriptionPlansCacheKey}_$region';
+
+  @override
+  Future<void> saveSubscriptionPlansCache(String region, String json) async {
+    await _prefs.setString(_subscriptionPlansCacheKey(region), json);
+  }
+
+  @override
+  String? getSubscriptionPlansCache(String region) {
+    return _prefs.getString(_subscriptionPlansCacheKey(region));
+  }
+
+  @override
+  Future<void> clearSubscriptionPlansCache(String region) async {
+    await _prefs.remove(_subscriptionPlansCacheKey(region));
   }
 
   @override

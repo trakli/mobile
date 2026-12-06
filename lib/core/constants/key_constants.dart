@@ -14,6 +14,12 @@ class KeyConstants {
   /// One-time welcome offer shown after onboarding.
   static const String welcomeOfferSeenKey = 'welcome_offer_seen';
 
+  /// Last successful `cloud/billing/status` JSON (plan limits / paid_access).
+  static const String billingStatusCacheKey = 'billing_status_cache';
+
+  /// Last successful `cloud/plans` JSON (prefix; append `_<region>`).
+  static const String subscriptionPlansCacheKey = 'subscription_plans_cache';
+
   /// App update skip info (for optional update "Later")
   static const String appUpdateSkipDateKey = 'app_update_skip_date';
   static const String appUpdateLastSkipVersionKey =

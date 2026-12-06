@@ -109,7 +109,8 @@ class AppWidget extends StatelessWidget {
         ),
         BlocProvider(
           // Loaded up front so plan limits are known before the user reaches
-          // a gated action; a failure leaves limits null, which gates nothing.
+          // a gated action. On API failure the repository falls back to a
+          // cached status or free-plan defaults so ceilings still apply.
           create: (_) => getIt<BillingCubit>()..load(),
         ),
         BlocProvider(

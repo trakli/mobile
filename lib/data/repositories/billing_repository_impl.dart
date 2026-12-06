@@ -1,22 +1,57 @@
+import 'dart:convert';
+
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/error/repository_error_handler.dart';
+import 'package:trakli/data/datasources/auth/preference_manager.dart';
 import 'package:trakli/data/datasources/billing/billing_remote_datasource.dart';
+import 'package:trakli/data/datasources/billing/dto/billing_status_dto.dart';
+import 'package:trakli/domain/entities/billing_defaults.dart';
 import 'package:trakli/domain/entities/billing_status_entity.dart';
 import 'package:trakli/domain/repositories/billing_repository.dart';
 
 @LazySingleton(as: BillingRepository)
 class BillingRepositoryImpl implements BillingRepository {
   final BillingRemoteDataSource _remote;
+  final PreferenceManager _prefs;
 
-  BillingRepositoryImpl(this._remote);
+  BillingRepositoryImpl(this._remote, this._prefs);
 
   @override
-  Future<Either<Failure, BillingStatusEntity>> getStatus() {
-    return RepositoryErrorHandler.handleApiCall(() async {
+  Future<Either<Failure, BillingStatusEntity>> getStatus() async {
+    final result = await RepositoryErrorHandler.handleApiCall(() async {
       return (await _remote.getStatus()).toEntity();
     });
+
+    if (result.isRight()) {
+      final status = result.getOrElse((_) => freeBillingFallback);
+      await _writeCachedStatus(status);
+      return Right(status);
+    }
+
+    // Keep free ceilings enforceable when the status API is down (404/5xx)
+    // or the device is offline. Prefer the last good snapshot; otherwise use
+    // published free-plan defaults.
+    final cached = _readCachedStatus();
+    return Right(cached ?? freeBillingFallback);
+  }
+
+  BillingStatusEntity? _readCachedStatus() {
+    final raw = _prefs.getBillingStatusCache();
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final json = jsonDecode(raw);
+      if (json is! Map<String, dynamic>) return null;
+      return BillingStatusDto.fromJson(json).toEntity();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeCachedStatus(BillingStatusEntity status) {
+    final json = BillingStatusDto.fromEntity(status).toJson();
+    return _prefs.saveBillingStatusCache(jsonEncode(json));
   }
 
   @override

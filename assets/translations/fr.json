@@ -1270,8 +1270,6 @@
   "plansStartPremium": "Passer à Premium",
   "plansSwitchTo": "Passer à {}",
   "plansFinePrint": "Facturé via ton store et renouvelé jusqu'à résiliation. Résiliable à tout moment depuis Gérer le forfait.",
-  "plansTrialBadge": "{} jours offerts",
-  "plansTrialLead": "{days} jours offerts, puis {price}",
   "plansUnavailableTitle": "Forfaits indisponibles",
   "plansUnavailableBody": "Le store n'a renvoyé aucun prix. Vérifie ta connexion et réessaie.",
   "plansRetry": "Réessayer",
@@ -1296,17 +1294,5 @@
   "gateFeatureSupport": "Support prioritaire",
   "gateNotNow": "Pas maintenant",
   "gateLimitReached": "Limite atteinte",
-  "gateAiTitle": "Tu as utilisé les messages IA de ce mois",
-  "welcomeOfferTitle": "Commence avec Premium",
-  "welcomeOfferTrialTitle": "Essaie Premium gratuitement {} jours",
-  "welcomeOfferBody": "Trakli est gratuit. Premium supprime toutes les limites.",
-  "welcomeOfferToday": "Aujourd'hui",
-  "welcomeOfferTodayBody": "Accès complet débloqué",
-  "welcomeOfferDay": "Jour {}",
-  "welcomeOfferReminderBody": "On te prévient avant la fin",
-  "welcomeOfferBillingBody": "Ton abonnement démarre",
-  "welcomeOfferStartTrial": "Démarrer l'essai gratuit",
-  "welcomeOfferNoCharge": "Rien à payer aujourd'hui · Résiliable à tout moment",
-  "welcomeOfferRenews": "{} · Résiliable à tout moment",
-  "welcomeOfferContinueFree": "Continuer avec le forfait gratuit"
+  "gateAiTitle": "Tu as utilisé les messages IA de ce mois"
 }

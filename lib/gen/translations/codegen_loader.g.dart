@@ -1271,8 +1271,6 @@ abstract class  LocaleKeys {
   static const plansStartPremium = 'plansStartPremium';
   static const plansSwitchTo = 'plansSwitchTo';
   static const plansFinePrint = 'plansFinePrint';
-  static const plansTrialBadge = 'plansTrialBadge';
-  static const plansTrialLead = 'plansTrialLead';
   static const plansUnavailableTitle = 'plansUnavailableTitle';
   static const plansUnavailableBody = 'plansUnavailableBody';
   static const plansRetry = 'plansRetry';
@@ -1298,17 +1296,5 @@ abstract class  LocaleKeys {
   static const gateNotNow = 'gateNotNow';
   static const gateLimitReached = 'gateLimitReached';
   static const gateAiTitle = 'gateAiTitle';
-  static const welcomeOfferTitle = 'welcomeOfferTitle';
-  static const welcomeOfferTrialTitle = 'welcomeOfferTrialTitle';
-  static const welcomeOfferBody = 'welcomeOfferBody';
-  static const welcomeOfferToday = 'welcomeOfferToday';
-  static const welcomeOfferTodayBody = 'welcomeOfferTodayBody';
-  static const welcomeOfferDay = 'welcomeOfferDay';
-  static const welcomeOfferReminderBody = 'welcomeOfferReminderBody';
-  static const welcomeOfferBillingBody = 'welcomeOfferBillingBody';
-  static const welcomeOfferStartTrial = 'welcomeOfferStartTrial';
-  static const welcomeOfferNoCharge = 'welcomeOfferNoCharge';
-  static const welcomeOfferRenews = 'welcomeOfferRenews';
-  static const welcomeOfferContinueFree = 'welcomeOfferContinueFree';
 
 }

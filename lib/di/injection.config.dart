@@ -454,6 +454,10 @@ _i174.GetIt $initGetIt(
       () => _i249.BillingRemoteDataSourceImpl(gh<_i361.Dio>()));
   gh.factory<_i594.RemoteConfigCubit>(
       () => _i594.RemoteConfigCubit(gh<_i466.GetRemoteFeatureConfigUseCase>()));
+  gh.lazySingleton<_i134.BillingRepository>(() => _i330.BillingRepositoryImpl(
+        gh<_i249.BillingRemoteDataSource>(),
+        gh<_i683.PreferenceManager>(),
+      ));
   gh.factory<_i877.RequestAuthorizationService>(
       () => _i1066.RequestAuthorizationServiceImpl(gh<_i377.AuthService>()));
   gh.factory<_i61.CloudBenefitRemoteDataSource>(
@@ -478,10 +482,20 @@ _i174.GetIt $initGetIt(
       () => _i538.CrashReportingService(gh<_i414.CrashReportingInterface>()));
   gh.factory<_i682.SubscriptionRemoteDataSource>(
       () => _i682.SubscriptionRemoteDataSourceImpl(gh<_i361.Dio>()));
+  gh.singleton<_i804.SubscriptionRepository>(
+      () => _i1047.SubscriptionRepositoryImpl(
+            gh<_i682.SubscriptionRemoteDataSource>(),
+            gh<_i683.PreferenceManager>(),
+          ));
   gh.lazySingleton<_i571.ReverbConfig>(
       () => realtimeModule.reverbConfig(gh<String>(instanceName: 'HttpUrl')));
   gh.factory<_i900.ExchangeRateLocalDataSource>(() =>
       _i900.ExchangeRateLocalDataSourceImpl(gh<_i683.PreferenceManager>()));
+  gh.factory<_i118.IdentifyPurchasesUserUseCase>(
+      () => _i118.IdentifyPurchasesUserUseCase(
+            gh<_i134.BillingRepository>(),
+            gh<_i193.PurchasesRepository>(),
+          ));
   gh.lazySingleton<_i410.CategoryRepository>(() => _i324.CategoryRepositoryImpl(
         syncHandler: gh<_i463.CategorySyncHandler>(),
         localDataSource: gh<_i148.CategoryLocalDataSource>(),
@@ -490,8 +504,6 @@ _i174.GetIt $initGetIt(
       ));
   gh.lazySingleton<_i877.SyncCrashReporter>(
       () => _i947.SyncCrashReporterImpl(gh<_i538.CrashReportingService>()));
-  gh.lazySingleton<_i134.BillingRepository>(
-      () => _i330.BillingRepositoryImpl(gh<_i249.BillingRemoteDataSource>()));
   gh.factory<_i514.AiRemoteDataSource>(
       () => _i514.AiRemoteDataSourceImpl(dio: gh<_i361.Dio>()));
   gh.lazySingleton<_i337.ReverbSocketClient>(() => _i337.ReverbSocketClient(
@@ -580,6 +592,8 @@ _i174.GetIt $initGetIt(
           ));
   gh.factory<_i61.FetchBenefits>(
       () => _i61.FetchBenefits(gh<_i11.CloudBenefitRepository>()));
+  gh.factory<_i314.FetchSubscriptionPlans>(
+      () => _i314.FetchSubscriptionPlans(gh<_i804.SubscriptionRepository>()));
   gh.singleton<_i47.InAppUpdateService>(
     () => _i47.InAppUpdateServiceImpl(gh<_i538.CrashReportingService>()),
     registerFor: {_prod},
@@ -621,9 +635,6 @@ _i174.GetIt $initGetIt(
         db: gh<_i704.AppDatabase>(),
         requestAuthorizationService: gh<_i877.RequestAuthorizationService>(),
       ));
-  gh.singleton<_i804.SubscriptionRepository>(() =>
-      _i1047.SubscriptionRepositoryImpl(
-          gh<_i682.SubscriptionRemoteDataSource>()));
   gh.lazySingleton<_i235.GroupSyncHandler>(() => _i235.GroupSyncHandler(
         gh<_i704.AppDatabase>(),
         gh<_i478.GroupRemoteDataSource>(),
@@ -681,11 +692,6 @@ _i174.GetIt $initGetIt(
       () => _i161.BudgetPeriodStateSyncHandler(
             gh<_i704.AppDatabase>(),
             gh<_i760.BudgetRemoteDataSource>(),
-          ));
-  gh.factory<_i118.IdentifyPurchasesUserUseCase>(
-      () => _i118.IdentifyPurchasesUserUseCase(
-            gh<_i134.BillingRepository>(),
-            gh<_i193.PurchasesRepository>(),
           ));
   gh.factory<_i26.GetFinancialPositionUseCase>(() =>
       _i26.GetFinancialPositionUseCase(
@@ -810,6 +816,8 @@ _i174.GetIt $initGetIt(
       () => _i573.WatchHoldingsUseCase(gh<_i645.HoldingRepository>()));
   gh.factory<_i261.FinancialPositionCubit>(() => _i261.FinancialPositionCubit(
       getFinancialPositionUseCase: gh<_i26.GetFinancialPositionUseCase>()));
+  gh.factory<_i977.PlansCubit>(
+      () => _i977.PlansCubit(gh<_i314.FetchSubscriptionPlans>()));
   gh.factory<_i422.GetNotificationsUseCase>(
       () => _i422.GetNotificationsUseCase(gh<_i965.NotificationRepository>()));
   gh.factory<_i837.MarkNotificationAsReadUseCase>(() =>
@@ -848,8 +856,6 @@ _i174.GetIt $initGetIt(
       () => _i62.DeleteWalletUseCase(gh<_i368.WalletRepository>()));
   gh.factory<_i713.GetWalletsUseCase>(
       () => _i713.GetWalletsUseCase(gh<_i368.WalletRepository>()));
-  gh.factory<_i314.FetchSubscriptionPlans>(
-      () => _i314.FetchSubscriptionPlans(gh<_i804.SubscriptionRepository>()));
   gh.lazySingleton<_i382.MediaSyncHandler>(() => _i382.MediaSyncHandler(
         gh<_i704.AppDatabase>(),
         gh<_i237.MediaFileRemoteDataSource>(),
@@ -990,8 +996,6 @@ _i174.GetIt $initGetIt(
         gh<_i837.MarkNotificationAsReadUseCase>(),
         gh<_i320.ListenToNotificationsUseCase>(),
       ));
-  gh.factory<_i977.PlansCubit>(
-      () => _i977.PlansCubit(gh<_i314.FetchSubscriptionPlans>()));
   gh.factory<_i1071.ReminderCubit>(() => _i1071.ReminderCubit(
         getRemindersUseCase: gh<_i14.GetRemindersUseCase>(),
         createReminderUseCase: gh<_i14.CreateReminderUseCase>(),

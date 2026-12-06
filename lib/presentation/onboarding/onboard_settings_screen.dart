@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:currency_picker/currency_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -19,7 +21,9 @@ import 'package:trakli/presentation/onboarding/widgets/category_setup_widget.dar
 import 'package:trakli/presentation/onboarding/widgets/group_setup_widget.dart';
 import 'package:trakli/presentation/onboarding/widgets/language_setting_widget.dart';
 import 'package:trakli/presentation/onboarding/widgets/wallet_setup_widget.dart';
-import 'package:trakli/presentation/plans/welcome_offer_screen.dart';
+import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
+import 'package:trakli/presentation/plans/plans_screen.dart';
+import 'package:trakli/presentation/plans/welcome_offer_gate.dart';
 import 'package:trakli/presentation/root/main_navigation_screen.dart';
 import 'package:trakli/presentation/splash/splash_screen.dart';
 import 'package:trakli/presentation/utils/app_navigator.dart';
@@ -411,13 +415,26 @@ class _OnboardSettingsScreenState extends State<OnboardSettingsScreen> {
 
         if (!mounted) return;
 
+        // Read before the await below, so the gap cannot outlive the context.
+        // Someone who already pays has nothing to buy on the offer, so it is
+        // skipped for them — and consumed, so it cannot ambush them later.
+        final alreadyPaid =
+            context.read<BillingCubit>().state.status?.paidAccess ?? false;
+
         // Offer premium once, right after setup, while the user is still in
-        // a "getting started" frame of mind. Skipping goes straight in.
-        if (await shouldShowWelcomeOffer()) {
+        // a "getting started" frame of mind. It is the ordinary paywall, not
+        // a cut-down version of it: the same plans, badges and prices the
+        // user would see later from a limit gate. Skipping goes straight in.
+        if (alreadyPaid) {
+          unawaited(markWelcomeOfferSeen());
+        } else if (await shouldShowWelcomeOffer()) {
+          // Marked before the push, not inside the screen: a crash on the
+          // offer must not turn it into a recurring prompt.
+          unawaited(markWelcomeOfferSeen());
           if (!mounted) return;
           AppNavigator.removeAllPreviousAndPush(
             context,
-            WelcomeOfferScreen(onDone: _enterApp),
+            PlansScreen(onDone: _enterApp),
           );
           return;
         }

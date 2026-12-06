@@ -1272,8 +1272,6 @@
   "plansStartPremium": "Подключить Premium",
   "plansSwitchTo": "Перейти на {}",
   "plansFinePrint": "Оплата через магазин приложений, продление до отмены. Отменить можно в любой момент в «Управление планом».",
-  "plansTrialBadge": "{} дней бесплатно",
-  "plansTrialLead": "{days} дней бесплатно, затем {price}",
   "plansUnavailableTitle": "Планы недоступны",
   "plansUnavailableBody": "Магазин не вернул цены. Проверьте соединение и попробуйте снова.",
   "plansRetry": "Повторить",
@@ -1298,17 +1296,5 @@
   "gateFeatureSupport": "Приоритетная поддержка",
   "gateNotNow": "Не сейчас",
   "gateLimitReached": "Лимит достигнут",
-  "gateAiTitle": "Вы израсходовали ИИ-сообщения за этот месяц",
-  "welcomeOfferTitle": "Начните с Premium",
-  "welcomeOfferTrialTitle": "Попробуйте Premium бесплатно {} дней",
-  "welcomeOfferBody": "Trakli бесплатен. Premium снимает все ограничения.",
-  "welcomeOfferToday": "Сегодня",
-  "welcomeOfferTodayBody": "Полный доступ открыт",
-  "welcomeOfferDay": "День {}",
-  "welcomeOfferReminderBody": "Напомним до окончания",
-  "welcomeOfferBillingBody": "Начинается подписка",
-  "welcomeOfferStartTrial": "Начать бесплатный период",
-  "welcomeOfferNoCharge": "Сегодня без оплаты · Отмена в любой момент",
-  "welcomeOfferRenews": "{} · Отмена в любой момент",
-  "welcomeOfferContinueFree": "Продолжить на бесплатном плане"
+  "gateAiTitle": "Вы израсходовали ИИ-сообщения за этот месяц"
 }

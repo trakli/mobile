@@ -33,6 +33,28 @@ class BillingStatusDto with _$BillingStatusDto {
         limits: limits.toEntity(),
         aiUsage: aiUsage.toEntity(),
       );
+
+  factory BillingStatusDto.fromEntity(BillingStatusEntity entity) {
+    return BillingStatusDto(
+      paidAccess: entity.paidAccess,
+      hasBillingAccount: entity.hasBillingAccount,
+      status: entity.status,
+      paidThrough: entity.paidThrough?.toIso8601String(),
+      storeCustomerId: entity.storeCustomerId,
+      manageUrl: entity.manageUrl,
+      limits: BillingLimitsDto(
+        wallets: entity.limits.wallets,
+        categories: entity.limits.categories,
+        bankConnections: entity.limits.bankConnections,
+      ),
+      aiUsage: AiUsageDto(
+        used: entity.aiUsage.used,
+        allowance: entity.aiUsage.allowance,
+        remaining: entity.aiUsage.remaining,
+        periodEnd: entity.aiUsage.periodEnd?.toIso8601String(),
+      ),
+    );
+  }
 }
 
 @freezed
