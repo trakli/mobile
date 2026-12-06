@@ -52,6 +52,7 @@ class ActivityScreen extends StatefulWidget {
 
 class _ActivityScreenState extends State<ActivityScreen> {
   ActivityFilter _filter = const ActivityFilter();
+  GroupEntity? _group;
   bool _searching = false;
 
   Future<void> _pickGroup(GroupEntity? current) async {
@@ -61,8 +62,27 @@ class _ActivityScreenState extends State<ActivityScreen> {
       color: Theme.of(context).scaffoldBackgroundColor,
       widget: PickGroupBottomSheet(group: current),
     );
-    if (picked != null) cubit.setCurrentGroup(picked);
+    if (picked == null) return;
+    cubit.setCurrentGroup(picked);
+    setState(() {
+      _group = picked;
+      _filter = ActivityFilter(
+        type: _filter.type,
+        walletClientId: _filter.walletClientId,
+        groupClientId: picked.clientId,
+        query: _filter.query,
+      );
+    });
   }
+
+  void _clearGroup() => setState(() {
+        _group = null;
+        _filter = ActivityFilter(
+          type: _filter.type,
+          walletClientId: _filter.walletClientId,
+          query: _filter.query,
+        );
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +108,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           () => _filter = ActivityFilter(
             type: f.type,
             walletClientId: f.walletClientId,
+            groupClientId: _filter.groupClientId,
             query: _filter.query,
           ),
         ),
@@ -115,6 +136,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                         _filter = ActivityFilter(
                           type: _filter.type,
                           walletClientId: _filter.walletClientId,
+                          groupClientId: _filter.groupClientId,
                         );
                       }
                     }),
@@ -174,13 +196,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     const ActivityFilter(type: ActivityFilterType.people),
                   ),
                   LedgerFilterChip(
-                    label: state.selectedGroup?.name ?? LocaleKeys.group.tr(),
+                    label: _group?.name ?? LocaleKeys.group.tr(),
+                    selected: _group != null,
                     leading: LedgerMediaIcon(
-                      media: state.selectedGroup?.icon,
+                      media: _group?.icon,
                       fallback: LucideIcons.folder,
                       size: 13,
                     ),
-                    onTap: () => _pickGroup(state.selectedGroup),
+                    onTap: _group == null
+                        ? () => _pickGroup(state.selectedGroup)
+                        : _clearGroup,
                   ),
                 ],
               ),

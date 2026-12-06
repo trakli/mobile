@@ -81,8 +81,10 @@ HomeSummary buildHomeSummary(
         income += v;
       }
     } else if (d.year == prev.year && d.month == prev.month && isExpense) {
-      prevHasSpending = true;
-      if (!d.isAfter(prevCutoff)) prevSpent += v;
+      if (!d.isAfter(prevCutoff)) {
+        prevHasSpending = true;
+        prevSpent += v;
+      }
     }
   }
   return HomeSummary(

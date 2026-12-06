@@ -125,6 +125,7 @@ void main() {
     expect(QuickAddParser.parseAmount('1 050,75'), 1050.75);
     expect(QuickAddParser.parseAmount('12,5'), 12.5);
     expect(QuickAddParser.parseAmount('184,500'), 184500);
+    expect(QuickAddParser.parseAmount('1.234,56'), 1234.56);
   });
 
   test('no amount leaves amount null and keeps the text', () {

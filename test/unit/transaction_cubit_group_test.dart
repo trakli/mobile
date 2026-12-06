@@ -92,7 +92,10 @@ void main() {
 
   tearDown(() => cubit.close());
 
-  Future<CreateTransactionParams> addWith({String? groupClientId}) async {
+  Future<CreateTransactionParams> addWith({
+    String? groupClientId,
+    bool withoutGroup = false,
+  }) async {
     await cubit.addTransaction(
       amount: 12,
       description: 'Lunch',
@@ -100,6 +103,7 @@ void main() {
       datetime: now,
       walletClientId: 'wallet-1',
       groupClientId: groupClientId,
+      withoutGroup: withoutGroup,
     );
     return verify(() => create(captureAny())).captured.single
         as CreateTransactionParams;
@@ -119,6 +123,15 @@ void main() {
     final params = await addWith();
 
     expect(params.groupClientId, 'group-active');
+  });
+
+  test('a group cleared on the form is not replaced by the active group',
+      () async {
+    await cubit.setCurrentGroup(activeGroup);
+
+    final params = await addWith(withoutGroup: true);
+
+    expect(params.groupClientId, isNull);
   });
 
   test('an edit forwards the picked group', () async {

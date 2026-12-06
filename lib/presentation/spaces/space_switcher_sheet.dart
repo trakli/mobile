@@ -407,7 +407,15 @@ String? spaceInvitationToken(String input) {
   final text = input.trim();
   if (text.isEmpty) return null;
   final match = RegExp(r'invitations/([^/?#\s]+)').firstMatch(text);
-  if (match != null) return Uri.decodeComponent(match.group(1)!);
+  if (match != null) {
+    try {
+      return Uri.decodeComponent(match.group(1)!);
+    } on ArgumentError {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
   if (text.contains('/') || text.contains(' ')) return null;
   return text;
 }
@@ -438,7 +446,8 @@ class _InvitationLinkSheetState extends State<_InvitationLinkSheet> {
   Widget build(BuildContext context) {
     final token = spaceInvitationToken(_link.text);
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(14.lx, 10.lx, 14.lx, 14.lx),
         child: Column(
@@ -468,4 +477,3 @@ class _InvitationLinkSheetState extends State<_InvitationLinkSheet> {
     );
   }
 }
-

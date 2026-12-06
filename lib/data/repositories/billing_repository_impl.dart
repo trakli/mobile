@@ -18,6 +18,8 @@ class BillingRepositoryImpl implements BillingRepository {
 
   BillingRepositoryImpl(this._remote, this._prefs);
 
+  static const _cacheMaxAge = Duration(days: 7);
+
   @override
   Future<Either<Failure, BillingStatusEntity>> getStatus() async {
     final result = await RepositoryErrorHandler.handleApiCall(() async {
@@ -30,9 +32,6 @@ class BillingRepositoryImpl implements BillingRepository {
       return Right(status);
     }
 
-    // Keep free ceilings enforceable when the status API is down (404/5xx)
-    // or the device is offline. Prefer the last good snapshot; otherwise use
-    // published free-plan defaults.
     final cached = _readCachedStatus();
     return Right(cached ?? freeBillingFallback);
   }
@@ -43,7 +42,11 @@ class BillingRepositoryImpl implements BillingRepository {
     try {
       final json = jsonDecode(raw);
       if (json is! Map<String, dynamic>) return null;
-      return BillingStatusDto.fromJson(json).toEntity();
+      final cachedAt = DateTime.tryParse('${json['cached_at']}');
+      final status = json['status'];
+      if (cachedAt == null || status is! Map<String, dynamic>) return null;
+      if (DateTime.now().difference(cachedAt) > _cacheMaxAge) return null;
+      return BillingStatusDto.fromJson(status).toEntity();
     } catch (_) {
       return null;
     }
@@ -51,7 +54,10 @@ class BillingRepositoryImpl implements BillingRepository {
 
   Future<void> _writeCachedStatus(BillingStatusEntity status) {
     final json = BillingStatusDto.fromEntity(status).toJson();
-    return _prefs.saveBillingStatusCache(jsonEncode(json));
+    return _prefs.saveBillingStatusCache(jsonEncode({
+      'cached_at': DateTime.now().toIso8601String(),
+      'status': json,
+    }));
   }
 
   @override

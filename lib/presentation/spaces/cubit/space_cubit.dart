@@ -23,7 +23,7 @@ part 'space_cubit.freezed.dart';
 
 @injectable
 class SpaceCubit extends Cubit<SpaceState> {
-  static const int maxPages = 8;
+  static const int maxPages = 50;
 
   final GetSpacesUseCase getSpaces;
   final CreateSpaceUseCase createSpaceUseCase;

@@ -743,6 +743,7 @@ class _AddTransactionFormCompactLayoutState
                                       _selectedWallet?.clientId ?? '',
                                   partyClientId: _selectedParty?.clientId,
                                   groupClientId: _selectedGroup?.clientId,
+                                  withoutGroup: _selectedGroup == null,
                                   attachedFilePaths: attachedFilePaths,
                                   recurrence: _extras.recurrence,
                                   isRefund: _extras.isRefund,

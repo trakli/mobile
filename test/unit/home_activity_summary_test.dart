@@ -115,6 +115,11 @@ void main() {
       expect(
           withParty.where(const ActivityFilter(query: 'tomás').matches).length,
           1);
+      expect(
+          withParty
+              .where(const ActivityFilter(groupClientId: 'g-none').matches)
+              .length,
+          0);
     });
   });
 
@@ -186,6 +191,14 @@ void main() {
     test('no spending last month gives no pace', () {
       final s = buildHomeSummary([tx(DateTime(2025, 11, 3), 10, exp)],
           now: now, currency: 'EUR', rates: rates);
+      expect(s.paceDelta, isNull);
+    });
+
+    test('last month spending after today\'s date gives no pace', () {
+      final s = buildHomeSummary([
+        tx(DateTime(2025, 11, 3), 10, exp),
+        tx(DateTime(2025, 10, 28), 999, exp),
+      ], now: now, currency: 'EUR', rates: rates);
       expect(s.paceDelta, isNull);
     });
 

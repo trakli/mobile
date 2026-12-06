@@ -8,11 +8,13 @@ enum ActivityFilterType { all, spending, income, wallet, people }
 class ActivityFilter {
   final ActivityFilterType type;
   final String? walletClientId;
+  final String? groupClientId;
   final String query;
 
   const ActivityFilter({
     this.type = ActivityFilterType.all,
     this.walletClientId,
+    this.groupClientId,
     this.query = '',
   });
 
@@ -28,6 +30,9 @@ class ActivityFilter {
       ActivityFilterType.people => t.party != null,
     };
     if (!ok) return false;
+    if (groupClientId != null && tx.groupClientId != groupClientId) {
+      return false;
+    }
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return true;
     return tx.description.toLowerCase().contains(q) ||

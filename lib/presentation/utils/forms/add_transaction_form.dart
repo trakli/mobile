@@ -852,6 +852,7 @@ class _AddTransactionFormState extends State<AddTransactionForm>
                                       : [],
                                   partyClientId: selectedParty?.clientId,
                                   groupClientId: selectedGroup?.clientId,
+                                  withoutGroup: selectedGroup == null,
                                   attachedFilePaths: attachedFilePaths,
                                   recurrence: _extras.recurrence,
                                   isRefund: _extras.isRefund,

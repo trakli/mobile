@@ -90,9 +90,8 @@ class QuickAddParser {
     if (lastComma > lastDot) {
       final decimals = digits.length - lastComma - 1;
       digits = decimals <= 2
-          ? digits.replaceAll('.', '').replaceFirst(',', '.', lastComma)
+          ? digits.replaceAll('.', '').replaceFirst(',', '.')
           : digits.replaceAll(',', '');
-      digits = digits.replaceAll(',', '');
     } else {
       digits = digits.replaceAll(',', '');
     }

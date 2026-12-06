@@ -196,7 +196,6 @@ class BillingCubit extends Cubit<BillingState> {
     }
   }
 
-  /// Loads store prices from RevenueCat `offerings.current`.
   /// Failures / missing current offering → [BillingState.offeringsUnavailable]
   /// (not a snackbar failure).
   Future<void> loadOfferingPrices() async {
@@ -233,7 +232,6 @@ class BillingCubit extends Cubit<BillingState> {
     );
   }
 
-  /// Store / Test Store purchase via RevenueCat (`monthly` | `yearly`).
   Future<void> purchasePlan({required String plan}) async {
     emit(state.copyWith(
       isPurchasing: true,
@@ -343,6 +341,7 @@ class BillingCubit extends Cubit<BillingState> {
       emit(state.copyWith(
         status: _withStoreManageUrl(status, storeManageUrl),
         redirectUrl: manageUrl,
+        awaitingReturn: true,
       ));
       return;
     }

@@ -134,7 +134,9 @@ class PartyDetailScreen extends StatelessWidget {
                       child: LedgerButton(
                         label: LocaleKeys.partyPayback.tr(),
                         icon: LucideIcons.handCoins,
-                        onPressed: () => _payback(context, debt, mine),
+                        onPressed: debt.direction == PartyDebtDirection.settled
+                            ? null
+                            : () => _payback(context, debt, mine),
                       ),
                     ),
                     SizedBox(width: 8.lx),

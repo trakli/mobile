@@ -340,6 +340,7 @@ void main() {
       expect(spaceInvitationToken('  abc123 '), 'abc123');
       expect(spaceInvitationToken('https://example.com/other'), isNull);
       expect(spaceInvitationToken(''), isNull);
+      expect(spaceInvitationToken('https://x.com/invitations/%E0%A4%A'), isNull);
     });
   });
 }

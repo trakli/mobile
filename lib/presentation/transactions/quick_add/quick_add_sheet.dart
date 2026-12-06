@@ -143,8 +143,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
 
   CategoryEntity? get _effectiveCategory {
     final c = _category ?? _parse.category;
-    if (c == null || c.type != _txType) return _category;
-    return c;
+    return c != null && c.type == _txType ? c : null;
   }
 
   PartyEntity? get _effectiveParty =>
@@ -353,6 +352,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           walletClientId: wallet.clientId,
           partyClientId: _effectiveParty?.clientId,
           groupClientId: _group?.clientId,
+          withoutGroup: _group == null,
         );
   }
 

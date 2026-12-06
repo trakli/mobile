@@ -414,6 +414,7 @@ class _LedgerTransactionFormState extends State<LedgerTransactionForm>
         categoryIds: [_category!.clientId],
         partyClientId: _party?.clientId,
         groupClientId: _group?.clientId,
+        withoutGroup: _group == null,
         attachedFilePaths: _attachedFilePaths,
         recurrence: _extras.recurrence,
         isRefund: _extras.isRefund,
