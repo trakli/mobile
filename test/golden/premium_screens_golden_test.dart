@@ -80,7 +80,6 @@ class _MockConfigCubit extends MockCubit<ConfigState> implements ConfigCubit {}
 class _MockCurrencyCubit extends MockCubit<CurrencyState>
     implements CurrencyCubit {}
 
-/// Registers a font family from files in the repo.
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
   for (final path in paths) {
@@ -91,7 +90,6 @@ Future<void> _loadFont(String family, List<String> paths) async {
   await loader.load();
 }
 
-/// Registers a font family shipped inside a package, by bundle key.
 Future<void> _loadBundledFont(String family, String assetKey) async {
   final loader = FontLoader(family)..addFont(rootBundle.load(assetKey));
   await loader.load();
@@ -315,7 +313,6 @@ void main() {
     );
   });
 
-  /// Pumps [child] inside the real theme and providers at 390x[height].
   Future<void> pump(
     WidgetTester tester,
     Widget child, {
@@ -409,7 +406,6 @@ void main() {
         ),
         brightness: brightness,
       );
-      // Opened the way the wallet screen opens it, over the real list.
       unawaited(
         showUpgradeSheet(
           sheetHost,

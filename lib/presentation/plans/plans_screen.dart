@@ -72,10 +72,8 @@ class _PlansScreenState extends State<PlansScreen> {
     );
   }
 
-  /// True when the paywall is standing in as the first-run offer.
   bool get _isFirstRun => widget.onDone != null;
 
-  /// The single way out, however the screen was entered.
   void _leave() {
     if (!mounted) return;
     final onDone = widget.onDone;
@@ -117,7 +115,6 @@ class _PlansScreenState extends State<PlansScreen> {
               (!(p.status?.paidAccess ?? false) &&
                   (c.status?.paidAccess ?? false)),
           listener: (context, state) {
-            // Leaving the paywall is enough feedback; skip a success snackbar.
             _leave();
           },
           builder: (context, state) {
@@ -231,11 +228,9 @@ class _Body extends StatelessWidget {
   final SubscriptionEntity subscription;
   final List<PlanEntity> plans;
 
-  /// The plan the page is currently showing.
   final PlanEntity focused;
   final bool paidAccess;
 
-  /// Store price for [focused], or null when the store has none.
   final String? price;
 
   /// Real saving of yearly over monthly, or null when it cannot be proven.
@@ -344,7 +339,6 @@ class _PremiumPlanCard extends StatelessWidget {
   final PlanEntity plan;
   final String? price;
 
-  /// Per-month equivalent of a yearly plan, null on any other plan.
   final String? perMonth;
   final bool paidAccess;
 

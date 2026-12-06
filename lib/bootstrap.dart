@@ -68,7 +68,6 @@ Future<void> bootstrap(
       await crashReportingService?.initialize();
       await crashReportingService?.setCustomKey('environment', environment);
 
-      // Initialize independent services in parallel (each has its own timeout).
       await Future.wait([
         getIt<UserContextService>().initialize(),
         getIt<AppVersionInfo>().initialize(),

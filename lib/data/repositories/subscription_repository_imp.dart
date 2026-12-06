@@ -33,8 +33,6 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
 
     return result.fold(
       (failure) async {
-        // Offline / API down: reuse the last good snapshot for this region.
-        // No hardcoded catalogue — if nothing was cached, surface the failure.
         final cached = _readCachedPlans(region);
         if (cached != null) {
           return Right(cached);

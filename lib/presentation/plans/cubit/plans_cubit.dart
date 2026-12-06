@@ -25,7 +25,6 @@ class PlansCubit extends Cubit<PlansState> {
     result.fold(
       (failure) => emit(state.copyWith(
         isLoading: false,
-        // Repository already tried the plans cache. No hardcoded catalogue.
         subscription: null,
         failure: failure,
       )),
