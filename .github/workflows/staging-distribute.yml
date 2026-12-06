@@ -113,8 +113,7 @@ jobs:
   ios:
     name: iOS (Staging → TestFlight)
     runs-on: macos-latest
-    # iOS only builds to upload to TestFlight, so a build-only run skips it.
-    if: inputs.distribute && (contains(github.event.inputs.platforms, 'ios') || github.event.inputs.platforms == 'both')
+    if: contains(github.event.inputs.platforms, 'ios') || github.event.inputs.platforms == 'both'
 
     steps:
       - name: Checkout code
@@ -180,7 +179,19 @@ jobs:
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
+      # Build-only: same release build as TestFlight, but unsigned and never
+      # uploaded (no signing certificates are fetched, no TestFlight step).
+      - name: Build staging iOS only (no signing, no upload)
+        if: ${{ !inputs.distribute }}
+        working-directory: ios/fastlane
+        run: bundle exec fastlane build_ipa flavor:staging target:lib/main_staging.dart app_identifier:com.whilesmart.trakli.stg build_number:1 no_codesign:true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+
       - name: Distribute to TestFlight (Staging)
+        if: ${{ inputs.distribute }}
         working-directory: ios/fastlane
         run: bundle exec fastlane release_testflight_staging
         env:
