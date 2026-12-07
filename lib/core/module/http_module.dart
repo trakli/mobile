@@ -16,9 +16,13 @@ abstract class InjectHttpClientModule {
   @dev
   String get devHttpUrl => 'https://api.dev.trakli.app/api/v1/';
 
+  static const _apiBaseUrlOverride = String.fromEnvironment('API_BASE_URL');
+
   @Named('HttpUrl')
   @prod
-  String get prodHttpUrl => 'https://api.trakli.app/api/v1/';
+  String get prodHttpUrl => _apiBaseUrlOverride.isNotEmpty
+      ? _apiBaseUrlOverride
+      : 'https://api.trakli.app/api/v1/';
 
   @lazySingleton
   Dio dio(@Named('HttpUrl') String url) {

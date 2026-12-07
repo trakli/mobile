@@ -17,6 +17,14 @@ on:
           - both
           - ios
           - android
+      api_target:
+        description: Backend the build talks to (dev reads DEV_API_BASE_URL, DEV_REVERB_HOST, DEV_REVERB_APP_KEY from repository variables)
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - dev
       release_notes:
         description: Optional release notes (Android changelog / audit only)
         required: false
@@ -82,6 +90,14 @@ jobs:
           REVENUECAT_API_KEY_IOS_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_IOS_PRODUCTION }}
           REVENUECAT_API_KEY_ANDROID_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_ANDROID_PRODUCTION }}
         run: bash scripts/inject_revenuecat_dart_defines.sh production
+
+      - name: Apply API target
+        env:
+          API_TARGET: ${{ github.event.inputs.api_target }}
+          DEV_API_BASE_URL: ${{ vars.DEV_API_BASE_URL }}
+          DEV_REVERB_HOST: ${{ vars.DEV_REVERB_HOST }}
+          DEV_REVERB_APP_KEY: ${{ vars.DEV_REVERB_APP_KEY }}
+        run: bash scripts/apply_api_target.sh "$API_TARGET"
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
@@ -163,6 +179,14 @@ jobs:
           REVENUECAT_API_KEY_IOS_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_IOS_PRODUCTION }}
           REVENUECAT_API_KEY_ANDROID_PRODUCTION: ${{ secrets.REVENUECAT_API_KEY_ANDROID_PRODUCTION }}
         run: bash scripts/inject_revenuecat_dart_defines.sh production
+
+      - name: Apply API target
+        env:
+          API_TARGET: ${{ github.event.inputs.api_target }}
+          DEV_API_BASE_URL: ${{ vars.DEV_API_BASE_URL }}
+          DEV_REVERB_HOST: ${{ vars.DEV_REVERB_HOST }}
+          DEV_REVERB_APP_KEY: ${{ vars.DEV_REVERB_APP_KEY }}
+        run: bash scripts/apply_api_target.sh "$API_TARGET"
 
       - name: Deploy to Play Internal testing
         uses: maierj/fastlane-action@v3.1.0
