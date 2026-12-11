@@ -1,6 +1,7 @@
 import 'package:drift_sync_core/drift_sync_core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:trakli/core/error/crash_reporting/crash_reporting_service.dart';
+import 'package:trakli/core/sync/sync_plan_gate.dart';
 
 /// Routes drift_sync_core's typed crash reports through the app's
 /// `CrashReportingService` (Firebase / Sentry / etc).
@@ -18,6 +19,7 @@ class SyncCrashReporterImpl implements SyncCrashReporter {
     Map<String, Object?>? info,
     bool fatal = false,
   }) {
+    if (SyncPlanGate.isRefusal(error)) return;
     final infoMap = <String, dynamic>{
       'component': 'drift_sync_core',
       ...?info,

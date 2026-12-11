@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:trakli/core/sync/sync_database.dart';
 import 'package:trakli/core/usecases/usecase.dart';
 import 'package:trakli/di/injection.dart';
 import 'package:trakli/domain/usecases/sync/check_pending_changes_usecase.dart';
@@ -21,6 +20,7 @@ import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
 import 'package:trakli/presentation/utils/page_app_bar.dart';
 import 'package:trakli/presentation/utils/premium_tile.dart';
+import 'package:trakli/presentation/billing/widgets/sync_plan_prompt.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -74,9 +74,8 @@ class ProfileScreen extends StatelessWidget {
           context.read<AuthCubit>().logout();
         },
         secondaryAction: () {
-          // Sync now
-          getIt<SynchAppDatabase>().sync();
           AppNavigator.pop(context);
+          syncOrOfferUpgrade(context);
         },
       ),
     );

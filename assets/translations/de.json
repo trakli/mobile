@@ -1295,5 +1295,9 @@
   "gateFeatureSupport": "Bevorzugter Support",
   "gateNotNow": "Jetzt nicht",
   "gateLimitReached": "Limit erreicht",
-  "gateAiTitle": "Du hast die KI-Nachrichten dieses Monats aufgebraucht"
+  "gateAiTitle": "Du hast die KI-Nachrichten dieses Monats aufgebraucht",
+  "gateSyncTitle": "Die Synchronisierung dieses Telefons ist Teil von Premium",
+  "gateSyncBody": "Alles, was du hinzufügst, bleibt auf diesem Telefon. Premium sichert es und hält es im Web und auf deinen anderen Geräten gleich.",
+  "gateFeatureSync": "Synchronisierung auf all deinen Geräten",
+  "gateNotSyncing": "Nicht synchronisiert"
 }

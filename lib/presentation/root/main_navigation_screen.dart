@@ -1,10 +1,10 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:trakli/core/sync/sync_database.dart';
-import 'package:trakli/di/injection.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
 import 'package:trakli/presentation/root/bloc/main_navigation_page_cubit.dart';
@@ -13,6 +13,7 @@ import 'package:trakli/presentation/utils/bottom_nav.dart';
 import 'package:trakli/presentation/utils/custom_drawer.dart';
 import 'package:trakli/presentation/utils/enums.dart';
 import 'package:trakli/presentation/utils/globals.dart';
+import 'package:trakli/presentation/billing/widgets/sync_plan_prompt.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -54,7 +55,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     context.read<AuthCubit>().state.isAuthenticated;
 
                 if (isAuthenticated) {
-                  getIt<SynchAppDatabase>().sync();
+                  unawaited(syncOrOfferUpgrade(context));
                 }
               },
               child: screens.elementAt(

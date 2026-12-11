@@ -23,6 +23,7 @@ import 'package:trakli/presentation/app_update/app_update_gate_screen.dart';
 import 'package:trakli/presentation/app_update/cubit/in_app_update_cubit.dart';
 import 'package:trakli/presentation/app_update/update_ready_banner.dart';
 import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
+import 'package:trakli/presentation/billing/widgets/sync_plan_prompt.dart';
 import 'package:trakli/presentation/auth/cubits/login/login_cubit.dart';
 import 'package:trakli/presentation/auth/cubits/oauth/oauth_cubit.dart';
 import 'package:trakli/presentation/auth/cubits/register/register_cubit.dart';
@@ -409,6 +410,7 @@ class _AppViewState extends State<AppView> {
                     children: [
                       child ?? const SizedBox.shrink(),
                       const BillingResumeObserver(),
+                      const SyncPlanPrompt(),
                       // Sync indicator at bottom
                       Positioned(
                         left: 0,
