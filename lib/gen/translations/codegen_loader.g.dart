@@ -135,6 +135,7 @@ abstract class  LocaleKeys {
   static const langSpanish = 'langSpanish';
   static const langItalian = 'langItalian';
   static const langRussian = 'langRussian';
+  static const langArabic = 'langArabic';
   static const firstName = 'firstName';
   static const lastName = 'lastName';
   static const username = 'username';

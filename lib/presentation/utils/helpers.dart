@@ -172,6 +172,8 @@ String getLanguageFromCode(Locale locale) {
       return LocaleKeys.langItalian.tr();
     case "ru":
       return LocaleKeys.langRussian.tr();
+    case "ar":
+      return LocaleKeys.langArabic.tr();
     default:
       return locale.languageCode;
   }

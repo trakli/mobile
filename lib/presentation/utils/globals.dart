@@ -19,6 +19,7 @@ final List<Locale> supportedLanguages = [
   const Locale('es'),
   const Locale('it'),
   const Locale('ru'),
+  const Locale('ar'),
 ];
 
 final List<String> supportedFormDisplays = [
