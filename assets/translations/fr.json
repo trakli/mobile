@@ -1295,5 +1295,9 @@
   "gateFeatureSupport": "Support prioritaire",
   "gateNotNow": "Pas maintenant",
   "gateLimitReached": "Limite atteinte",
-  "gateAiTitle": "Tu as utilisé les messages IA de ce mois"
+  "gateAiTitle": "Tu as utilisé les messages IA de ce mois",
+  "gateSyncTitle": "La synchronisation de ce téléphone fait partie de Premium",
+  "gateSyncBody": "Tout ce que tu ajoutes reste sur ce téléphone. Premium le sauvegarde et le garde identique sur le web et tes autres appareils.",
+  "gateFeatureSync": "Synchronisation sur tous tes appareils",
+  "gateNotSyncing": "Non synchronisé"
 }

@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:drift_sync_core/drift_sync_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trakli/core/sync/sync_database.dart';
+import 'package:trakli/core/sync/sync_plan_gate.dart';
 import 'package:trakli/data/database/app_database.dart';
 import 'package:trakli/presentation/utils/enums.dart';
 
@@ -160,6 +161,7 @@ void main() {
         dependencyManager: DefaultSyncDependencyManager(),
         requestAuthorizationService: _FakeAuth(),
         logger: const NoopSyncLogger(),
+        plan: SyncPlanGate(),
       );
     }
 

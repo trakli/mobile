@@ -14,6 +14,7 @@ import 'package:trakli/presentation/utils/design_tokens.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
 import 'package:trakli/presentation/utils/page_app_bar.dart';
+import 'package:trakli/presentation/billing/widgets/sync_plan_prompt.dart';
 
 class SyncHistoryScreen extends StatefulWidget {
   const SyncHistoryScreen({super.key});
@@ -96,7 +97,7 @@ class _SyncHistoryScreenState extends State<SyncHistoryScreen> {
   Future<void> _triggerSync() async {
     setState(() => _isSyncing = true);
     try {
-      await _syncDb.sync();
+      await syncOrOfferUpgrade(context);
     } finally {
       if (mounted) {
         setState(() => _isSyncing = false);

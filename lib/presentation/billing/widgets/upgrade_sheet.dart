@@ -37,6 +37,7 @@ List<String> _premiumPromises(PremiumFeature feature) {
   return [
     for (final f in ordered)
       if (_promiseFor(f) case final promise?) promise,
+    LocaleKeys.gateFeatureSync.tr(),
     LocaleKeys.gateFeatureAi.tr(),
     LocaleKeys.gateFeatureSupport.tr(),
   ];
@@ -78,6 +79,32 @@ Future<void> showUpgradeSheet(
 }
 
 /// Upsell when a free account has used its monthly AI allowance.
+/// Bottom sheet shown when the server refuses to sync this device on the
+/// account's plan. Nothing is lost: the phone keeps everything locally.
+Future<void> showSyncUpgradeSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: context.tones.bgSurface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+    ),
+    builder: (_) => _UpsellBody(
+      chipIcon: LucideIcons.refreshCwOff,
+      chip: LocaleKeys.gateNotSyncing.tr(),
+      headline: LocaleKeys.gateSyncTitle.tr(),
+      body: LocaleKeys.gateSyncBody.tr(),
+      promises: [
+        LocaleKeys.gateFeatureSync.tr(),
+        LocaleKeys.gateFeatureWallets.tr(),
+        LocaleKeys.gateFeatureCategories.tr(),
+        LocaleKeys.gateFeatureAi.tr(),
+        LocaleKeys.gateFeatureSupport.tr(),
+      ],
+    ),
+  );
+}
+
 Future<void> showAiUpgradeSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -121,6 +148,7 @@ class _AiUpgradeSheet extends StatelessWidget {
       headline: LocaleKeys.gateAiTitle.tr(),
       promises: [
         LocaleKeys.gateFeatureAi.tr(),
+        LocaleKeys.gateFeatureSync.tr(),
         LocaleKeys.gateFeatureWallets.tr(),
         LocaleKeys.gateFeatureCategories.tr(),
         LocaleKeys.gateFeatureSupport.tr(),
@@ -131,13 +159,17 @@ class _AiUpgradeSheet extends StatelessWidget {
 
 class _UpsellBody extends StatelessWidget {
   final IconData chipIcon;
+  final String? chip;
   final String headline;
+  final String? body;
   final List<String> promises;
 
   const _UpsellBody({
     required this.chipIcon,
     required this.headline,
     required this.promises,
+    this.chip,
+    this.body,
   });
 
   @override
@@ -166,7 +198,7 @@ class _UpsellBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       LedgerChip(
-                        LocaleKeys.gateLimitReached.tr(),
+                        chip ?? LocaleKeys.gateLimitReached.tr(),
                         icon: chipIcon,
                         tone: LedgerChipTone.warm,
                       ),
@@ -187,7 +219,7 @@ class _UpsellBody extends StatelessWidget {
             ),
             SizedBox(height: 12.lx),
             Text(
-              LocaleKeys.gateBody.tr(),
+              body ?? LocaleKeys.gateBody.tr(),
               style: TextStyle(
                 fontSize: 13.lx,
                 height: 1.45,

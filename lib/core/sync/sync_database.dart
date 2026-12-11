@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:drift_sync_core/drift_sync_core.dart';
 import 'package:injectable/injectable.dart';
 import 'package:trakli/core/utils/services/logger.dart' as app_logger;
+import 'package:trakli/core/sync/sync_plan_gate.dart';
 import 'package:trakli/data/database/app_database.dart';
 import 'package:trakli/data/sync/budget_sync_handler.dart';
 import 'package:trakli/data/sync/category_sync_handler.dart';
@@ -25,11 +26,23 @@ class SynchAppDatabase extends DriftSynchronizer<AppDatabase> {
     required super.dependencyManager,
     required super.requestAuthorizationService,
     required super.logger,
+    required SyncPlanGate plan,
     super.crashReporter,
   }) : super(
           cursorRewind: const Duration(seconds: 1),
-          classifyFailure: restFailureClassifier,
-        );
+          classifyFailure: classifySyncFailure,
+        ) {
+    plan.refused.addListener(() {
+      if (plan.refused.value) cancel();
+    });
+  }
+
+  /// A plan refusal is lifted by paying, so the change waits instead of
+  /// being quarantined like a rejected payload.
+  static FailureClass classifySyncFailure(Object error) =>
+      SyncPlanGate.isRefusal(error)
+          ? FailureClass.transient
+          : restFailureClassifier(error);
 
   static const reconciledEntities = {
     CategorySyncHandler.entity: (
