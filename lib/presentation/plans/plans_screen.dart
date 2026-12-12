@@ -34,6 +34,15 @@ class PlansScreen extends StatefulWidget {
   State<PlansScreen> createState() => _PlansScreenState();
 }
 
+String? planIntervalKey(String interval) => switch (interval) {
+      'month' => LocaleKeys.intervalMonth,
+      'year' => LocaleKeys.intervalYear,
+      _ => null,
+    };
+
+String planIntervalLabel(String interval) =>
+    planIntervalKey(interval)?.tr() ?? interval;
+
 class _PlansScreenState extends State<PlansScreen> {
   /// `monthly` or `yearly` — the id of the paid plan in focus.
   String _selected = 'yearly';
@@ -401,7 +410,7 @@ class _PremiumPlanCard extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 3.lx),
                   child: Text(
-                    '/ ${plan.interval}',
+                    '/ ${planIntervalLabel(plan.interval)}',
                     style: TextStyle(fontSize: 13.lx, color: t.textMuted),
                   ),
                 ),
@@ -552,7 +561,7 @@ class _PurchaseBar extends StatelessWidget {
           SizedBox(height: 8.lx),
           Text(
             hasPrice
-                ? '$price / ${plan.interval}'
+                ? '$price / ${planIntervalLabel(plan.interval)}'
                 : LocaleKeys.plansPriceUnavailable.tr(),
             style: TextStyle(fontSize: 11.5.lx, color: t.textMuted),
           ),
