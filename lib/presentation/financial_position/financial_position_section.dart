@@ -47,14 +47,20 @@ class _FinancialPositionView extends StatelessWidget {
         return ListView(
           padding: EdgeInsets.fromLTRB(14.lx, 6.lx, 14.lx, 40.lx),
           children: [
-            LedgerSeg<FinancialPositionPreset>(
-              options: [
-                for (final p in FinancialPositionPreset.values)
-                  LedgerSegOption(p, p.label.tr()),
-              ],
-              selected: state.preset,
-              onChanged: (p) =>
-                  context.read<FinancialPositionCubit>().setPreset(p),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: LedgerSeg<FinancialPositionPreset>(
+                  options: [
+                    for (final p in FinancialPositionPreset.values)
+                      LedgerSegOption(p, p.label.tr()),
+                  ],
+                  selected: state.preset,
+                  onChanged: (p) =>
+                      context.read<FinancialPositionCubit>().setPreset(p),
+                ),
+              ),
             ),
             SizedBox(
               height: 2.lx,
