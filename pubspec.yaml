@@ -124,6 +124,8 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1
   flutter_test:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   mocktail: ^1.0.4
   bloc_test: ^10.0.0
   stream_channel: ^2.1.2

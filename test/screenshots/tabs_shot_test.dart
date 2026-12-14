@@ -11,7 +11,7 @@ import 'ledger_harness.dart';
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   testWidgets('wallets', (tester) async {

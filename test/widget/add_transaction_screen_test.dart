@@ -21,7 +21,7 @@ class _MockRemoteConfigCubit extends Mock implements RemoteConfigCubit {}
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   Future<void> pumpScreen(WidgetTester tester) async {
