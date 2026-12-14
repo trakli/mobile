@@ -45,7 +45,7 @@ List<BlocProvider> _extra() => [
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   testWidgets('add budget', (tester) async {

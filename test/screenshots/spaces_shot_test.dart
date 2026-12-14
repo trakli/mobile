@@ -18,21 +18,23 @@ import 'package:trakli/presentation/utils/design_tokens.dart';
 
 import 'ledger_fixtures.dart';
 import 'ledger_harness.dart';
+import 'ledger_locale.dart';
 
 class MockSpaceCubit extends Mock implements SpaceCubit {}
 
-Map<String, dynamic> _data(String name) => Map<String, dynamic>.from(
+dynamic _payload(String name) => ShotLocale.current.json(
       (jsonDecode(File('test/fixtures/spaces/$name').readAsStringSync())
-          as Map)['data'] as Map,
+          as Map)['data'],
     );
 
-List<dynamic> _list(String name) =>
-    (jsonDecode(File('test/fixtures/spaces/$name').readAsStringSync())
-        as Map)['data'] as List;
+Map<String, dynamic> _data(String name) =>
+    Map<String, dynamic>.from(_payload(name) as Map);
+
+List<dynamic> _list(String name) => _payload(name) as List;
 
 SpaceState _state() {
-  final spaces = SpaceListDto.fromJson(_data('workspaces_index.json'))
-      .toEntity();
+  final spaces =
+      SpaceListDto.fromJson(_data('workspaces_index.json')).toEntity();
   final overview = SpaceOverviewDto.fromJson(_data('finance.json')).toEntity();
   final txs = SpacePageDto.transactions(_data('transactions.json')).items;
   final budgetTxs =
@@ -93,7 +95,7 @@ Widget _sheetOver(Widget background, Widget sheet) {
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   late SpaceState state;

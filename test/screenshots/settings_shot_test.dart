@@ -14,6 +14,9 @@ import 'package:trakli/presentation/profile_screen.dart';
 
 import 'ledger_fixtures.dart';
 import 'ledger_harness.dart';
+import 'ledger_locale.dart';
+
+final _l = ShotLocale.current;
 
 class _MockPlansCubit extends Mock implements PlansCubit {}
 
@@ -23,7 +26,7 @@ class _MockFinancialPositionCubit extends Mock
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   BlocProvider<PlansCubit> plans() {
@@ -67,21 +70,21 @@ void main() {
         isLoading: false,
         failure: const Failure.none(),
         position: FinancialPositionEntity(
-          earnedIncome: 3200,
-          discretionarySpend: 1874.6,
-          cashBalance: 8421.15,
-          holdingsValue: 12500,
-          totalNetWorth: 20921.15,
+          earnedIncome: _l.m(3200),
+          discretionarySpend: _l.m(1874.6),
+          cashBalance: _l.m(8421.15),
+          holdingsValue: _l.m(12500),
+          totalNetWorth: _l.m(20921.15),
           loanReceived: 0,
-          loanRepayment: 250,
-          debtOwed: 120,
+          loanRepayment: _l.m(250),
+          debtOwed: _l.m(120),
           debtSettled: 0,
-          loansDebtNet: -130,
-          investmentPrincipal: 400,
-          investmentReturns: 86.4,
+          loansDebtNet: _l.m(-130),
+          investmentPrincipal: _l.m(400),
+          investmentReturns: _l.m(86.4),
           giftsReceived: 0,
-          netWorthDelta: 1411.8,
-          currency: 'EUR',
+          netWorthDelta: _l.m(1411.8),
+          currency: _l.currency,
           asOf: DateTime(2026, 11, 24, 18, 5),
         ),
       ),

@@ -31,7 +31,7 @@ T _stub<T extends StateStreamableSource<S>, S>(T cubit, S state) {
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   BlocProvider<TransactionCubit> transactionProvider() {

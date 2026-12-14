@@ -19,7 +19,7 @@ class _MockRemoteConfigCubit extends Mock implements RemoteConfigCubit {}
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   testWidgets('addFull', (tester) async {

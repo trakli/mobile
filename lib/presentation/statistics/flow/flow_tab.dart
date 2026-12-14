@@ -247,6 +247,8 @@ class FlowSankey extends StatelessWidget {
                 picked: picked,
                 labelStyle: TextStyle(
                   fontFamily: AppFonts.body,
+                  fontFamilyFallback:
+                      DefaultTextStyle.of(context).style.fontFamilyFallback,
                   fontSize: 10.5.lx,
                   color: t.textSecondary,
                 ),

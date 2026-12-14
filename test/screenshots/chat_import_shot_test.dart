@@ -17,10 +17,14 @@ import 'package:trakli/presentation/imports/cubit/import_cubit.dart';
 import 'package:trakli/presentation/imports/suggestion_review_screen.dart';
 import 'package:trakli/presentation/parties/cubit/party_cubit.dart';
 import 'package:trakli/presentation/utils/enums.dart';
+import 'package:trakli/presentation/utils/ledger/ledger_money.dart';
 import 'package:trakli/presentation/wallets/cubit/wallet_cubit.dart';
 
 import 'ledger_fixtures.dart';
 import 'ledger_harness.dart';
+import 'ledger_locale.dart';
+
+final _l = ShotLocale.current;
 
 class _MockAiChatCubit extends Mock implements AiChatCubit {}
 
@@ -72,15 +76,23 @@ AiChatState _chatState() {
   final user = ChatMessageDto(
     id: 1,
     role: 'user',
-    content: 'Log 12.50 lunch at Chez Lou, cash. Am I over on eating out?',
+    content:
+        _l.s('Log 12.50 lunch at Chez Lou, cash. Am I over on eating out?'),
     status: 'completed',
     createdAt: now,
     updatedAt: now,
   );
+  final reply = _l.isLegacy
+      ? "Yes, **€34.60 over** the €180 budget. Here's the lunch:"
+      : _l.chatReply(
+          LedgerMoney.format(_l.m(34.60), _l.currency),
+          LedgerMoney.format(_l.m(180), _l.currency, short: true),
+        );
+  final lunch = _l.m(12.5);
   final assistant = ChatMessageDto(
     id: 2,
     role: 'assistant',
-    content: "Yes, **€34.60 over** the €180 budget. Here's the lunch:",
+    content: reply,
     status: 'completed',
     createdAt: now,
     updatedAt: now,
@@ -88,13 +100,13 @@ AiChatState _chatState() {
       'blocks': [
         {
           'type': 'markdown',
-          'text': "Yes, **€34.60 over** the €180 budget. Here's the lunch:",
+          'text': reply,
         },
         {
           'type': 'proposed_action',
           'id': 7,
           'action_type': 'transaction.create',
-          'summary': 'Record expense of 12.5 at Chez Lou',
+          'summary': _l.s('Record expense of 12.5 at Chez Lou'),
           'risk': 'low',
           'status': 'proposed',
           'fields': [
@@ -103,43 +115,43 @@ AiChatState _chatState() {
               'label': 'Type',
               'type': 'enum',
               'value': 'expense',
-              'display': 'Expense',
+              'display': _l.s('Expense'),
               'options': ['income', 'expense']
             },
             {
               'key': 'amount',
               'label': 'Amount',
               'type': 'number',
-              'value': 12.5,
-              'display': '12.5'
+              'value': lunch,
+              'display': _l.isLegacy ? '12.5' : '$lunch'
             },
             {
               'key': 'wallet_id',
               'label': 'Wallet',
               'type': 'wallet',
               'value': 4,
-              'display': 'Cash'
+              'display': _l.s('Cash')
             },
             {
               'key': 'party_id',
               'label': 'Party',
               'type': 'party',
               'value': 3,
-              'display': 'Chez Lou'
+              'display': _l.s('Chez Lou')
             },
             {
               'key': 'description',
               'label': 'Description',
               'type': 'text',
-              'value': 'Lunch at Chez Lou',
-              'display': 'Lunch at Chez Lou'
+              'value': _l.s('Lunch at Chez Lou'),
+              'display': _l.s('Lunch at Chez Lou')
             },
             {
               'key': 'categories',
               'label': 'Categories',
               'type': 'categories',
               'value': [3],
-              'display': 'Eating out'
+              'display': _l.s('Eating out')
             },
             {
               'key': 'datetime',
@@ -164,17 +176,17 @@ ImportSessionEntity _importSession() {
           {String? category, bool duplicate = false}) =>
       TransactionSuggestionEntity(
         documentType: 'bank_statement',
-        amount: amount,
-        currency: 'EUR',
+        amount: _l.m(amount),
+        currency: _l.currency,
         type: TransactionType.expense,
-        description: desc,
-        category: category,
+        description: _l.s(desc),
+        category: category == null ? null : _l.s(category),
         duplicate: duplicate ? const DuplicateMatchEntity() : null,
       );
   final created = DateTime(2026, 10, 31, 9, 12, 0);
   return ImportSessionEntity(
     id: 11,
-    fileName: 'Bank statement, October.pdf',
+    fileName: _l.s('Bank statement, October.pdf'),
     fileType: 'pdf',
     status: ImportSessionStatus.ready,
     createdAt: created,
@@ -192,7 +204,7 @@ ImportSessionEntity _importSession() {
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
     registerFallbackValue(Duration.zero);
   });
 

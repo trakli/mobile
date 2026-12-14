@@ -31,6 +31,10 @@ import 'package:trakli/presentation/transactions/cubit/transaction_cubit.dart';
 import 'package:trakli/presentation/utils/enums.dart';
 import 'package:trakli/presentation/wallets/cubit/wallet_cubit.dart';
 
+import 'ledger_locale.dart';
+
+final _l = ShotLocale.current;
+
 /// Sample ledger used only to render screenshots. Dates are relative to
 /// [ShotData.now] so "today" and "this month" sections always have content.
 class ShotData {
@@ -52,7 +56,7 @@ class ShotData {
       CategoryEntity(
         clientId: id,
         type: type,
-        name: name,
+        name: _l.s(name),
         createdAt: _t0,
         icon: icon == null ? null : _icon(icon),
       );
@@ -95,26 +99,27 @@ class ShotData {
       WalletEntity(
         clientId: id,
         type: type,
-        name: name,
+        name: _l.s(name),
         balance: balance,
         currencyCode: currency,
         createdAt: _t0,
         updatedAt: _t0,
       );
 
-  static final main =
-      _wallet('w-main', 'Main account', WalletType.bank, 'EUR', 3412.80);
+  static final main = _wallet(
+      'w-main', 'Main account', WalletType.bank, _l.currency, _l.m(3412.80));
   static final savings =
-      _wallet('w-sav', 'Savings', WalletType.bank, 'EUR', 8950);
-  static final momo =
-      _wallet('w-momo', 'MTN MoMo', WalletType.mobile, 'XAF', 184500);
-  static final cash = _wallet('w-cash', 'Cash', WalletType.cash, 'EUR', 62.50);
+      _wallet('w-sav', 'Savings', WalletType.bank, _l.currency, _l.m(8950));
+  static final momo = _wallet('w-momo', 'MTN MoMo', WalletType.mobile,
+      _l.travelCurrency, _l.isLegacy ? 184500 : 1240);
+  static final cash =
+      _wallet('w-cash', 'Cash', WalletType.cash, _l.currency, _l.m(62.50));
   static final wallets = [main, savings, momo, cash];
 
   static PartyEntity _party(String id, String name, [PartyType? type]) =>
       PartyEntity(
         clientId: id,
-        name: name,
+        name: _l.s(name),
         createdAt: _t0,
         updatedAt: _t0,
         type: type ?? PartyType.individual,
@@ -128,7 +133,7 @@ class ShotData {
 
   static final household = GroupEntity(
     clientId: 'g-house',
-    name: 'Household',
+    name: _l.s('Household'),
     createdAt: _t0,
     updatedAt: _t0,
   );
@@ -152,8 +157,8 @@ class ShotData {
       transaction: TransactionEntity(
         clientId: 'tx-$_seq',
         id: _seq,
-        amount: amount,
-        description: desc,
+        amount: wallet == momo ? amount : _l.m(amount),
+        description: _l.s(desc),
         createdAt: when,
         updatedAt: when,
         datetime: when,
@@ -167,6 +172,12 @@ class ShotData {
       party: party,
     );
   }
+
+  // Store shots land payday on the 1st so this month always shows income.
+  static final int _payday = _l.isLegacy ? 22 : now.day - 1;
+  static final int _lastPayday = _l.isLegacy
+      ? 52
+      : now.difference(DateTime(now.year, now.month - 1, 1)).inDays;
 
   static const _e = TransactionType.expense;
   static const _i = TransactionType.income;
@@ -182,7 +193,8 @@ class ShotData {
     tx(2, 'Pharmacie du Centre', 18.20, _e, main, category: shopping),
     tx(3, 'Tomás paid back', 40, _i, cash,
         party: tomas, intent: TransactionIntent.debtOwed),
-    tx(3, 'MTN airtime', 5000, _e, momo, category: utilities),
+    tx(3, 'MTN airtime', _l.isLegacy ? 5000 : 182, _e, momo,
+        category: utilities),
     tx(4, 'Zara', 79.95, _e, main, category: shopping),
     tx(4, 'Café Nuit', 21.40, _e, cash, category: eating),
     tx(5, 'Carrefour Market', 52.10, _e, main, category: groceries),
@@ -197,41 +209,41 @@ class ShotData {
     tx(15, 'Chez Lou', 41.50, _e, cash, category: eating, party: chezLou),
     tx(17, 'Carrefour Market', 88.20, _e, main, category: groceries),
     tx(19, 'Café Nuit', 38.60, _e, cash, category: eating),
-    tx(22, 'Salary, Atelier Vert', 3600, _i, main, category: salary),
-    tx(22, 'Monthly rent', 1050, _e, main, category: rent),
+    tx(_payday, 'Salary, Atelier Vert', 3600, _i, main, category: salary),
+    tx(_payday, 'Monthly rent', 1050, _e, main, category: rent),
     tx(35, 'Carrefour Market', 98.10, _e, main, category: groceries),
     tx(40, 'Uber Eats', 33.10, _e, main, category: eating),
-    tx(52, 'Salary, Atelier Vert', 3600, _i, main, category: salary),
-    tx(52, 'Monthly rent', 1050, _e, main, category: rent),
+    tx(_lastPayday, 'Salary, Atelier Vert', 3600, _i, main, category: salary),
+    tx(_lastPayday, 'Monthly rent', 1050, _e, main, category: rent),
   ];
 
   static final budgetEating = BudgetEntity(
     clientId: 'b-eat',
     id: 1,
-    name: 'Eating out',
-    amount: 180,
-    currency: 'EUR',
+    name: _l.s('Eating out'),
+    amount: _l.m(180),
+    currency: _l.currency,
     periodType: BudgetPeriodType.monthly,
     startDate: DateTime(now.year, now.month, 1),
-    targets: const [
+    targets: [
       BudgetTargetEntity(
         type: BudgetTargetType.category,
         clientId: 'c-eat',
-        name: 'Eating out',
+        name: _l.s('Eating out'),
       ),
     ],
     progress: BudgetProgressEntity(
       periodStart: DateTime(now.year, now.month, 1),
       periodEnd: DateTime(now.year, now.month + 1, 0),
-      limit: 180,
-      grossSpent: 214.60,
+      limit: _l.m(180),
+      grossSpent: _l.m(214.60),
       refunds: 0,
-      netSpent: 214.60,
+      netSpent: _l.m(214.60),
       rolloverIn: 0,
-      effectiveLimit: 180,
-      remaining: -34.60,
+      effectiveLimit: _l.m(180),
+      remaining: -_l.m(34.60),
       percentUsed: 119.2,
-      projectedSpend: 268,
+      projectedSpend: _l.m(268),
       status: BudgetStatus.overBudget,
       isThresholdCrossed: true,
       isForecastBreach: true,
@@ -244,8 +256,8 @@ class ShotData {
   static List<ReminderEntity> get reminders => [
         ReminderEntity(
           clientId: 'r-spotify',
-          title: 'Spotify',
-          description: 'Subscriptions',
+          title: _l.s('Spotify'),
+          description: _l.s('Subscriptions'),
           type: ReminderType.billDue,
           dueAt: day(-4),
           nextTriggerAt: day(-4),
@@ -254,8 +266,8 @@ class ShotData {
         ),
         ReminderEntity(
           clientId: 'r-rent',
-          title: 'Rent',
-          description: 'Main account',
+          title: _l.s('Rent'),
+          description: _l.s('Main account'),
           type: ReminderType.billDue,
           dueAt: day(-7),
           nextTriggerAt: day(-7),
@@ -266,8 +278,10 @@ class ShotData {
 
   static final exchangeRate = ExchangeRateEntity(
     provider: 'test',
-    baseCode: 'EUR',
-    rates: const {'EUR': 1.0, 'XAF': 655.957, 'USD': 1.08},
+    baseCode: _l.currency,
+    rates: _l.isLegacy
+        ? const {'EUR': 1.0, 'XAF': 655.957, 'USD': 1.08}
+        : {_l.currency: 1.0, _l.travelCurrency: _l.travelRate},
     timeLastUpdated: _t0,
     timeNextUpdated: _t0,
   );
@@ -278,7 +292,7 @@ class ShotData {
       userId: 1,
       key: ConfigConstants.defaultCurrency,
       type: ConfigType.string,
-      value: 'EUR',
+      value: _l.currency,
       createdAt: _t0,
       updatedAt: _t0,
     ),
@@ -293,10 +307,10 @@ class ShotData {
     ),
   ];
 
-  static const user = UserEntity(
+  static final user = UserEntity(
     id: 1,
-    firstName: 'Maya',
-    lastName: 'Achu',
+    firstName: _l.s('Maya'),
+    lastName: _l.s('Achu'),
     email: 'maya@example.com',
   );
 }
@@ -380,7 +394,7 @@ Widget withShotProviders(
       BlocProvider<CurrencyCubit>.value(
         value: _stub(
           MockCurrencyCubit(),
-          CurrencyState.loaded(CurrencyService().findByCode('EUR')!),
+          CurrencyState.loaded(CurrencyService().findByCode(_l.currency)!),
         ),
       ),
       BlocProvider<ExchangeRateCubit>.value(
@@ -392,7 +406,7 @@ Widget withShotProviders(
       BlocProvider<AuthCubit>.value(
         value: _stub(
           MockAuthCubit(),
-          const AuthState.authenticated(ShotData.user),
+          AuthState.authenticated(ShotData.user),
         ),
       ),
       BlocProvider<BudgetCubit>.value(

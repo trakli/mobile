@@ -16,7 +16,7 @@ class _MockTransferCubit extends Mock implements TransferCubit {}
 void main() {
   setUpAll(() async {
     await loadLedgerFonts();
-    loadEnglishTranslations();
+    await loadShotTranslations();
   });
 
   BlocProvider<BudgetCubit> budgetProvider() {
