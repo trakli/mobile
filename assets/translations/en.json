@@ -1270,6 +1270,8 @@
   "plansFreeFeatureCore": "All core tracking, budgets and reports",
   "plansPriceUnavailable": "Price unavailable",
   "plansStartPremium": "Start Premium",
+  "plansSignInToSubscribe": "Sign in to subscribe",
+  "plansSignInReturnHint": "You'll come straight back here afterwards.",
   "plansSwitchTo": "Switch to {}",
   "plansFinePrint": "Billed through your app store and renews until you cancel. Cancel any time from Manage plan.",
   "plansUnavailableTitle": "Plans unavailable",

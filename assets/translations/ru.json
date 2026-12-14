@@ -1272,6 +1272,8 @@
   "plansFreeFeatureCore": "Весь базовый учёт, бюджеты и отчёты",
   "plansPriceUnavailable": "Цена недоступна",
   "plansStartPremium": "Подключить Premium",
+  "plansSignInToSubscribe": "Войдите, чтобы оформить подписку",
+  "plansSignInReturnHint": "Вы сразу вернётесь сюда.",
   "plansSwitchTo": "Перейти на {}",
   "plansFinePrint": "Оплата через магазин приложений, продление до отмены. Отменить можно в любой момент в «Управление планом».",
   "plansUnavailableTitle": "Планы недоступны",

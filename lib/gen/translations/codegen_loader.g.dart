@@ -1271,6 +1271,8 @@ abstract class  LocaleKeys {
   static const plansFreeFeatureCore = 'plansFreeFeatureCore';
   static const plansPriceUnavailable = 'plansPriceUnavailable';
   static const plansStartPremium = 'plansStartPremium';
+  static const plansSignInToSubscribe = 'plansSignInToSubscribe';
+  static const plansSignInReturnHint = 'plansSignInReturnHint';
   static const plansSwitchTo = 'plansSwitchTo';
   static const plansFinePrint = 'plansFinePrint';
   static const plansUnavailableTitle = 'plansUnavailableTitle';

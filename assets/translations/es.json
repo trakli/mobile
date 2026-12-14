@@ -1270,6 +1270,8 @@
   "plansFreeFeatureCore": "Todo el seguimiento, presupuestos e informes básicos",
   "plansPriceUnavailable": "Precio no disponible",
   "plansStartPremium": "Empezar Premium",
+  "plansSignInToSubscribe": "Inicia sesión para suscribirte",
+  "plansSignInReturnHint": "Volverás aquí enseguida.",
   "plansSwitchTo": "Cambiar a {}",
   "plansFinePrint": "Se cobra a través de tu tienda de aplicaciones y se renueva hasta que canceles. Cancela cuando quieras desde Gestionar plan.",
   "plansUnavailableTitle": "Planes no disponibles",

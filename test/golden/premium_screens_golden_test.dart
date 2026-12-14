@@ -31,9 +31,11 @@ import 'package:trakli/domain/entities/category_entity.dart';
 import 'package:trakli/domain/entities/config_entity.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/domain/entities/transaction_complete_entity.dart';
+import 'package:trakli/domain/entities/user_entity.dart';
 import 'package:trakli/domain/entities/wallet_entity.dart';
 import 'package:trakli/domain/usecases/auth/is_welcome_offer_seen.dart';
 import 'package:trakli/domain/usecases/auth/mark_welcome_offer_seen.dart';
+import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
 import 'package:trakli/presentation/billing/billing_screen.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/billing/plan_gate.dart';
@@ -64,6 +66,8 @@ class _MockIsWelcomeOfferSeen extends Mock implements IsWelcomeOfferSeen {}
 
 class _MockBillingCubit extends MockCubit<BillingState>
     implements BillingCubit {}
+
+class _MockAuthCubit extends MockCubit<AuthState> implements AuthCubit {}
 
 class _MockPlansCubit extends MockCubit<PlansState> implements PlansCubit {}
 
@@ -97,6 +101,7 @@ Future<void> _loadBundledFont(String family, String assetKey) async {
 
 void main() {
   late _MockBillingCubit billing;
+  late _MockAuthCubit auth;
   late _MockPlansCubit plans;
   late _MockWalletCubit wallets;
   late _MockCategoryCubit categories;
@@ -229,6 +234,14 @@ void main() {
 
   setUp(() {
     billing = _MockBillingCubit();
+    auth = _MockAuthCubit();
+    // Shot as a signed-in account: the paywall's purchase bar offers the
+    // sale, not the sign-in gate a visitor would get.
+    when(() => auth.state).thenReturn(
+      const AuthState.authenticated(
+        UserEntity(id: 1, firstName: 'Ada', email: 'ada@example.com'),
+      ),
+    );
     plans = _MockPlansCubit();
     wallets = _MockWalletCubit();
     categories = _MockCategoryCubit();
@@ -327,6 +340,7 @@ void main() {
       MultiBlocProvider(
         providers: [
           BlocProvider<BillingCubit>.value(value: billing),
+          BlocProvider<AuthCubit>.value(value: auth),
           BlocProvider<PlansCubit>.value(value: plans),
           BlocProvider<WalletCubit>.value(value: wallets),
           BlocProvider<CategoryCubit>.value(value: categories),
