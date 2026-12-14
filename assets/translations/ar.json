@@ -1274,6 +1274,8 @@
   "plansFreeFeatureCore": "كل التتبع الأساسي والميزانيات والتقارير",
   "plansPriceUnavailable": "السعر غير متاح",
   "plansStartPremium": "ابدأ بريميوم",
+  "plansSignInToSubscribe": "سجّل الدخول للاشتراك",
+  "plansSignInReturnHint": "ستعود إلى هنا مباشرةً بعد ذلك.",
   "plansSwitchTo": "التبديل إلى {}",
   "plansFinePrint": "تُفوتر عبر متجر التطبيقات وتُجدَّد حتى تلغيها. يمكنك الإلغاء في أي وقت من إدارة الخطة.",
   "plansUnavailableTitle": "الخطط غير متاحة",

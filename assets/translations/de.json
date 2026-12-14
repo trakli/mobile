@@ -1270,6 +1270,8 @@
   "plansFreeFeatureCore": "Alle Grundfunktionen, Budgets und Berichte",
   "plansPriceUnavailable": "Preis nicht verfügbar",
   "plansStartPremium": "Premium starten",
+  "plansSignInToSubscribe": "Zum Abonnieren anmelden",
+  "plansSignInReturnHint": "Du kommst danach direkt hierher zurück.",
   "plansSwitchTo": "Zu {} wechseln",
   "plansFinePrint": "Abrechnung über deinen App-Store, Verlängerung bis zur Kündigung. Jederzeit unter „Abo verwalten“ kündbar.",
   "plansUnavailableTitle": "Tarife nicht verfügbar",

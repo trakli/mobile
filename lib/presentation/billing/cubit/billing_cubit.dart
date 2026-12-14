@@ -103,7 +103,14 @@ class BillingCubit extends Cubit<BillingState> {
     bool storePremium,
   ) {
     if (!storePremium || status.paidAccess) return status;
-    return status.copyWith(paidAccess: true, status: BillingStatuses.active);
+    // The free limits come with the free status, so lifting paidAccess alone
+    // leaves the usage panel still counting a premium account against three
+    // wallets. An empty limits object is the unlimited one.
+    return status.copyWith(
+      paidAccess: true,
+      status: BillingStatuses.active,
+      limits: const BillingLimitsEntity(),
+    );
   }
 
   /// Prefer RevenueCat SDK [managementURL] over server `manage_url`.

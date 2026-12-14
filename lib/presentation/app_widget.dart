@@ -12,6 +12,7 @@ import 'package:trakli/core/constants/config_constants.dart';
 import 'package:trakli/core/constants/key_constants.dart';
 import 'package:trakli/core/services/orphaned_media_cleanup_service.dart';
 import 'package:trakli/core/sync/sync_database.dart';
+import 'package:trakli/core/utils/pending_paywall.dart';
 import 'package:trakli/core/utils/services/logger.dart';
 import 'package:trakli/data/datasources/auth/preference_manager.dart';
 import 'package:trakli/di/injection.dart';
@@ -39,6 +40,7 @@ import 'package:trakli/presentation/groups/cubit/group_cubit.dart';
 import 'package:trakli/presentation/imports/cubit/import_cubit.dart';
 import 'package:trakli/presentation/linear_indicator.dart';
 import 'package:trakli/presentation/onboarding/onboard_settings_screen.dart';
+import 'package:trakli/presentation/plans/plans_screen.dart';
 import 'package:trakli/presentation/onboarding/onboarding_screen.dart';
 import 'package:trakli/presentation/parties/cubit/party_cubit.dart';
 import 'package:trakli/presentation/billing/billing_resume_observer.dart';
@@ -222,14 +224,31 @@ class _AppViewState extends State<AppView> {
 
         if (isOnboardingComplete) {
           setOnboardingMode(false);
+          // A visitor the paywall sent here to sign in gets it back, on the
+          // plan they had chosen. The stack is replaced either way, so the
+          // paywall rides on top of the app rather than instead of it, and
+          // closing it leaves them where they would have been.
+          final pendingPlanId = PendingPaywall.take();
           navigatorKey.currentState?.pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => const MainNavigationScreen(),
             ),
             (route) => false,
           );
+          if (pendingPlanId != null) {
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(
+                builder: (context) => PlansScreen(
+                  initialPlanId: pendingPlanId,
+                ),
+              ),
+            );
+          }
         } else {
           setOnboardingMode(true);
+          // Onboarding has its own offer at the end; a paywall stacked on it
+          // would collide with it.
+          PendingPaywall.clear();
           navigatorKey.currentState?.pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => const OnboardSettingsScreen(),

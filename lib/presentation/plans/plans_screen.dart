@@ -7,11 +7,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:trakli/core/constants/plan_constants.dart';
+import 'package:trakli/core/utils/pending_paywall.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
+import 'package:trakli/presentation/auth/pages/login_screen.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
 import 'package:trakli/presentation/plans/plan_labels.dart';
+import 'package:trakli/presentation/utils/app_navigator.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
@@ -34,7 +38,12 @@ class PlansScreen extends StatefulWidget {
   /// Skip in place of the close button.
   final ValueChanged<BuildContext>? onDone;
 
-  const PlansScreen({super.key, this.onDone});
+  /// The plan to open on, when the paywall is being reopened after a sign-in
+  /// it sent the visitor away for. Null everywhere else, which starts on
+  /// yearly as a first visit should.
+  final String? initialPlanId;
+
+  const PlansScreen({super.key, this.onDone, this.initialPlanId});
 
   @override
   State<PlansScreen> createState() => _PlansScreenState();
@@ -56,7 +65,7 @@ double? planNameTracking(BuildContext context) =>
     Directionality.of(context) == ui.TextDirection.rtl ? null : 0.09 * 11.lx;
 
 class _PlansScreenState extends State<PlansScreen> {
-  String _selected = PlanIds.yearly;
+  late String _selected = widget.initialPlanId ?? PlanIds.yearly;
 
   @override
   void initState() {
@@ -110,10 +119,33 @@ class _PlansScreenState extends State<PlansScreen> {
     context.read<BillingCubit>().loadOfferingPrices();
   }
 
+  /// Sends a signed-out visitor to log in before they can buy.
+  ///
+  /// The store attaches a purchase to whichever RevenueCat user is current,
+  /// and that is an anonymous id until sign-in calls `Purchases.logIn`. Buying
+  /// first would strand the subscription on an id no account owns, so the
+  /// offer is shown in full and only the transaction waits.
+  void _signInToSubscribe(String planId) {
+    PendingPaywall.remember(planId);
+    AppNavigator.push(context, const LoginScreen()).then((_) {
+      // Backing out of the login screen abandons the purchase, so the intent
+      // goes with it — otherwise an unrelated sign-in weeks later would
+      // reopen the paywall. A successful login leaves it alone: it wipes the
+      // stack, and the post-login navigation is what consumes it.
+      if (!mounted) return;
+      if (!context.read<AuthCubit>().state.isAuthenticated) {
+        PendingPaywall.clear();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tones;
     final plansState = context.watch<PlansCubit>().state;
+    // Prices and plan copy need no account, so the offer is shown in full
+    // either way; this only decides what the purchase bar does.
+    final signedIn = context.watch<AuthCubit>().state.isAuthenticated;
     final subscription = plansState.subscription;
     final plans =
         subscription == null ? <PlanEntity>[] : _paidPlans(subscription);
@@ -186,6 +218,8 @@ class _PlansScreenState extends State<PlansScreen> {
                       busy: state.isPurchasing,
                       isActivePlan: state.activePlanId != null &&
                           focused.id == state.activePlanId,
+                      signedIn: signedIn,
+                      onSignIn: () => _signInToSubscribe(focused.id),
                     ),
                 ],
               ),
@@ -563,23 +597,35 @@ class _PurchaseBar extends StatelessWidget {
   /// no-op, so the bar states it instead of offering the switch.
   final bool isActivePlan;
 
+  /// False for a visitor with no account. The store would hang the purchase
+  /// on an anonymous id the server never sees, so the bar offers sign-in
+  /// instead of the sale.
+  final bool signedIn;
+
+  /// Sends them to log in and brings them back here afterwards.
+  final VoidCallback onSignIn;
+
   const _PurchaseBar({
     required this.plan,
     required this.price,
     required this.paidAccess,
     required this.busy,
     required this.isActivePlan,
+    required this.signedIn,
+    required this.onSignIn,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = context.tones;
     final hasPrice = price != null && price!.isNotEmpty;
-    final label = isActivePlan
-        ? LocaleKeys.plansCurrentPlan.tr()
-        : paidAccess
-            ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
-            : LocaleKeys.plansStartPremium.tr();
+    final label = !signedIn
+        ? LocaleKeys.plansSignInToSubscribe.tr()
+        : isActivePlan
+            ? LocaleKeys.plansCurrentPlan.tr()
+            : paidAccess
+                ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
+                : LocaleKeys.plansStartPremium.tr();
 
     return Container(
       padding: EdgeInsets.fromLTRB(16.lx, 10.lx, 16.lx, 12.lx),
@@ -594,17 +640,24 @@ class _PurchaseBar extends StatelessWidget {
             width: double.infinity,
             child: LedgerButton(
               label: label,
-              icon: isActivePlan
-                  ? LucideIcons.shieldCheck
-                  : paidAccess
-                      ? LucideIcons.arrowLeftRight
-                      : LucideIcons.sparkles,
+              icon: !signedIn
+                  ? LucideIcons.lock
+                  : isActivePlan
+                      ? LucideIcons.shieldCheck
+                      : paidAccess
+                          ? LucideIcons.arrowLeftRight
+                          : LucideIcons.sparkles,
               large: true,
               busy: busy,
-              onPressed: hasPrice && !isActivePlan
-                  ? () =>
-                      context.read<BillingCubit>().purchasePlan(plan: plan.id)
-                  : null,
+              // Signing in needs no price, so that route stays open even when
+              // the store failed to hand one back.
+              onPressed: !signedIn
+                  ? onSignIn
+                  : hasPrice && !isActivePlan
+                      ? () => context
+                          .read<BillingCubit>()
+                          .purchasePlan(plan: plan.id)
+                      : null,
             ),
           ),
           SizedBox(height: 8.lx),
@@ -614,6 +667,14 @@ class _PurchaseBar extends StatelessWidget {
                 : LocaleKeys.plansPriceUnavailable.tr(),
             style: TextStyle(fontSize: 11.5.lx, color: t.textMuted),
           ),
+          if (!signedIn) ...[
+            SizedBox(height: 4.lx),
+            Text(
+              LocaleKeys.plansSignInReturnHint.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11.lx, color: t.textMuted),
+            ),
+          ],
         ],
       ),
     );

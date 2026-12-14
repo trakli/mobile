@@ -1270,6 +1270,8 @@
   "plansFreeFeatureCore": "Tout le suivi, les budgets et les rapports de base",
   "plansPriceUnavailable": "Prix indisponible",
   "plansStartPremium": "Passer à Premium",
+  "plansSignInToSubscribe": "Se connecter pour s'abonner",
+  "plansSignInReturnHint": "Vous reviendrez directement ici ensuite.",
   "plansSwitchTo": "Passer à {}",
   "plansFinePrint": "Facturé via ton store et renouvelé jusqu'à résiliation. Résiliable à tout moment depuis Gérer le forfait.",
   "plansUnavailableTitle": "Forfaits indisponibles",

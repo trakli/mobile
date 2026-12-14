@@ -1270,6 +1270,8 @@
   "plansFreeFeatureCore": "Tutto il tracciamento, i budget e i report di base",
   "plansPriceUnavailable": "Prezzo non disponibile",
   "plansStartPremium": "Attiva Premium",
+  "plansSignInToSubscribe": "Accedi per abbonarti",
+  "plansSignInReturnHint": "Tornerai subito qui.",
   "plansSwitchTo": "Passa a {}",
   "plansFinePrint": "Addebitato tramite il tuo store e rinnovato fino alla disdetta. Disdici quando vuoi da Gestisci piano.",
   "plansUnavailableTitle": "Piani non disponibili",
