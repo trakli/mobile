@@ -216,7 +216,10 @@ class _StatusHero extends StatelessWidget {
                 SizedBox(width: 6.lx),
                 Text(
                   LocaleKeys.planRenews.tr(
-                    args: [DateFormat.yMMMd().format(paidThrough.toLocal())],
+                    args: [
+                      DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                          .format(paidThrough.toLocal()),
+                    ],
                   ),
                   style: TextStyle(fontSize: 12.5.lx, color: t.textMuted),
                 ),

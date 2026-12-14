@@ -1,11 +1,17 @@
+// Prefixed: easy_localization re-exports intl, whose TextDirection would
+// otherwise shadow the one Directionality speaks in.
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
+import 'package:trakli/presentation/plans/plan_labels.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
@@ -35,17 +41,22 @@ class PlansScreen extends StatefulWidget {
 }
 
 String? planIntervalKey(String interval) => switch (interval) {
-      'month' => LocaleKeys.intervalMonth,
-      'year' => LocaleKeys.intervalYear,
+      PlanIntervals.month => LocaleKeys.intervalMonth,
+      PlanIntervals.year => LocaleKeys.intervalYear,
       _ => null,
     };
 
 String planIntervalLabel(String interval) =>
     planIntervalKey(interval)?.tr() ?? interval;
 
+/// Tracking for the small caps-style plan name. Arabic is cursive, so spacing
+/// the letters severs the joins and the word visibly comes apart — RTL gets
+/// none, and Latin and Cyrillic keep the eyebrow styling.
+double? planNameTracking(BuildContext context) =>
+    Directionality.of(context) == ui.TextDirection.rtl ? null : 0.09 * 11.lx;
+
 class _PlansScreenState extends State<PlansScreen> {
-  /// `monthly` or `yearly` — the id of the paid plan in focus.
-  String _selected = 'yearly';
+  String _selected = PlanIds.yearly;
 
   @override
   void initState() {
@@ -57,22 +68,23 @@ class _PlansScreenState extends State<PlansScreen> {
   List<PlanEntity> _paidPlans(SubscriptionEntity subscription) {
     final byId = {
       for (final plan in subscription.plans)
-        if (plan.id == 'monthly' || plan.id == 'yearly') plan.id: plan,
+        if (plan.id == PlanIds.monthly || plan.id == PlanIds.yearly)
+          plan.id: plan,
     };
     return [
-      if (byId['yearly'] != null) byId['yearly']!,
-      if (byId['monthly'] != null) byId['monthly']!,
+      if (byId[PlanIds.yearly] != null) byId[PlanIds.yearly]!,
+      if (byId[PlanIds.monthly] != null) byId[PlanIds.monthly]!,
     ];
   }
 
   String? _storePrice(String planId, BillingState state) =>
-      planId == 'yearly' ? state.yearlyPrice : state.monthlyPrice;
+      planId == PlanIds.yearly ? state.yearlyPrice : state.monthlyPrice;
 
   /// "≈ $4.17 / month, billed yearly" under the yearly price. Derived here
   /// rather than quoted by the store, so it is formatted from the currency the
   /// store used and omitted entirely when that is unknown.
   String? _perMonthLabel(String planId, BillingState state) {
-    if (planId != 'yearly') return null;
+    if (planId != PlanIds.yearly) return null;
     final perMonth = state.yearlyPerMonthPrice;
     final code = state.currencyCode;
     if (perMonth == null || code == null || code.isEmpty) return null;
@@ -161,6 +173,7 @@ class _PlansScreenState extends State<PlansScreen> {
                                 price: _storePrice(focused.id, state),
                                 savingsPercent: state.yearlySavingsPercent,
                                 perMonth: _perMonthLabel(focused.id, state),
+                                activePlanId: state.activePlanId,
                                 onSelect: (id) =>
                                     setState(() => _selected = id),
                               ),
@@ -171,6 +184,8 @@ class _PlansScreenState extends State<PlansScreen> {
                       price: _storePrice(focused.id, state),
                       paidAccess: paid,
                       busy: state.isPurchasing,
+                      isActivePlan: state.activePlanId != null &&
+                          focused.id == state.activePlanId,
                     ),
                 ],
               ),
@@ -245,8 +260,10 @@ class _Body extends StatelessWidget {
   /// Real saving of yearly over monthly, or null when it cannot be proven.
   final int? savingsPercent;
 
-  /// What the focused plan costs per month, on the yearly plan only.
   final String? perMonth;
+
+  /// The plan the store says is held, or null when none is.
+  final String? activePlanId;
   final ValueChanged<String> onSelect;
 
   const _Body({
@@ -257,6 +274,7 @@ class _Body extends StatelessWidget {
     required this.price,
     required this.savingsPercent,
     required this.perMonth,
+    required this.activePlanId,
     required this.onSelect,
   });
 
@@ -311,7 +329,7 @@ class _Body extends StatelessWidget {
             ),
             // A real number when the store's prices prove one, and a neutral
             // badge otherwise — never an unbacked discount claim.
-            if (focused.id == 'yearly')
+            if (focused.id == PlanIds.yearly)
               LedgerChip(
                 savingsPercent != null
                     ? LocaleKeys.plansSavePercent
@@ -328,10 +346,19 @@ class _Body extends StatelessWidget {
           price: price,
           perMonth: perMonth,
           paidAccess: paidAccess,
+          isActivePlan: activePlanId != null && focused.id == activePlanId,
         ),
         if (subscription.freePlanEnabled) ...[
           SizedBox(height: 10.lx),
-          _FreePlanCard(isCurrent: !paidAccess),
+          _FreePlanCard(
+            isCurrent: !paidAccess,
+            plan: () {
+              for (final plan in subscription.plans) {
+                if (plan.id == PlanIds.free) return plan;
+              }
+              return null;
+            }(),
+          ),
         ],
         SizedBox(height: 14.lx),
         LedgerNote(
@@ -343,7 +370,6 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// The paid plan in focus: its price and what it includes.
 class _PremiumPlanCard extends StatelessWidget {
   final PlanEntity plan;
   final String? price;
@@ -351,11 +377,17 @@ class _PremiumPlanCard extends StatelessWidget {
   final String? perMonth;
   final bool paidAccess;
 
+  /// True only for the plan the store says is held, so "Premium active" marks
+  /// the subscription the user actually has rather than whichever card is in
+  /// view.
+  final bool isActivePlan;
+
   const _PremiumPlanCard({
     required this.plan,
     required this.price,
     required this.perMonth,
     required this.paidAccess,
+    required this.isActivePlan,
   });
 
   @override
@@ -375,19 +407,22 @@ class _PremiumPlanCard extends StatelessWidget {
                   plan.name.toUpperCase(),
                   style: TextStyle(
                     fontSize: 11.lx,
-                    letterSpacing: 0.09 * 11.lx,
+                    letterSpacing: planNameTracking(context),
                     fontWeight: FontWeight.w600,
                     color: t.brandText,
                   ),
                 ),
               ),
-              if (paidAccess)
+              // Only the held plan is marked active, and the popularity claim
+              // is pinned to yearly — both cards carrying it made it say
+              // whatever was on screen rather than anything about the plans.
+              if (isActivePlan)
                 LedgerChip(
                   LocaleKeys.paidAccessActive.tr(),
                   icon: LucideIcons.check,
                   tone: LedgerChipTone.good,
                 )
-              else
+              else if (!paidAccess && plan.id == PlanIds.yearly)
                 LedgerChip(
                   LocaleKeys.plansMostPopular.tr(),
                   tone: LedgerChipTone.good,
@@ -427,7 +462,7 @@ class _PremiumPlanCard extends StatelessWidget {
           SizedBox(height: 12.lx),
           Divider(height: 1, color: t.borderLight),
           SizedBox(height: 4.lx),
-          for (final feature in plan.features)
+          for (final feature in planFeatureLines(plan))
             Padding(
               padding: EdgeInsets.symmetric(vertical: 7.lx),
               child: Row(
@@ -454,26 +489,32 @@ class _PremiumPlanCard extends StatelessWidget {
   }
 }
 
-/// The free tier, stating the ceilings it comes with. Limits come from the
-/// account's own billing status, so the numbers match what is enforced.
 class _FreePlanCard extends StatelessWidget {
   final bool isCurrent;
+  final PlanEntity? plan;
 
-  const _FreePlanCard({required this.isCurrent});
+  const _FreePlanCard({required this.isCurrent, this.plan});
 
   @override
   Widget build(BuildContext context) {
     final t = context.tones;
     final limits = context.watch<BillingCubit>().state.status?.limits;
-    final lines = <String>[
-      if (limits?.wallets != null)
-        LocaleKeys.plansFreeFeatureWallets
-            .tr(args: [limits!.wallets.toString()]),
-      if (limits?.categories != null)
-        LocaleKeys.plansFreeFeatureCategories
-            .tr(args: [limits!.categories.toString()]),
-      LocaleKeys.plansFreeFeatureCore.tr(),
-    ];
+    final serverLines =
+        plan == null ? const <String>[] : planFeatureLines(plan!);
+    final lines = serverLines.isNotEmpty
+        ? serverLines
+        : <String>[
+            if (limits?.wallets != null)
+              LocaleKeys.plansFreeFeatureWallets
+                  .tr(args: [limits!.wallets.toString()]),
+            if (limits?.categories != null)
+              LocaleKeys.plansFreeFeatureCategories
+                  .tr(args: [limits!.categories.toString()]),
+            LocaleKeys.plansFreeFeatureCore.tr(),
+          ];
+    final name = plan?.name.trim().isNotEmpty == true
+        ? plan!.name
+        : LocaleKeys.plansFreeName.tr();
 
     return LedgerCard(
       color: t.surface2,
@@ -485,10 +526,10 @@ class _FreePlanCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  LocaleKeys.plansFreeName.tr().toUpperCase(),
+                  name.toUpperCase(),
                   style: TextStyle(
                     fontSize: 11.lx,
-                    letterSpacing: 0.09 * 11.lx,
+                    letterSpacing: planNameTracking(context),
                     fontWeight: FontWeight.w600,
                     color: t.textMuted,
                   ),
@@ -512,27 +553,33 @@ class _FreePlanCard extends StatelessWidget {
   }
 }
 
-/// Sticky purchase bar: the single decision the page asks for.
 class _PurchaseBar extends StatelessWidget {
   final PlanEntity plan;
   final String? price;
   final bool paidAccess;
   final bool busy;
 
+  /// True when this is the plan already held — buying it again would be a
+  /// no-op, so the bar states it instead of offering the switch.
+  final bool isActivePlan;
+
   const _PurchaseBar({
     required this.plan,
     required this.price,
     required this.paidAccess,
     required this.busy,
+    required this.isActivePlan,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = context.tones;
     final hasPrice = price != null && price!.isNotEmpty;
-    final label = paidAccess
-        ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
-        : LocaleKeys.plansStartPremium.tr();
+    final label = isActivePlan
+        ? LocaleKeys.plansCurrentPlan.tr()
+        : paidAccess
+            ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
+            : LocaleKeys.plansStartPremium.tr();
 
     return Container(
       padding: EdgeInsets.fromLTRB(16.lx, 10.lx, 16.lx, 12.lx),
@@ -547,12 +594,14 @@ class _PurchaseBar extends StatelessWidget {
             width: double.infinity,
             child: LedgerButton(
               label: label,
-              icon: paidAccess
-                  ? LucideIcons.arrowLeftRight
-                  : LucideIcons.sparkles,
+              icon: isActivePlan
+                  ? LucideIcons.shieldCheck
+                  : paidAccess
+                      ? LucideIcons.arrowLeftRight
+                      : LucideIcons.sparkles,
               large: true,
               busy: busy,
-              onPressed: hasPrice
+              onPressed: hasPrice && !isActivePlan
                   ? () =>
                       context.read<BillingCubit>().purchasePlan(plan: plan.id)
                   : null,

@@ -2,11 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/usecases/usecase.dart';
 import 'package:trakli/domain/entities/billing_status_entity.dart';
 import 'package:trakli/domain/usecases/billing/create_checkout_usecase.dart';
 import 'package:trakli/domain/usecases/billing/create_portal_usecase.dart';
+import 'package:trakli/domain/usecases/billing/get_active_plan_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_billing_status_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_store_management_url_usecase.dart';
@@ -28,6 +30,7 @@ class BillingCubit extends Cubit<BillingState> {
   final HasPremiumEntitlementUseCase _hasPremium;
   final GetOfferingPricesUseCase _getOfferingPrices;
   final GetStoreManagementUrlUseCase _getStoreManagementUrl;
+  final GetActivePlanUseCase _getActivePlan;
 
   BillingCubit(
     this._getStatus,
@@ -38,6 +41,7 @@ class BillingCubit extends Cubit<BillingState> {
     this._hasPremium,
     this._getOfferingPrices,
     this._getStoreManagementUrl,
+    this._getActivePlan,
   ) : super(BillingState.initial());
 
   Future<void> load() async {
@@ -46,6 +50,7 @@ class BillingCubit extends Cubit<BillingState> {
     final premiumResult = await _hasPremium(NoParams());
     final storePremium = premiumResult.fold((_) => false, (v) => v);
     final storeManageUrl = await _readStoreManageUrl();
+    final activePlanId = await _readActivePlanId();
 
     result.fold(
       (failure) {
@@ -61,11 +66,16 @@ class BillingCubit extends Cubit<BillingState> {
               ),
               storeManageUrl,
             ),
+            activePlanId: activePlanId,
             failure: const Failure.none(),
           ));
           return;
         }
-        emit(state.copyWith(isLoading: false, failure: failure));
+        emit(state.copyWith(
+          isLoading: false,
+          activePlanId: activePlanId,
+          failure: failure,
+        ));
       },
       (status) => emit(state.copyWith(
         isLoading: false,
@@ -73,9 +83,17 @@ class BillingCubit extends Cubit<BillingState> {
           _mergePremium(status, storePremium),
           storeManageUrl,
         ),
+        activePlanId: activePlanId,
         failure: const Failure.none(),
       )),
     );
+  }
+
+  /// The held plan from the store, or null when it cannot be resolved — a
+  /// failure here must not claim a plan the user may not be on.
+  Future<String?> _readActivePlanId() async {
+    final result = await _getActivePlan(NoParams());
+    return result.fold((_) => null, (planId) => planId);
   }
 
   /// Brief optimistic bridge: local RC premium while the webhook lags.
@@ -85,7 +103,7 @@ class BillingCubit extends Cubit<BillingState> {
     bool storePremium,
   ) {
     if (!storePremium || status.paidAccess) return status;
-    return status.copyWith(paidAccess: true, status: 'active');
+    return status.copyWith(paidAccess: true, status: BillingStatuses.active);
   }
 
   /// Prefer RevenueCat SDK [managementURL] over server `manage_url`.
@@ -111,7 +129,7 @@ class BillingCubit extends Cubit<BillingState> {
     return const BillingStatusEntity(
       paidAccess: true,
       hasBillingAccount: false,
-      status: 'active',
+      status: BillingStatuses.active,
       limits: BillingLimitsEntity(),
       aiUsage: AiUsageEntity(used: 0, allowance: 0, remaining: 0),
     );
@@ -139,6 +157,7 @@ class BillingCubit extends Cubit<BillingState> {
       final premiumResult = await _hasPremium(NoParams());
       final storePremium = premiumResult.fold((_) => false, (v) => v);
       final storeManageUrl = await _readStoreManageUrl();
+      final activePlanId = await _readActivePlanId();
 
       final settled = result.fold(
         (failure) {
@@ -155,12 +174,14 @@ class BillingCubit extends Cubit<BillingState> {
                   ),
                   storeManageUrl,
                 ),
+                activePlanId: activePlanId,
                 failure: const Failure.none(),
               ));
             } else {
               emit(state.copyWith(
                 isSyncingStatus: false,
                 isLoading: false,
+                activePlanId: activePlanId,
                 failure: failure,
               ));
             }
@@ -173,6 +194,7 @@ class BillingCubit extends Cubit<BillingState> {
               isSyncingStatus: false,
               isLoading: false,
               status: _withStoreManageUrl(status, storeManageUrl),
+              activePlanId: activePlanId,
               failure: const Failure.none(),
             ));
             return true;
@@ -183,6 +205,7 @@ class BillingCubit extends Cubit<BillingState> {
               _mergePremium(status, storePremium),
               storeManageUrl,
             ),
+            activePlanId: activePlanId,
             failure: const Failure.none(),
           ));
           return false;

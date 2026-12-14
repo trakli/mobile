@@ -29,6 +29,12 @@ class BillingState with _$BillingState {
     /// yearly plan can show what it costs per month after the discount.
     required double? yearlyPerMonthPrice,
     required String? currencyCode,
+
+    /// Which plan the store says is actually held (`monthly` | `yearly`), so
+    /// the paywall can mark that one as current instead of labelling whichever
+    /// card happens to be in view. Null when nothing is held, or when the
+    /// entitled product is not one of the two the paywall sells.
+    required String? activePlanId,
   }) = _BillingState;
 
   factory BillingState.initial() => const BillingState(
@@ -48,5 +54,6 @@ class BillingState with _$BillingState {
         yearlySavingsPercent: null,
         yearlyPerMonthPrice: null,
         currencyCode: null,
+        activePlanId: null,
       );
 }

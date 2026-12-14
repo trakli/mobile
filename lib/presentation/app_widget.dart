@@ -162,11 +162,28 @@ class AppView extends StatefulWidget {
 }
 
 class _AppViewState extends State<AppView> {
+  String? _planCopyLocale;
+
   @override
   initState() {
     super.initState();
     clearKeychainValues();
     _scheduleOrphanedMediaCleanup();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = context.locale.languageCode;
+    if (_planCopyLocale == locale) return;
+    final previous = _planCopyLocale;
+    _planCopyLocale = locale;
+    if (previous == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<PlansCubit>().fetchSubscriptionPlans();
+      context.read<BenefitsCubit>().fetchBenefits();
+    });
   }
 
   void _scheduleOrphanedMediaCleanup() {

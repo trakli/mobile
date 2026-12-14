@@ -1264,6 +1264,7 @@ abstract class  LocaleKeys {
   static const plansSavePercent = 'plansSavePercent';
   static const plansMostPopular = 'plansMostPopular';
   static const plansCurrent = 'plansCurrent';
+  static const plansCurrentPlan = 'plansCurrentPlan';
   static const plansFreeName = 'plansFreeName';
   static const plansFreeFeatureWallets = 'plansFreeFeatureWallets';
   static const plansFreeFeatureCategories = 'plansFreeFeatureCategories';
@@ -1297,5 +1298,9 @@ abstract class  LocaleKeys {
   static const gateNotNow = 'gateNotNow';
   static const gateLimitReached = 'gateLimitReached';
   static const gateAiTitle = 'gateAiTitle';
+  static const gateSyncTitle = 'gateSyncTitle';
+  static const gateSyncBody = 'gateSyncBody';
+  static const gateFeatureSync = 'gateFeatureSync';
+  static const gateNotSyncing = 'gateNotSyncing';
 
 }

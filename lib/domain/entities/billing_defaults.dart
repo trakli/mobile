@@ -1,3 +1,4 @@
+import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/domain/entities/billing_status_entity.dart';
 
 /// Conservative free ceilings when `cloud/billing/status` is missing/offline.
@@ -7,7 +8,7 @@ import 'package:trakli/domain/entities/billing_status_entity.dart';
 const freeBillingFallback = BillingStatusEntity(
   paidAccess: false,
   hasBillingAccount: false,
-  status: 'free',
+  status: BillingStatuses.free,
   limits: BillingLimitsEntity(wallets: 3, categories: 5),
   aiUsage: AiUsageEntity(used: 0, allowance: 0, remaining: 0),
 );
