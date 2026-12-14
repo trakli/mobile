@@ -8,6 +8,7 @@ import 'package:trakli/domain/entities/billing_status_entity.dart';
 import 'package:trakli/domain/entities/store_offering_prices.dart';
 import 'package:trakli/domain/usecases/billing/create_checkout_usecase.dart';
 import 'package:trakli/domain/usecases/billing/create_portal_usecase.dart';
+import 'package:trakli/domain/usecases/billing/get_active_plan_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_billing_status_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_store_management_url_usecase.dart';
@@ -32,6 +33,8 @@ class _MockGetOfferingPrices extends Mock implements GetOfferingPricesUseCase {}
 
 class _MockGetStoreManagementUrl extends Mock
     implements GetStoreManagementUrlUseCase {}
+
+class _MockGetActivePlan extends Mock implements GetActivePlanUseCase {}
 
 BillingStatusEntity _status({
   bool paidAccess = false,
@@ -61,6 +64,7 @@ void main() {
   late _MockHasPremium hasPremium;
   late _MockGetOfferingPrices getOfferingPrices;
   late _MockGetStoreManagementUrl getStoreManagementUrl;
+  late _MockGetActivePlan getActivePlan;
 
   setUpAll(() {
     registerFallbackValue(NoParams());
@@ -79,11 +83,13 @@ void main() {
     hasPremium = _MockHasPremium();
     getOfferingPrices = _MockGetOfferingPrices();
     getStoreManagementUrl = _MockGetStoreManagementUrl();
+    getActivePlan = _MockGetActivePlan();
 
     when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
     when(() => hasPremium(any())).thenAnswer((_) async => const Right(false));
     when(() => getStoreManagementUrl(any()))
         .thenAnswer((_) async => const Right(null));
+    when(() => getActivePlan(any())).thenAnswer((_) async => const Right(null));
   });
 
   BillingCubit buildCubit() => BillingCubit(
@@ -95,6 +101,7 @@ void main() {
         hasPremium,
         getOfferingPrices,
         getStoreManagementUrl,
+        getActivePlan,
       );
 
   group('load', () {
@@ -110,6 +117,29 @@ void main() {
       expect(cubit.state.status!.paidAccess, isTrue);
       expect(cubit.state.status!.status, 'active');
       expect(cubit.state.failure.hasError, isFalse);
+    });
+
+    test('records which plan the store says is held', () async {
+      when(() => getActivePlan(any()))
+          .thenAnswer((_) async => const Right('yearly'));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.activePlanId, 'yearly');
+    });
+
+    test('claims no plan when the store cannot say which one is held',
+        () async {
+      // A promo or lifetime grant resolves to no package, and a failure here
+      // must not be read as "on the plan in view".
+      when(() => getActivePlan(any()))
+          .thenAnswer((_) async => const Left(Failure.networkError()));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.activePlanId, isNull);
     });
 
     test('promotes a store entitlement the server has not caught up on',

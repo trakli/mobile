@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/data/datasources/core/amount_parser.dart';
+import 'package:trakli/data/datasources/subscription/dto/plan_features_parser.dart';
+import 'package:trakli/domain/entities/subscription_entity.dart';
 
 part 'subscription_dto.freezed.dart';
 part 'subscription_dto.g.dart';
@@ -66,7 +67,7 @@ class PlanDto with _$PlanDto {
     required String id,
     required String name,
     required String interval,
-    required List<String> features,
+    @JsonKey(fromJson: planFeaturesFromJson) required List<String> features,
     required CtaDto cta,
     @JsonKey(fromJson: parseAmount) required double price,
     @JsonKey(name: 'price_formatted') required String priceFormatted,

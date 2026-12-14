@@ -457,6 +457,7 @@ mixin _$PlanDto {
   String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get interval => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: planFeaturesFromJson)
   List<String> get features => throw _privateConstructorUsedError;
   CtaDto get cta => throw _privateConstructorUsedError;
   @JsonKey(fromJson: parseAmount)
@@ -482,7 +483,7 @@ abstract class $PlanDtoCopyWith<$Res> {
       {String id,
       String name,
       String interval,
-      List<String> features,
+      @JsonKey(fromJson: planFeaturesFromJson) List<String> features,
       CtaDto cta,
       @JsonKey(fromJson: parseAmount) double price,
       @JsonKey(name: 'price_formatted') String priceFormatted});
@@ -567,7 +568,7 @@ abstract class _$$PlanDtoImplCopyWith<$Res> implements $PlanDtoCopyWith<$Res> {
       {String id,
       String name,
       String interval,
-      List<String> features,
+      @JsonKey(fromJson: planFeaturesFromJson) List<String> features,
       CtaDto cta,
       @JsonKey(fromJson: parseAmount) double price,
       @JsonKey(name: 'price_formatted') String priceFormatted});
@@ -637,6 +638,7 @@ class _$PlanDtoImpl extends _PlanDto {
       {required this.id,
       required this.name,
       required this.interval,
+      @JsonKey(fromJson: planFeaturesFromJson)
       required final List<String> features,
       required this.cta,
       @JsonKey(fromJson: parseAmount) required this.price,
@@ -655,6 +657,7 @@ class _$PlanDtoImpl extends _PlanDto {
   final String interval;
   final List<String> _features;
   @override
+  @JsonKey(fromJson: planFeaturesFromJson)
   List<String> get features {
     if (_features is EqualUnmodifiableListView) return _features;
     // ignore: implicit_dynamic_type
@@ -724,6 +727,7 @@ abstract class _PlanDto extends PlanDto {
       {required final String id,
       required final String name,
       required final String interval,
+      @JsonKey(fromJson: planFeaturesFromJson)
       required final List<String> features,
       required final CtaDto cta,
       @JsonKey(fromJson: parseAmount) required final double price,
@@ -740,6 +744,7 @@ abstract class _PlanDto extends PlanDto {
   @override
   String get interval;
   @override
+  @JsonKey(fromJson: planFeaturesFromJson)
   List<String> get features;
   @override
   CtaDto get cta;

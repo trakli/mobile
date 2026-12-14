@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/budget/budget_screen.dart';
 import 'package:trakli/presentation/home_screen.dart';
@@ -276,8 +277,8 @@ enum PlanType {
 
   String get key {
     return switch (this) {
-      PlanType.monthly => 'monthly',
-      PlanType.yearly => 'yearly',
+      PlanType.monthly => PlanIds.monthly,
+      PlanType.yearly => PlanIds.yearly,
     };
   }
 }

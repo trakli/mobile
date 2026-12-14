@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/purchases/revenue_cat_bootstrap.dart';
 import 'package:trakli/domain/entities/store_offering_prices.dart';
@@ -13,11 +14,16 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
       info.entitlements.all[revenueCatPremiumEntitlement]?.isActive ?? false;
 
   Package? _packageForPlan(Offering offering, String plan) {
-    if (plan == 'yearly') {
-      return offering.annual ?? offering.getPackage(r'$rc_annual');
+    if (plan == PlanIds.yearly) {
+      return offering.annual ?? offering.getPackage(StorePackages.annual);
     }
-    return offering.monthly ?? offering.getPackage(r'$rc_monthly');
+    return offering.monthly ?? offering.getPackage(StorePackages.monthly);
   }
+
+  /// Play store products are identified as `productId:basePlanId`, while the
+  /// entitlement reports the product alone. Compare on the product id so a
+  /// base plan suffix on one side does not defeat the match.
+  String _baseProductId(String identifier) => identifier.split(':').first;
 
   Either<Failure, T> _mapPlatformException<T>(PlatformException e) {
     final code = PurchasesErrorHelper.getErrorCode(e);
@@ -93,15 +99,45 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
   }
 
   @override
-  Future<Either<Failure, StoreOfferingPrices>> getCurrentOfferingPrices() async {
+  Future<Either<Failure, String?>> getActivePlanId() async {
+    try {
+      final info = await Purchases.getCustomerInfo();
+      final entitlement = info.entitlements.all[revenueCatPremiumEntitlement];
+      if (entitlement == null || !entitlement.isActive) {
+        return right(null);
+      }
+      final offerings = await Purchases.getOfferings();
+      final offering = offerings.current;
+      if (offering == null) {
+        return right(null);
+      }
+      final entitled = _baseProductId(entitlement.productIdentifier);
+      for (final plan in const [PlanIds.yearly, PlanIds.monthly]) {
+        final product = _packageForPlan(offering, plan)?.storeProduct.identifier;
+        if (product != null && _baseProductId(product) == entitled) {
+          return right(plan);
+        }
+      }
+      // Entitled to something the paywall does not sell — claim no plan.
+      return right(null);
+    } on PlatformException catch (e) {
+      return _mapPlatformException<String?>(e);
+    } catch (e) {
+      return left(Failure.serverError(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, StoreOfferingPrices>>
+      getCurrentOfferingPrices() async {
     try {
       final offerings = await Purchases.getOfferings();
       final offering = offerings.current;
       if (offering == null) {
         return left(const Failure.notFound());
       }
-      final monthly = _packageForPlan(offering, 'monthly');
-      final yearly = _packageForPlan(offering, 'yearly');
+      final monthly = _packageForPlan(offering, PlanIds.monthly);
+      final yearly = _packageForPlan(offering, PlanIds.yearly);
       final prices = StoreOfferingPrices(
         monthlyPriceString: monthly?.storeProduct.priceString,
         yearlyPriceString: yearly?.storeProduct.priceString,
