@@ -14,7 +14,6 @@ import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
 import 'package:trakli/presentation/auth/pages/login_screen.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
-import 'package:trakli/presentation/plans/plan_labels.dart';
 import 'package:trakli/presentation/utils/app_navigator.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
@@ -496,7 +495,7 @@ class _PremiumPlanCard extends StatelessWidget {
           SizedBox(height: 12.lx),
           Divider(height: 1, color: t.borderLight),
           SizedBox(height: 4.lx),
-          for (final feature in planFeatureLines(plan))
+          for (final feature in plan.features)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 7.lx),
               child: Row(
@@ -533,8 +532,7 @@ class _FreePlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tones;
     final limits = context.watch<BillingCubit>().state.status?.limits;
-    final serverLines =
-        plan == null ? const <String>[] : planFeatureLines(plan!);
+    final serverLines = plan?.features ?? const <String>[];
     final lines = serverLines.isNotEmpty
         ? serverLines
         : <String>[
