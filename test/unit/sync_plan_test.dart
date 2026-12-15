@@ -178,6 +178,60 @@ void main() {
     expect(refusedOnce.single.quarantinedAt, isNull);
   });
 
+  test('the catalogue stops requests without claiming a refusal', () async {
+    await db.insertLocalChange(_wallet('w1'));
+    await db.insertLocalChange(_wallet('w2'));
+
+    gate.excludeByPlan(excluded: true);
+    await sync.sync();
+
+    // Nothing was sent, so there is nothing for the server to refuse. The
+    // unprompted upgrade sheet keys off `refused`, which must stay false.
+    expect(server.requests, 0);
+    expect(gate.refused.value, isFalse);
+    expect(gate.blocked, isTrue);
+
+    final waiting = await queued();
+    expect(waiting.map((c) => c.entityId), ['w1', 'w2']);
+    expect(waiting.every((c) => c.quarantinedAt == null), isTrue);
+    expect(waiting.every((c) => c.error == null), isTrue);
+  });
+
+  test('paying clears a catalogue exclusion as well as a refusal', () async {
+    await db.insertLocalChange(_wallet('w1'));
+    gate.excludeByPlan(excluded: true);
+    await sync.sync();
+    expect(server.requests, 0);
+
+    server.paid = true;
+    gate.allow();
+    await sync.sync();
+
+    expect(server.requests, 1);
+    expect(gate.blocked, isFalse);
+    expect(await db.getPendingLocalChanges(), isEmpty);
+  });
+
+  test('the catalogue lifting its exclusion reopens the gate', () async {
+    gate.excludeByPlan(excluded: true);
+    expect(gate.blocked, isTrue);
+
+    gate.excludeByPlan(excluded: false);
+
+    expect(gate.blocked, isFalse);
+    expect(gate.excludedByPlan.value, isFalse);
+  });
+
+  test('a server refusal still closes the gate on its own', () async {
+    await db.insertLocalChange(_wallet('w1'));
+
+    await sync.sync();
+
+    expect(gate.refused.value, isTrue);
+    expect(gate.excludedByPlan.value, isFalse);
+    expect(gate.blocked, isTrue);
+  });
+
   test('a plan refusal is not reported as a crash', () async {
     final crashes = _MockCrashReporting();
     final options = RequestOptions(path: 'wallets');

@@ -14,7 +14,7 @@ class RequestAuthorizationServiceImpl implements RequestAuthorizationService {
   /// Check if sync operations are allowed
   @override
   Future<bool> canSync() async {
-    if (_plan.refused.value) return false;
+    if (_plan.blocked) return false;
     return await _authService.isAuthenticated();
   }
 }
