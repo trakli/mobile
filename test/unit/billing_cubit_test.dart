@@ -155,6 +155,35 @@ void main() {
       expect(cubit.state.status!.status, 'active');
     });
 
+    test('lifts the free caps along with a promoted store entitlement',
+        () async {
+      // The free limits arrive with the free status. Promoting paidAccess
+      // without them left the usage panel counting a premium account against
+      // two wallets and five categories.
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.limits.wallets, isNull);
+      expect(cubit.state.status!.limits.categories, isNull);
+    });
+
+    test('leaves the server\'s own caps alone when it already says paid',
+        () async {
+      // Only the optimistic bridge lifts limits; a paid server status is
+      // authoritative about what the account may use.
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.limits.wallets, 2);
+    });
+
     test('leaves an already-paid server status untouched', () async {
       when(() => getStatus(any())).thenAnswer(
         (_) async => Right(_status(paidAccess: true, status: 'trialing')),
