@@ -31,6 +31,12 @@ class PlanEntity extends Equatable {
   final String name;
   final String interval;
   final List<String> features;
+
+  /// Stable identifiers for what the plan includes, e.g. `sync`.
+  ///
+  /// [features] is localized prose for the paywall and changes with the
+  /// request's language, so it can never be tested against. These can.
+  final List<String> featureKeys;
   final CtaEntity cta;
   final double price;
   final String priceFormatted;
@@ -40,6 +46,7 @@ class PlanEntity extends Equatable {
     required this.name,
     required this.interval,
     required this.features,
+    this.featureKeys = const [],
     required this.cta,
     required this.price,
     required this.priceFormatted,
@@ -51,6 +58,7 @@ class PlanEntity extends Equatable {
         name,
         interval,
         features,
+        featureKeys,
         cta,
         price,
         priceFormatted,
