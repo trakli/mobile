@@ -32,9 +32,12 @@ class SynchAppDatabase extends DriftSynchronizer<AppDatabase> {
           cursorRewind: const Duration(seconds: 1),
           classifyFailure: classifySyncFailure,
         ) {
-    plan.refused.addListener(() {
-      if (plan.refused.value) cancel();
-    });
+    void cancelWhenBlocked() {
+      if (plan.blocked) cancel();
+    }
+
+    plan.refused.addListener(cancelWhenBlocked);
+    plan.excludedByPlan.addListener(cancelWhenBlocked);
   }
 
   /// A plan refusal is lifted by paying, so the change waits instead of

@@ -13,7 +13,7 @@ import 'package:trakli/presentation/billing/widgets/upgrade_sheet.dart';
 import 'package:trakli/presentation/utils/globals.dart';
 
 Future<void> syncOrOfferUpgrade(BuildContext context) async {
-  if (getIt<SyncPlanGate>().refused.value) {
+  if (getIt<SyncPlanGate>().blocked) {
     return showSyncUpgradeSheet(context);
   }
   await getIt<SynchAppDatabase>().sync();
@@ -66,12 +66,12 @@ class _SyncPlanPromptState extends State<SyncPlanPrompt> {
   /// server answers with 402. Anything the catalogue cannot settle is left
   /// to that refusal, as before.
   void _closeGateIfPlanExcludesSync(BuildContext context) {
-    if (_gate.refused.value) return;
     final allowsSync = planCatalogueAllowsSync(
       subscription: context.read<PlansCubit>().state.subscription,
       paidAccess: context.read<BillingCubit>().state.status?.paidAccess,
     );
-    if (allowsSync == false) _gate.refuse();
+    if (allowsSync == null) return;
+    _gate.excludeByPlan(excluded: !allowsSync);
   }
 
   @override
@@ -85,7 +85,7 @@ class _SyncPlanPromptState extends State<SyncPlanPrompt> {
             if (state.status?.paidAccess == true) {
               // Paying lifts the gate and flushes everything the refusal
               // left queued in LocalChanges.
-              if (!_gate.refused.value) return;
+              if (!_gate.blocked) return;
               _gate.allow();
               unawaited(getIt<SynchAppDatabase>().sync());
               return;
