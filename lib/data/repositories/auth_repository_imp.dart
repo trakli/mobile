@@ -191,41 +191,13 @@ class AuthRepositoryImpl implements AuthRepository {
       // Identify any default-group/default-wallet configs that reference
       // non-existent groups or wallets. We will delete those configs remotely
       // so the app can create/set new defaults.
-      final invalidDefaultConfigs = <Config>[];
-      final filteredConfigs = <Config>[];
-
-      // Validation needs the real group and wallet lists. Without them every
-      // default would look dangling and be deleted server-side, so when the
-      // plan refused those reads the configs pass through untouched.
-      if (syncRefused) {
-        filteredConfigs.addAll(remoteConfigs ?? const []);
-      } else {
-        for (final c in remoteConfigs ?? const []) {
-          try {
-            final key = c.key;
-            final value = c.value;
-            if (key == ConfigConstants.defaultGroup) {
-              if (value is String && groupClientIds.contains(value)) {
-                filteredConfigs.add(c);
-              } else {
-                invalidDefaultConfigs.add(c);
-              }
-              continue;
-            }
-            if (key == ConfigConstants.defaultWallet) {
-              if (value is String && walletClientIds.contains(value)) {
-                filteredConfigs.add(c);
-              } else {
-                invalidDefaultConfigs.add(c);
-              }
-              continue;
-            }
-            filteredConfigs.add(c);
-          } catch (_) {
-            filteredConfigs.add(c);
-          }
-        }
-      }
+      final partition = partitionLoginConfigs(
+        configs: remoteConfigs ?? const [],
+        groupClientIds: groupClientIds,
+        walletClientIds: walletClientIds,
+      );
+      final invalidDefaultConfigs = partition.stale;
+      final filteredConfigs = partition.keep;
 
       // Attempt to delete invalid default configs on the server so the app
       // is free to create new defaults. Failures here are fatal.
@@ -470,4 +442,66 @@ class AuthRepositoryImpl implements AuthRepository {
       return unit;
     });
   }
+}
+
+/// The two piles login sorts the account's configs into: the ones it keeps
+/// and saves locally, and the stale defaults it may delete on the server.
+class LoginConfigPartition {
+  const LoginConfigPartition({required this.keep, required this.stale});
+
+  final List<Config> keep;
+  final List<Config> stale;
+}
+
+/// Sorts [configs] into the ones login keeps and the stale defaults it may
+/// delete.
+///
+/// A `defaultGroup` or `defaultWallet` is only called stale when it fails to
+/// match a list that actually arrived carrying entries. A read the plan
+/// refused yields an empty set, and so does one that quietly came back with
+/// nothing — on either, every default would look dangling. Deleting on that
+/// guess strips the config from the server for every device on the account,
+/// and `_isOnboardingCompleteWithDefaults` then fails forever because it
+/// wants all four configs. So each list gates only its own default, and only
+/// once it has something to match against.
+LoginConfigPartition partitionLoginConfigs({
+  required List<Config> configs,
+  required Set<String> groupClientIds,
+  required Set<String> walletClientIds,
+}) {
+  final canValidateGroups = groupClientIds.isNotEmpty;
+  final canValidateWallets = walletClientIds.isNotEmpty;
+
+  final keep = <Config>[];
+  final stale = <Config>[];
+
+  for (final c in configs) {
+    try {
+      final key = c.key;
+      final value = c.value;
+      if (key == ConfigConstants.defaultGroup) {
+        if (!canValidateGroups ||
+            (value is String && groupClientIds.contains(value))) {
+          keep.add(c);
+        } else {
+          stale.add(c);
+        }
+        continue;
+      }
+      if (key == ConfigConstants.defaultWallet) {
+        if (!canValidateWallets ||
+            (value is String && walletClientIds.contains(value))) {
+          keep.add(c);
+        } else {
+          stale.add(c);
+        }
+        continue;
+      }
+      keep.add(c);
+    } catch (_) {
+      keep.add(c);
+    }
+  }
+
+  return LoginConfigPartition(keep: keep, stale: stale);
 }
