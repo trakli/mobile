@@ -786,6 +786,18 @@ _i174.GetIt $initGetIt(
       () => _i422.GetNotificationsUseCase(gh<_i965.NotificationRepository>()));
   gh.factory<_i837.MarkNotificationAsReadUseCase>(() =>
       _i837.MarkNotificationAsReadUseCase(gh<_i965.NotificationRepository>()));
+  gh.singleton<_i800.AuthRepository>(() => _i135.AuthRepositoryImpl(
+        remoteDataSource: gh<_i496.AuthRemoteDataSource>(),
+        localDataSource: gh<_i276.AuthLocalDataSource>(),
+        tokenManager: gh<_i483.TokenManager>(),
+        preferenceManager: gh<_i683.PreferenceManager>(),
+        configRemoteDataSource: gh<_i587.ConfigRemoteDataSource>(),
+        configSyncHandler: gh<_i480.ConfigSyncHandler>(),
+        groupSyncHandler: gh<_i235.GroupSyncHandler>(),
+        walletSyncHandler: gh<_i849.WalletSyncHandler>(),
+        database: gh<_i704.AppDatabase>(),
+        syncPlanGate: gh<_i933.SyncPlanGate>(),
+      ));
   gh.lazySingleton<_i957.GroupRepository>(() => _i875.GroupRepositoryImpl(
         syncHandler: gh<_i235.GroupSyncHandler>(),
         localDataSource: gh<_i873.GroupLocalDataSource>(),
@@ -833,19 +845,6 @@ _i174.GetIt $initGetIt(
         remoteDataSource: gh<_i390.ReminderRemoteDataSource>(),
         db: gh<_i704.AppDatabase>(),
         requestAuthorizationService: gh<_i877.RequestAuthorizationService>(),
-      ));
-  gh.singleton<_i800.AuthRepository>(() => _i135.AuthRepositoryImpl(
-        remoteDataSource: gh<_i496.AuthRemoteDataSource>(),
-        localDataSource: gh<_i276.AuthLocalDataSource>(),
-        networkInfo: gh<_i6.NetworkInfo>(),
-        tokenManager: gh<_i483.TokenManager>(),
-        preferenceManager: gh<_i683.PreferenceManager>(),
-        configRemoteDataSource: gh<_i587.ConfigRemoteDataSource>(),
-        configSyncHandler: gh<_i480.ConfigSyncHandler>(),
-        groupSyncHandler: gh<_i235.GroupSyncHandler>(),
-        walletSyncHandler: gh<_i849.WalletSyncHandler>(),
-        database: gh<_i704.AppDatabase>(),
-        syncPlanGate: gh<_i933.SyncPlanGate>(),
       ));
   gh.factory<_i132.GetConfigsUseCase>(
       () => _i132.GetConfigsUseCase(gh<_i899.ConfigRepository>()));

@@ -9,7 +9,6 @@ import 'package:trakli/core/error/error_handler.dart';
 import 'package:trakli/core/error/exceptions.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/error/repository_error_handler.dart';
-import 'package:trakli/core/network/network_info.dart';
 import 'package:trakli/core/sync/sync_plan_gate.dart';
 import 'package:trakli/core/utils/services/logger.dart';
 import 'package:trakli/data/database/app_database.dart';
@@ -45,7 +44,6 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
     required AuthRemoteDataSource remoteDataSource,
     required AuthLocalDataSource localDataSource,
-    required NetworkInfo networkInfo,
     required TokenManager tokenManager,
     required PreferenceManager preferenceManager,
     required ConfigRemoteDataSource configRemoteDataSource,
