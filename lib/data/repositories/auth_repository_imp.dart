@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
+
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:trakli/core/constants/config_constants.dart';
@@ -8,6 +10,7 @@ import 'package:trakli/core/error/exceptions.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/error/repository_error_handler.dart';
 import 'package:trakli/core/network/network_info.dart';
+import 'package:trakli/core/sync/sync_plan_gate.dart';
 import 'package:trakli/core/utils/services/logger.dart';
 import 'package:trakli/data/database/app_database.dart';
 import 'package:trakli/data/datasources/auth/auth_local_data_source.dart';
@@ -36,6 +39,7 @@ class AuthRepositoryImpl implements AuthRepository {
   final GroupSyncHandler _groupSyncHandler;
   final WalletSyncHandler _walletSyncHandler;
   final AppDatabase _database;
+  final SyncPlanGate _syncPlanGate;
   final _authStatusController = StreamController<AuthStatus>.broadcast();
 
   AuthRepositoryImpl({
@@ -49,6 +53,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required GroupSyncHandler groupSyncHandler,
     required WalletSyncHandler walletSyncHandler,
     required AppDatabase database,
+    required SyncPlanGate syncPlanGate,
   })  : _remoteDataSource = remoteDataSource,
         _localDataSource = localDataSource,
         _tokenManager = tokenManager,
@@ -57,7 +62,8 @@ class AuthRepositoryImpl implements AuthRepository {
         _configSyncHandler = configSyncHandler,
         _groupSyncHandler = groupSyncHandler,
         _walletSyncHandler = walletSyncHandler,
-        _database = database;
+        _database = database,
+        _syncPlanGate = syncPlanGate;
 
   @override
   Stream<AuthStatus> get authStatus async* {
@@ -129,25 +135,58 @@ class AuthRepositoryImpl implements AuthRepository {
     return UserMapper.toDomain(newUser);
   }
 
+  /// Runs one of the remote reads login merges, returning null when the
+  /// server refuses it because the account's plan excludes sync.
+  ///
+  /// Every other failure is raised as it was before, so a real outage still
+  /// fails the login rather than quietly signing someone in against stale
+  /// local data.
+  Future<T?> _pullForLogin<T>(Future<T> Function() read) async {
+    try {
+      return await read();
+    } on DioException catch (err) {
+      if (SyncPlanGate.isRefusal(err)) return null;
+      throw ErrorHandler.handleDioException(err);
+    } catch (error, stackTrace) {
+      throw ErrorHandler.handleUnknownException(error, stackTrace);
+    }
+  }
+
   /// Fetches configurations from remote and saves them locally
   /// This is called during login to ensure configs are available immediately
   /// for onboarding checks. The sync system will handle future updates.
   Future<void> _fetchAndSaveConfigs() async {
     try {
       // Fetch all configs, groups and wallets from remote
-      final remoteConfigs = await ErrorHandler.handleApiCall(() async {
-        return await _configRemoteDataSource.getAllConfigs();
-      });
-      final remoteGroups = await ErrorHandler.handleApiCall(() async {
-        return await _groupSyncHandler.restGetAllRemote();
-      });
-      final remoteWallets = await ErrorHandler.handleApiCall(() async {
-        return await _walletSyncHandler.restGetAllRemote();
-      });
+      final remoteConfigs = await _pullForLogin(
+        () => _configRemoteDataSource.getAllConfigs(),
+      );
+      final remoteGroups = await _pullForLogin(
+        () => _groupSyncHandler.restGetAllRemote(),
+      );
+      final remoteWallets = await _pullForLogin(
+        () => _walletSyncHandler.restGetAllRemote(),
+      );
+
+      // The server refuses the group and wallet reads when the plan excludes
+      // sync. That is the ordinary state of a free account, not a broken
+      // login: it has nothing on the server to pull down. Whatever did come
+      // back is still merged — the configs carry the onboarding state, and
+      // throwing them away would send the user back through setup.
+      final syncRefused = remoteGroups == null || remoteWallets == null;
+      if (syncRefused) {
+        _syncPlanGate.refuse();
+        logger.i(
+          'The plan does not include sync, so the server refused the group '
+          'and wallet reads. Login continues with configs only.',
+        );
+      }
 
       // Build lookup sets for clientIds so we can validate default refs
-      final groupClientIds = remoteGroups.map((g) => g.clientId).toSet();
-      final walletClientIds = remoteWallets.map((w) => w.clientId).toSet();
+      final groupClientIds =
+          (remoteGroups ?? const []).map((g) => g.clientId).toSet();
+      final walletClientIds =
+          (remoteWallets ?? const []).map((w) => w.clientId).toSet();
 
       // Identify any default-group/default-wallet configs that reference
       // non-existent groups or wallets. We will delete those configs remotely
@@ -155,29 +194,36 @@ class AuthRepositoryImpl implements AuthRepository {
       final invalidDefaultConfigs = <Config>[];
       final filteredConfigs = <Config>[];
 
-      for (final c in remoteConfigs) {
-        try {
-          final key = c.key;
-          final value = c.value;
-          if (key == ConfigConstants.defaultGroup) {
-            if (value is String && groupClientIds.contains(value)) {
-              filteredConfigs.add(c);
-            } else {
-              invalidDefaultConfigs.add(c);
+      // Validation needs the real group and wallet lists. Without them every
+      // default would look dangling and be deleted server-side, so when the
+      // plan refused those reads the configs pass through untouched.
+      if (syncRefused) {
+        filteredConfigs.addAll(remoteConfigs ?? const []);
+      } else {
+        for (final c in remoteConfigs ?? const []) {
+          try {
+            final key = c.key;
+            final value = c.value;
+            if (key == ConfigConstants.defaultGroup) {
+              if (value is String && groupClientIds.contains(value)) {
+                filteredConfigs.add(c);
+              } else {
+                invalidDefaultConfigs.add(c);
+              }
+              continue;
             }
-            continue;
-          }
-          if (key == ConfigConstants.defaultWallet) {
-            if (value is String && walletClientIds.contains(value)) {
-              filteredConfigs.add(c);
-            } else {
-              invalidDefaultConfigs.add(c);
+            if (key == ConfigConstants.defaultWallet) {
+              if (value is String && walletClientIds.contains(value)) {
+                filteredConfigs.add(c);
+              } else {
+                invalidDefaultConfigs.add(c);
+              }
+              continue;
             }
-            continue;
+            filteredConfigs.add(c);
+          } catch (_) {
+            filteredConfigs.add(c);
           }
-          filteredConfigs.add(c);
-        } catch (_) {
-          filteredConfigs.add(c);
         }
       }
 
@@ -197,11 +243,11 @@ class AuthRepositoryImpl implements AuthRepository {
       // Upsert groups, wallets and configs in a single transaction so local
       // state remains consistent after login.
       await _database.transaction(() async {
-        if (remoteGroups.isNotEmpty) {
+        if (remoteGroups != null && remoteGroups.isNotEmpty) {
           await _groupSyncHandler.upsertAllLocal(remoteGroups);
         }
 
-        if (remoteWallets.isNotEmpty) {
+        if (remoteWallets != null && remoteWallets.isNotEmpty) {
           await _walletSyncHandler.upsertAllLocal(remoteWallets);
         }
 
@@ -211,8 +257,8 @@ class AuthRepositoryImpl implements AuthRepository {
       });
 
       logger.i(
-          'Successfully fetched and saved ${remoteConfigs.length} configurations, '
-          '${remoteGroups.length} groups and ${remoteWallets.length} wallets after login');
+          'Successfully fetched and saved ${remoteConfigs?.length ?? 0} configurations, '
+          '${remoteGroups?.length ?? 0} groups and ${remoteWallets?.length ?? 0} wallets after login');
     } catch (e, stackTrace) {
       // Clear any tokens and user data that were set before this failure
       await _tokenManager.clearToken();
