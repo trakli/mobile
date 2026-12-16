@@ -315,6 +315,50 @@ void main() {
     });
   });
 
+  group('cache invalidation', () {
+    test('drops RevenueCat\'s cache before each status read, so a cancellation lands in the same session',
+        () async {
+      // Order matters: reading status first would miss a change that
+      // happened since the last refresh, because RevenueCat caches
+      // CustomerInfo and the server reads lean on it indirectly.
+      final calls = <String>[];
+      when(() => invalidatePurchasesCache(any())).thenAnswer((_) async {
+        calls.add('invalidate');
+        return const Right(unit);
+      });
+      when(() => getStatus(any())).thenAnswer((_) async {
+        calls.add('getStatus');
+        return Right(_status(paidAccess: false, status: 'free'));
+      });
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(calls.first, 'invalidate');
+      expect(calls, contains('getStatus'));
+      expect(calls.indexOf('invalidate'), lessThan(calls.indexOf('getStatus')));
+    });
+
+    test('invalidates on every refreshUntilPaid attempt, not only the first',
+        () async {
+      when(() => invalidatePurchasesCache(any()))
+          .thenAnswer((_) async => const Right(unit));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: false, status: 'free')),
+      );
+
+      final cubit = buildCubit();
+      await cubit.refreshUntilPaid(
+        maxAttempts: 3,
+        delay: Duration.zero,
+      );
+
+      // Three attempts, each preceded by its own invalidation, plus the one
+      // from the load() the test's setUp does not run — so at least three.
+      verify(() => invalidatePurchasesCache(any())).called(greaterThanOrEqualTo(3));
+    });
+  });
+
   group('restorePurchases', () {
     test('polls status after a successful restore', () async {
       when(() => restorePurchases(any()))
