@@ -191,6 +191,8 @@ import '../domain/usecases/billing/has_premium_entitlement_usecase.dart'
     as _i623;
 import '../domain/usecases/billing/identify_purchases_user_usecase.dart'
     as _i118;
+import '../domain/usecases/billing/invalidate_purchases_cache_usecase.dart'
+    as _i790;
 import '../domain/usecases/billing/logout_purchases_user_usecase.dart' as _i813;
 import '../domain/usecases/billing/purchase_plan_usecase.dart' as _i412;
 import '../domain/usecases/billing/restore_purchases_usecase.dart' as _i851;
@@ -484,6 +486,8 @@ _i174.GetIt $initGetIt(
       _i136.GetStoreManagementUrlUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i120.GetActivePlanUseCase>(
       () => _i120.GetActivePlanUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i790.InvalidatePurchasesCacheUseCase>(() =>
+      _i790.InvalidatePurchasesCacheUseCase(gh<_i193.PurchasesRepository>()));
   gh.lazySingleton<_i971.SpaceRepository>(() =>
       _i325.SpaceRepositoryImpl(remote: gh<_i642.SpaceRemoteDataSource>()));
   gh.factory<_i538.CrashReportingService>(
@@ -589,15 +593,6 @@ _i174.GetIt $initGetIt(
       ));
   gh.factory<_i500.ListenToCategoriesUseCase>(
       () => _i500.ListenToCategoriesUseCase(gh<_i410.CategoryRepository>()));
-  gh.factory<_i849.WalletSyncHandler>(() => _i849.WalletSyncHandler(
-        remoteDataSource: gh<_i624.WalletRemoteDataSource>(),
-        db: gh<_i704.AppDatabase>(),
-      ));
-  gh.lazySingleton<_i581.FinancialPositionRepository>(
-      () => _i569.FinancialPositionRepositoryImpl(
-            gh<_i738.StatsRemoteDataSource>(),
-            gh<_i11.FinancialPositionLocalDataSource>(),
-          ));
   gh.factory<_i805.BillingCubit>(() => _i805.BillingCubit(
         gh<_i596.GetBillingStatusUseCase>(),
         gh<_i907.CreateCheckoutUseCase>(),
@@ -608,7 +603,17 @@ _i174.GetIt $initGetIt(
         gh<_i832.GetOfferingPricesUseCase>(),
         gh<_i136.GetStoreManagementUrlUseCase>(),
         gh<_i120.GetActivePlanUseCase>(),
+        gh<_i790.InvalidatePurchasesCacheUseCase>(),
       ));
+  gh.factory<_i849.WalletSyncHandler>(() => _i849.WalletSyncHandler(
+        remoteDataSource: gh<_i624.WalletRemoteDataSource>(),
+        db: gh<_i704.AppDatabase>(),
+      ));
+  gh.lazySingleton<_i581.FinancialPositionRepository>(
+      () => _i569.FinancialPositionRepositoryImpl(
+            gh<_i738.StatsRemoteDataSource>(),
+            gh<_i11.FinancialPositionLocalDataSource>(),
+          ));
   gh.factory<_i61.FetchBenefits>(
       () => _i61.FetchBenefits(gh<_i11.CloudBenefitRepository>()));
   gh.factory<_i314.FetchSubscriptionPlans>(
