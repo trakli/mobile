@@ -63,3 +63,24 @@ class BillingState with _$BillingState {
         restoreOutcome: null,
       );
 }
+
+extension BillingStatePlan on BillingState {
+  /// The plan to mark as current. The store's answer comes first because it
+  /// updates the moment a purchase or switch lands, before the server hears.
+  /// The server's answer covers subscriptions the store here cannot see.
+  String? get currentPlanId {
+    final held = activePlanId;
+    if (held != null) return held;
+    final s = status;
+    if (s == null || !s.paidAccess) return null;
+    final plan = s.plan;
+    return plan == PlanIds.monthly || plan == PlanIds.yearly ? plan : null;
+  }
+
+  /// Paid, but not through a plan this device's store can name: a web
+  /// (Stripe) subscription, or one from the other app store. Selling a store
+  /// purchase here would start a second subscription. `source` cannot replace
+  /// this check, because `store` does not say which of the two stores.
+  bool get isManagedElsewhere =>
+      (status?.paidAccess ?? false) && activePlanId == null;
+}

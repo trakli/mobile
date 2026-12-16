@@ -196,6 +196,44 @@ void main() {
     );
   });
 
+  testWidgets('marks a web subscriber\'s plan as current from the server',
+      (tester) async {
+    when(() => auth.state).thenReturn(
+      const AuthState.authenticated(
+        UserEntity(id: 1, firstName: 'Ada', email: 'ada@example.com'),
+      ),
+    );
+    // Yearly through Stripe: the store knows nothing, the server names it.
+    when(() => billing.state).thenReturn(
+      BillingState.initial().copyWith(
+        monthlyPrice: r'$4.99',
+        yearlyPrice: r'$49.99',
+        currencyCode: 'USD',
+        status: const BillingStatusEntity(
+          paidAccess: true,
+          hasBillingAccount: true,
+          status: 'active',
+          plan: 'yearly',
+          source: 'web',
+          limits: BillingLimitsEntity(),
+          aiUsage: AiUsageEntity(used: 0, allowance: 0, remaining: 0),
+        ),
+        activePlanId: null,
+      ),
+    );
+
+    await pumpPaywall(tester);
+
+    // The yearly card opens first and carries the current-plan chip...
+    expect(find.text(LocaleKeys.paidAccessActive.tr()), findsOneWidget);
+    // ...while the bar still refuses to sell anything on this store.
+    expect(find.text(LocaleKeys.plansManagedElsewhere.tr()), findsOneWidget);
+    expect(
+      find.text(LocaleKeys.plansManagedElsewhereNote.tr()),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('offers a plan switch when the store names the active plan',
       (tester) async {
     when(() => auth.state).thenReturn(

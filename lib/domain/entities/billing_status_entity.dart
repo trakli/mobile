@@ -17,6 +17,15 @@ class BillingStatusEntity with _$BillingStatusEntity {
 
     /// Store subscription management URL when the user is on an app-store plan.
     String? manageUrl,
+
+    /// `monthly` | `yearly` for the account's latest subscription. The server
+    /// keeps reporting it after that subscription ends, so it only means a
+    /// held plan while [paidAccess] is true.
+    String? plan,
+
+    /// [BillingSources] value for that same subscription, with the same
+    /// caveat as [plan].
+    String? source,
     required BillingLimitsEntity limits,
     required AiUsageEntity aiUsage,
   }) = _BillingStatusEntity;

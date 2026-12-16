@@ -233,7 +233,8 @@ class _PlansScreenState extends State<PlansScreen> {
                                 price: _storePrice(focused.id, state),
                                 savingsPercent: state.yearlySavingsPercent,
                                 perMonth: _perMonthLabel(focused.id, state),
-                                activePlanId: state.activePlanId,
+                                activePlanId: state.currentPlanId,
+                                managedElsewhere: state.isManagedElsewhere,
                                 onSelect: (id) =>
                                     setState(() => _selected = id),
                               ),
@@ -244,13 +245,11 @@ class _PlansScreenState extends State<PlansScreen> {
                       price: _storePrice(focused.id, state),
                       paidAccess: paid,
                       busy: state.isPurchasing,
-                      isActivePlan: state.activePlanId != null &&
-                          focused.id == state.activePlanId,
-                      // Paid but the store cannot say which plan — the
-                      // subscription was not bought here (web / Stripe, say),
-                      // so refuse to sell a second one on this store.
-                      managedElsewhere:
-                          paid && state.activePlanId == null,
+                      isActivePlan: state.currentPlanId != null &&
+                          focused.id == state.currentPlanId,
+                      // Paid but not through this store — refuse to sell a
+                      // second subscription on top of it.
+                      managedElsewhere: state.isManagedElsewhere,
                       signedIn: signedIn,
                       onSignIn: () => _signInToSubscribe(focused.id),
                     ),
@@ -329,8 +328,12 @@ class _Body extends StatelessWidget {
 
   final String? perMonth;
 
-  /// The plan the store says is held, or null when none is.
+  /// The plan held, from the store or else the server; null when none is.
   final String? activePlanId;
+
+  /// Paid through the web or the other app store; see
+  /// [BillingStatePlan.isManagedElsewhere].
+  final bool managedElsewhere;
   final ValueChanged<String> onSelect;
 
   const _Body({
@@ -342,6 +345,7 @@ class _Body extends StatelessWidget {
     required this.savingsPercent,
     required this.perMonth,
     required this.activePlanId,
+    required this.managedElsewhere,
     required this.onSelect,
   });
 
@@ -377,11 +381,9 @@ class _Body extends StatelessWidget {
           LedgerInsight(
             icon: LucideIcons.shieldCheck,
             child: Text(
-              // The store cannot name the active plan, so it was not bought
-              // here — either on the web through Stripe or through a channel
-              // this build does not recognise. Say so, so the user does not
-              // try to subscribe again from this screen and double-pay.
-              activePlanId == null
+              // Not bought on this store, so say where it is managed, or the
+              // user may try to subscribe again from here and double-pay.
+              managedElsewhere
                   ? LocaleKeys.plansManagedElsewhereNote.tr()
                   : LocaleKeys.plansAlreadyPremium.tr(),
             ),

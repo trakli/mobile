@@ -26,6 +26,15 @@ mixin _$BillingStatusEntity {
 
   /// Store subscription management URL when the user is on an app-store plan.
   String? get manageUrl => throw _privateConstructorUsedError;
+
+  /// `monthly` | `yearly` for the account's latest subscription. The server
+  /// keeps reporting it after that subscription ends, so it only means a
+  /// held plan while [paidAccess] is true.
+  String? get plan => throw _privateConstructorUsedError;
+
+  /// [BillingSources] value for that same subscription, with the same
+  /// caveat as [plan].
+  String? get source => throw _privateConstructorUsedError;
   BillingLimitsEntity get limits => throw _privateConstructorUsedError;
   AiUsageEntity get aiUsage => throw _privateConstructorUsedError;
 
@@ -49,6 +58,8 @@ abstract class $BillingStatusEntityCopyWith<$Res> {
       DateTime? paidThrough,
       String? storeCustomerId,
       String? manageUrl,
+      String? plan,
+      String? source,
       BillingLimitsEntity limits,
       AiUsageEntity aiUsage});
 
@@ -77,6 +88,8 @@ class _$BillingStatusEntityCopyWithImpl<$Res, $Val extends BillingStatusEntity>
     Object? paidThrough = freezed,
     Object? storeCustomerId = freezed,
     Object? manageUrl = freezed,
+    Object? plan = freezed,
+    Object? source = freezed,
     Object? limits = null,
     Object? aiUsage = null,
   }) {
@@ -104,6 +117,14 @@ class _$BillingStatusEntityCopyWithImpl<$Res, $Val extends BillingStatusEntity>
       manageUrl: freezed == manageUrl
           ? _value.manageUrl
           : manageUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      plan: freezed == plan
+          ? _value.plan
+          : plan // ignore: cast_nullable_to_non_nullable
+              as String?,
+      source: freezed == source
+          ? _value.source
+          : source // ignore: cast_nullable_to_non_nullable
               as String?,
       limits: null == limits
           ? _value.limits
@@ -152,6 +173,8 @@ abstract class _$$BillingStatusEntityImplCopyWith<$Res>
       DateTime? paidThrough,
       String? storeCustomerId,
       String? manageUrl,
+      String? plan,
+      String? source,
       BillingLimitsEntity limits,
       AiUsageEntity aiUsage});
 
@@ -180,6 +203,8 @@ class __$$BillingStatusEntityImplCopyWithImpl<$Res>
     Object? paidThrough = freezed,
     Object? storeCustomerId = freezed,
     Object? manageUrl = freezed,
+    Object? plan = freezed,
+    Object? source = freezed,
     Object? limits = null,
     Object? aiUsage = null,
   }) {
@@ -208,6 +233,14 @@ class __$$BillingStatusEntityImplCopyWithImpl<$Res>
           ? _value.manageUrl
           : manageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
+      plan: freezed == plan
+          ? _value.plan
+          : plan // ignore: cast_nullable_to_non_nullable
+              as String?,
+      source: freezed == source
+          ? _value.source
+          : source // ignore: cast_nullable_to_non_nullable
+              as String?,
       limits: null == limits
           ? _value.limits
           : limits // ignore: cast_nullable_to_non_nullable
@@ -230,6 +263,8 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
       this.paidThrough,
       this.storeCustomerId,
       this.manageUrl,
+      this.plan,
+      this.source,
       required this.limits,
       required this.aiUsage});
 
@@ -249,6 +284,17 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
   /// Store subscription management URL when the user is on an app-store plan.
   @override
   final String? manageUrl;
+
+  /// `monthly` | `yearly` for the account's latest subscription. The server
+  /// keeps reporting it after that subscription ends, so it only means a
+  /// held plan while [paidAccess] is true.
+  @override
+  final String? plan;
+
+  /// [BillingSources] value for that same subscription, with the same
+  /// caveat as [plan].
+  @override
+  final String? source;
   @override
   final BillingLimitsEntity limits;
   @override
@@ -256,7 +302,7 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
 
   @override
   String toString() {
-    return 'BillingStatusEntity(paidAccess: $paidAccess, hasBillingAccount: $hasBillingAccount, status: $status, paidThrough: $paidThrough, storeCustomerId: $storeCustomerId, manageUrl: $manageUrl, limits: $limits, aiUsage: $aiUsage)';
+    return 'BillingStatusEntity(paidAccess: $paidAccess, hasBillingAccount: $hasBillingAccount, status: $status, paidThrough: $paidThrough, storeCustomerId: $storeCustomerId, manageUrl: $manageUrl, plan: $plan, source: $source, limits: $limits, aiUsage: $aiUsage)';
   }
 
   @override
@@ -275,13 +321,25 @@ class _$BillingStatusEntityImpl implements _BillingStatusEntity {
                 other.storeCustomerId == storeCustomerId) &&
             (identical(other.manageUrl, manageUrl) ||
                 other.manageUrl == manageUrl) &&
+            (identical(other.plan, plan) || other.plan == plan) &&
+            (identical(other.source, source) || other.source == source) &&
             (identical(other.limits, limits) || other.limits == limits) &&
             (identical(other.aiUsage, aiUsage) || other.aiUsage == aiUsage));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, paidAccess, hasBillingAccount,
-      status, paidThrough, storeCustomerId, manageUrl, limits, aiUsage);
+  int get hashCode => Object.hash(
+      runtimeType,
+      paidAccess,
+      hasBillingAccount,
+      status,
+      paidThrough,
+      storeCustomerId,
+      manageUrl,
+      plan,
+      source,
+      limits,
+      aiUsage);
 
   /// Create a copy of BillingStatusEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -301,6 +359,8 @@ abstract class _BillingStatusEntity implements BillingStatusEntity {
       final DateTime? paidThrough,
       final String? storeCustomerId,
       final String? manageUrl,
+      final String? plan,
+      final String? source,
       required final BillingLimitsEntity limits,
       required final AiUsageEntity aiUsage}) = _$BillingStatusEntityImpl;
 
@@ -320,6 +380,17 @@ abstract class _BillingStatusEntity implements BillingStatusEntity {
   /// Store subscription management URL when the user is on an app-store plan.
   @override
   String? get manageUrl;
+
+  /// `monthly` | `yearly` for the account's latest subscription. The server
+  /// keeps reporting it after that subscription ends, so it only means a
+  /// held plan while [paidAccess] is true.
+  @override
+  String? get plan;
+
+  /// [BillingSources] value for that same subscription, with the same
+  /// caveat as [plan].
+  @override
+  String? get source;
   @override
   BillingLimitsEntity get limits;
   @override

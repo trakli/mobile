@@ -32,6 +32,14 @@ abstract final class BillingStatuses {
   static const String canceled = 'canceled';
 }
 
+/// Where the subscription behind `billing/status` was bought. `store` means
+/// through RevenueCat, which covers both Google Play and the App Store, so it
+/// does not say whether this device's store can manage it.
+abstract final class BillingSources {
+  static const String store = 'store';
+  static const String web = 'web';
+}
+
 abstract final class StorePackages {
   static const String annual = r'$rc_annual';
   static const String monthly = r'$rc_monthly';
