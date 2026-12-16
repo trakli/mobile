@@ -53,6 +53,11 @@ class BillingCubit extends Cubit<BillingState> {
   static const _resumeRefreshInterval = Duration(minutes: 1);
   DateTime? _lastStatusRead;
 
+  /// Set when the user is sent to the store's subscription page. Coming back
+  /// from there is not a purchase (it is usually a look, a cancel or a card
+  /// change), so it gets one quiet re-read instead of the purchase poll.
+  bool _returningFromStoreManage = false;
+
   Future<void> load() async {
     _lastStatusRead = DateTime.now();
     emit(state.copyWith(isLoading: true, failure: const Failure.none()));
@@ -402,10 +407,10 @@ class BillingCubit extends Cubit<BillingState> {
         : status.manageUrl;
 
     if (manageUrl != null && manageUrl.isNotEmpty) {
+      _returningFromStoreManage = true;
       emit(state.copyWith(
         status: _withStoreManageUrl(status, storeManageUrl),
         redirectUrl: manageUrl,
-        awaitingReturn: true,
       ));
       return;
     }
@@ -428,6 +433,12 @@ class BillingCubit extends Cubit<BillingState> {
   /// quietly: a cancellation, renewal or expiry made in the store while the
   /// app was in the background would leave the shown plan stale.
   Future<void> onAppResumed() async {
+    if (_returningFromStoreManage) {
+      _returningFromStoreManage = false;
+      // They may have cancelled seconds ago, so skip the once-a-minute limit.
+      await _refreshOnResume(force: true);
+      return;
+    }
     if (state.awaitingReturn) {
       _lastStatusRead = DateTime.now();
       emit(state.copyWith(awaitingReturn: false));
@@ -440,7 +451,7 @@ class BillingCubit extends Cubit<BillingState> {
   /// No spinner and no failure: this runs on every app switch, and the
   /// global listener would turn a failure into a snackbar the user never
   /// asked for. The last known status stays until a read succeeds.
-  Future<void> _refreshOnResume() async {
+  Future<void> _refreshOnResume({bool force = false}) async {
     // The store's own purchase sheet pauses the app; resuming from it must not
     // race the purchase flow, which polls for itself.
     if (state.status == null ||
@@ -451,7 +462,11 @@ class BillingCubit extends Cubit<BillingState> {
     }
     final now = DateTime.now();
     final last = _lastStatusRead;
-    if (last != null && now.difference(last) < _resumeRefreshInterval) return;
+    if (!force &&
+        last != null &&
+        now.difference(last) < _resumeRefreshInterval) {
+      return;
+    }
     _lastStatusRead = now;
 
     await _invalidatePurchasesCache(NoParams());
