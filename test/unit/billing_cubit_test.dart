@@ -771,7 +771,60 @@ void main() {
       await cubit.openManage();
 
       expect(cubit.state.redirectUrl, 'https://portal.test/p/1');
+      // The portal can take a payment, so its return still polls.
+      expect(cubit.state.awaitingReturn, isTrue);
       verify(() => createPortal(any())).called(1);
+    });
+
+    group('coming back from the store page', () {
+      const storeUrl = 'https://play.google.com/store/account/subscriptions';
+
+      Future<BillingCubit> openedStorePage() async {
+        when(() => getStatus(any())).thenAnswer(
+          (_) async => Right(_status(paidAccess: true, status: 'active')),
+        );
+        when(() => getStoreManagementUrl(any()))
+            .thenAnswer((_) async => const Right(storeUrl));
+        final cubit = buildCubit();
+        await cubit.load();
+        await cubit.openManage();
+        clearInteractions(getStatus);
+        return cubit;
+      }
+
+      test('is not treated as a purchase', () async {
+        final cubit = await openedStorePage();
+
+        // awaitingReturn drives the "Confirming your purchase" banner.
+        expect(cubit.state.awaitingReturn, isFalse);
+      });
+
+      test('re-reads once, quietly, even right after load', () async {
+        final cubit = await openedStorePage();
+        // The user cancelled and the period has already run out.
+        when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
+        final seen = <BillingState>[];
+        final sub = cubit.stream.listen(seen.add);
+
+        await cubit.onAppResumed();
+        await sub.cancel();
+
+        verify(() => getStatus(any())).called(1);
+        expect(cubit.state.status?.paidAccess, isFalse);
+        expect(
+          seen.any((s) => s.isSyncingStatus || s.awaitingReturn || s.isLoading),
+          isFalse,
+        );
+      });
+
+      test('the next app switch is back on the once-a-minute limit', () async {
+        final cubit = await openedStorePage();
+
+        await cubit.onAppResumed();
+        await cubit.onAppResumed();
+
+        verify(() => getStatus(any())).called(1);
+      });
     });
 
     test('reports manageUnavailable when neither path is available', () async {
