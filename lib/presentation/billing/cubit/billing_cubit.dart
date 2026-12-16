@@ -13,12 +13,16 @@ import 'package:trakli/domain/usecases/billing/get_billing_status_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_store_management_url_usecase.dart';
 import 'package:trakli/domain/usecases/billing/has_premium_entitlement_usecase.dart';
+import 'package:trakli/domain/usecases/billing/invalidate_purchases_cache_usecase.dart';
 import 'package:trakli/domain/usecases/billing/purchase_plan_usecase.dart';
 import 'package:trakli/domain/usecases/billing/restore_purchases_usecase.dart';
 import 'package:trakli/gen/translations/locale_keys.g.dart';
 
 part 'billing_cubit.freezed.dart';
 part 'billing_state.dart';
+
+/// What the last Restore purchases attempt turned up.
+enum RestoreOutcome { restored, nothingFound }
 
 @injectable
 class BillingCubit extends Cubit<BillingState> {
@@ -31,6 +35,7 @@ class BillingCubit extends Cubit<BillingState> {
   final GetOfferingPricesUseCase _getOfferingPrices;
   final GetStoreManagementUrlUseCase _getStoreManagementUrl;
   final GetActivePlanUseCase _getActivePlan;
+  final InvalidatePurchasesCacheUseCase _invalidatePurchasesCache;
 
   BillingCubit(
     this._getStatus,
@@ -42,10 +47,14 @@ class BillingCubit extends Cubit<BillingState> {
     this._getOfferingPrices,
     this._getStoreManagementUrl,
     this._getActivePlan,
+    this._invalidatePurchasesCache,
   ) : super(BillingState.initial());
 
   Future<void> load() async {
     emit(state.copyWith(isLoading: true, failure: const Failure.none()));
+    // A cancellation or expiry that happened since the last read is only
+    // visible once RevenueCat's cached CustomerInfo is dropped.
+    await _invalidatePurchasesCache(NoParams());
     final result = await _getStatus(NoParams());
     final premiumResult = await _hasPremium(NoParams());
     final storePremium = premiumResult.fold((_) => false, (v) => v);
@@ -160,6 +169,9 @@ class BillingCubit extends Cubit<BillingState> {
       }
       if (isClosed) return;
 
+      // Each attempt must see the store afresh: a purchase, a restore or a
+      // cancellation all change entitlements behind RevenueCat's cache.
+      await _invalidatePurchasesCache(NoParams());
       final result = await _getStatus(NoParams());
       final premiumResult = await _hasPremium(NoParams());
       final storePremium = premiumResult.fold((_) => false, (v) => v);
@@ -296,7 +308,11 @@ class BillingCubit extends Cubit<BillingState> {
   }
 
   Future<void> restorePurchases() async {
-    emit(state.copyWith(isPurchasing: true, failure: const Failure.none()));
+    emit(state.copyWith(
+      isPurchasing: true,
+      failure: const Failure.none(),
+      restoreOutcome: null,
+    ));
     final result = await _restorePurchases(NoParams());
     await result.fold(
       (failure) async {
@@ -309,11 +325,25 @@ class BillingCubit extends Cubit<BillingState> {
         }
         emit(state.copyWith(isPurchasing: false, failure: failure));
       },
-      (_) async {
-        emit(state.copyWith(isPurchasing: false));
-        await refreshUntilPaid();
+      (restored) async {
+        // Say which it was. Reporting only failures leaves the common case —
+        // a store account with nothing to restore — completely silent.
+        emit(state.copyWith(
+          isPurchasing: false,
+          restoreOutcome:
+              restored ? RestoreOutcome.restored : RestoreOutcome.nothingFound,
+        ));
+        if (restored) {
+          await refreshUntilPaid();
+        }
       },
     );
+  }
+
+  /// Drops the one-shot restore result once the UI has reported it.
+  void clearRestoreOutcome() {
+    if (state.restoreOutcome == null) return;
+    emit(state.copyWith(restoreOutcome: null));
   }
 
   Future<void> startCheckout({

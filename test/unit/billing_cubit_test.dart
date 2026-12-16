@@ -9,6 +9,7 @@ import 'package:trakli/domain/entities/store_offering_prices.dart';
 import 'package:trakli/domain/usecases/billing/create_checkout_usecase.dart';
 import 'package:trakli/domain/usecases/billing/create_portal_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_active_plan_usecase.dart';
+import 'package:trakli/domain/usecases/billing/invalidate_purchases_cache_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_billing_status_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_store_management_url_usecase.dart';
@@ -35,6 +36,9 @@ class _MockGetStoreManagementUrl extends Mock
     implements GetStoreManagementUrlUseCase {}
 
 class _MockGetActivePlan extends Mock implements GetActivePlanUseCase {}
+
+class _MockInvalidatePurchasesCache extends Mock
+    implements InvalidatePurchasesCacheUseCase {}
 
 BillingStatusEntity _status({
   bool paidAccess = false,
@@ -65,6 +69,7 @@ void main() {
   late _MockGetOfferingPrices getOfferingPrices;
   late _MockGetStoreManagementUrl getStoreManagementUrl;
   late _MockGetActivePlan getActivePlan;
+  late _MockInvalidatePurchasesCache invalidatePurchasesCache;
 
   setUpAll(() {
     registerFallbackValue(NoParams());
@@ -84,12 +89,15 @@ void main() {
     getOfferingPrices = _MockGetOfferingPrices();
     getStoreManagementUrl = _MockGetStoreManagementUrl();
     getActivePlan = _MockGetActivePlan();
+    invalidatePurchasesCache = _MockInvalidatePurchasesCache();
 
     when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
     when(() => hasPremium(any())).thenAnswer((_) async => const Right(false));
     when(() => getStoreManagementUrl(any()))
         .thenAnswer((_) async => const Right(null));
     when(() => getActivePlan(any())).thenAnswer((_) async => const Right(null));
+    when(() => invalidatePurchasesCache(any()))
+        .thenAnswer((_) async => const Right(unit));
   });
 
   BillingCubit buildCubit() => BillingCubit(
@@ -102,6 +110,7 @@ void main() {
         getOfferingPrices,
         getStoreManagementUrl,
         getActivePlan,
+        invalidatePurchasesCache,
       );
 
   group('load', () {
@@ -320,6 +329,43 @@ void main() {
       expect(cubit.state.isPurchasing, isFalse);
       expect(cubit.state.isSyncingStatus, isFalse);
       verify(() => getStatus(any())).called(greaterThanOrEqualTo(1));
+    });
+
+    test('reports that a restore found a purchase', () async {
+      when(() => restorePurchases(any()))
+          .thenAnswer((_) async => const Right(true));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
+
+      final cubit = buildCubit();
+      await cubit.restorePurchases();
+
+      expect(cubit.state.restoreOutcome, RestoreOutcome.restored);
+    });
+
+    test('reports that a restore found nothing, rather than saying nothing',
+        () async {
+      when(() => restorePurchases(any()))
+          .thenAnswer((_) async => const Right(false));
+
+      final cubit = buildCubit();
+      await cubit.restorePurchases();
+
+      expect(cubit.state.restoreOutcome, RestoreOutcome.nothingFound);
+      // Nothing was restored, so there is no server state worth polling for.
+      verifyNever(() => getStatus(any()));
+    });
+
+    test('clears the outcome once the UI has reported it', () async {
+      when(() => restorePurchases(any()))
+          .thenAnswer((_) async => const Right(false));
+
+      final cubit = buildCubit();
+      await cubit.restorePurchases();
+      cubit.clearRestoreOutcome();
+
+      expect(cubit.state.restoreOutcome, isNull);
     });
 
     test('keeps the failure in state when restoring fails', () async {

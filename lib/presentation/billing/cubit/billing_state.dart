@@ -35,6 +35,11 @@ class BillingState with _$BillingState {
     /// card happens to be in view. Null when nothing is held, or when the
     /// entitled product is not one of the two the paywall sells.
     required String? activePlanId,
+
+    /// One-shot result of the last Restore purchases tap. A restore that
+    /// finds nothing otherwise looks exactly like a button that does not
+    /// work, so the UI reports either outcome and then clears this.
+    required RestoreOutcome? restoreOutcome,
   }) = _BillingState;
 
   factory BillingState.initial() => const BillingState(
@@ -55,5 +60,6 @@ class BillingState with _$BillingState {
         yearlyPerMonthPrice: null,
         currencyCode: null,
         activePlanId: null,
+        restoreOutcome: null,
       );
 }
