@@ -29,6 +29,12 @@ abstract class PurchasesRepository {
   /// Returns [Failure.notFound] when offerings fail or current is null.
   Future<Either<Failure, StoreOfferingPrices>> getCurrentOfferingPrices();
 
+  /// Drops RevenueCat's cached `CustomerInfo` so the next read is fetched
+  /// fresh. Without this a cancellation or an expiry is invisible for the
+  /// rest of the session: the cached entitlement keeps reporting active and
+  /// the app goes on granting premium to an account that no longer has it.
+  Future<Either<Failure, Unit>> invalidateCustomerInfoCache();
+
   Future<Either<Failure, Unit>> logIn(String appUserId);
 
   Future<Either<Failure, Unit>> logOut();
