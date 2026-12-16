@@ -94,4 +94,47 @@ void main() {
       expect(state.isManagedElsewhere, isFalse);
     });
   });
+
+  group('isManagedOnWeb', () {
+    test('is true for a web subscription', () {
+      final state = _state(
+        status: _status(paidAccess: true, plan: 'yearly', source: 'web'),
+      );
+
+      expect(state.isManagedOnWeb, isTrue);
+    });
+
+    test('is false for a store subscription this store cannot name', () {
+      // Could be the other app store, or a store read that failed: the app
+      // cannot tell, so it must not name a place.
+      final state = _state(
+        status: _status(paidAccess: true, plan: 'yearly', source: 'store'),
+      );
+
+      expect(state.isManagedOnWeb, isFalse);
+    });
+
+    test('is false when the server does not send a source', () {
+      final state = _state(status: _status(paidAccess: true));
+
+      expect(state.isManagedOnWeb, isFalse);
+    });
+
+    test('is false when this store can sell here anyway', () {
+      final state = _state(
+        status: _status(paidAccess: true, plan: 'yearly', source: 'web'),
+        storePlan: 'monthly',
+      );
+
+      expect(state.isManagedOnWeb, isFalse);
+    });
+
+    test('is false once access has ended', () {
+      final state = _state(
+        status: _status(paidAccess: false, plan: 'yearly', source: 'web'),
+      );
+
+      expect(state.isManagedOnWeb, isFalse);
+    });
+  });
 }

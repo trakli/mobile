@@ -226,12 +226,50 @@ void main() {
 
     // The yearly card opens first and carries the current-plan chip...
     expect(find.text(LocaleKeys.paidAccessActive.tr()), findsOneWidget);
-    // ...while the bar still refuses to sell anything on this store.
+    // ...while the bar still refuses to sell anything, and says where to go.
+    expect(find.text(LocaleKeys.plansManagedOnWeb.tr()), findsOneWidget);
+    expect(find.text(LocaleKeys.plansManagedOnWebNote.tr()), findsOneWidget);
+    expect(find.text(LocaleKeys.plansManagedElsewhere.tr()), findsNothing);
+    expect(find.text(LocaleKeys.plansManagedElsewhereNote.tr()), findsNothing);
+    expect(find.text(LocaleKeys.plansSwitchTo.tr(args: ['Monthly'])),
+        findsNothing);
+  });
+
+  testWidgets('keeps the generic wording when another store holds the plan',
+      (tester) async {
+    when(() => auth.state).thenReturn(
+      const AuthState.authenticated(
+        UserEntity(id: 1, firstName: 'Ada', email: 'ada@example.com'),
+      ),
+    );
+    // Bought through RevenueCat, but not on this store: "store" does not say
+    // which one, so no place is named.
+    when(() => billing.state).thenReturn(
+      BillingState.initial().copyWith(
+        monthlyPrice: r'$4.99',
+        yearlyPrice: r'$49.99',
+        currencyCode: 'USD',
+        status: const BillingStatusEntity(
+          paidAccess: true,
+          hasBillingAccount: true,
+          status: 'active',
+          plan: 'yearly',
+          source: 'store',
+          limits: BillingLimitsEntity(),
+          aiUsage: AiUsageEntity(used: 0, allowance: 0, remaining: 0),
+        ),
+        activePlanId: null,
+      ),
+    );
+
+    await pumpPaywall(tester);
+
     expect(find.text(LocaleKeys.plansManagedElsewhere.tr()), findsOneWidget);
     expect(
       find.text(LocaleKeys.plansManagedElsewhereNote.tr()),
       findsOneWidget,
     );
+    expect(find.text(LocaleKeys.plansManagedOnWeb.tr()), findsNothing);
   });
 
   testWidgets('offers a plan switch when the store names the active plan',

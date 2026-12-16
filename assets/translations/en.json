@@ -1263,6 +1263,8 @@
   "signInAnyway": "Sign in anyway",
   "plansManagedElsewhere": "Managed elsewhere",
   "plansManagedElsewhereNote": "Your subscription was set up outside this app. Use Manage plan to make changes.",
+  "plansManagedOnWeb": "Managed on the web",
+  "plansManagedOnWebNote": "You subscribed on the web. Use Manage plan to change or cancel it there.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Everything you track, without the ceiling",
   "plansHeroSubtitle": "One subscription lifts every limit on your account and opens the AI that reads your ledger.",

@@ -1263,6 +1263,8 @@
   "signInAnyway": "Trotzdem anmelden",
   "plansManagedElsewhere": "Woanders verwaltet",
   "plansManagedElsewhereNote": "Ihr Abonnement wurde außerhalb dieser App eingerichtet. Nehmen Sie Änderungen über „Plan verwalten“ vor.",
+  "plansManagedOnWeb": "Im Web verwaltet",
+  "plansManagedOnWebNote": "Sie haben Ihr Abonnement im Web abgeschlossen. Ändern oder kündigen Sie es über „Plan verwalten“.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Alles erfassen, ohne Obergrenze",
   "plansHeroSubtitle": "Ein Abo hebt jedes Limit deines Kontos auf und öffnet die KI, die dein Hauptbuch liest.",

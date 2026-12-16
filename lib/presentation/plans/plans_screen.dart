@@ -235,6 +235,7 @@ class _PlansScreenState extends State<PlansScreen> {
                                 perMonth: _perMonthLabel(focused.id, state),
                                 activePlanId: state.currentPlanId,
                                 managedElsewhere: state.isManagedElsewhere,
+                                managedOnWeb: state.isManagedOnWeb,
                                 onSelect: (id) =>
                                     setState(() => _selected = id),
                               ),
@@ -250,6 +251,7 @@ class _PlansScreenState extends State<PlansScreen> {
                       // Paid but not through this store — refuse to sell a
                       // second subscription on top of it.
                       managedElsewhere: state.isManagedElsewhere,
+                      managedOnWeb: state.isManagedOnWeb,
                       signedIn: signedIn,
                       onSignIn: () => _signInToSubscribe(focused.id),
                     ),
@@ -334,6 +336,9 @@ class _Body extends StatelessWidget {
   /// Paid through the web or the other app store; see
   /// [BillingStatePlan.isManagedElsewhere].
   final bool managedElsewhere;
+
+  /// [managedElsewhere], and known to be the web.
+  final bool managedOnWeb;
   final ValueChanged<String> onSelect;
 
   const _Body({
@@ -346,6 +351,7 @@ class _Body extends StatelessWidget {
     required this.perMonth,
     required this.activePlanId,
     required this.managedElsewhere,
+    required this.managedOnWeb,
     required this.onSelect,
   });
 
@@ -383,9 +389,11 @@ class _Body extends StatelessWidget {
             child: Text(
               // Not bought on this store, so say where it is managed, or the
               // user may try to subscribe again from here and double-pay.
-              managedElsewhere
-                  ? LocaleKeys.plansManagedElsewhereNote.tr()
-                  : LocaleKeys.plansAlreadyPremium.tr(),
+              managedOnWeb
+                  ? LocaleKeys.plansManagedOnWebNote.tr()
+                  : managedElsewhere
+                      ? LocaleKeys.plansManagedElsewhereNote.tr()
+                      : LocaleKeys.plansAlreadyPremium.tr(),
             ),
           ),
         ],
@@ -693,6 +701,9 @@ class _PurchaseBar extends StatelessWidget {
   /// Stripe, typically). Selling an IAP here would double-charge.
   final bool managedElsewhere;
 
+  /// [managedElsewhere], and known to be the web, so the label can say so.
+  final bool managedOnWeb;
+
   /// False for a visitor with no account. The store would hang the purchase
   /// on an anonymous id the server never sees, so the bar offers sign-in
   /// instead of the sale.
@@ -708,6 +719,7 @@ class _PurchaseBar extends StatelessWidget {
     required this.busy,
     required this.isActivePlan,
     required this.managedElsewhere,
+    required this.managedOnWeb,
     required this.signedIn,
     required this.onSignIn,
   });
@@ -718,13 +730,15 @@ class _PurchaseBar extends StatelessWidget {
     final hasPrice = price != null && price!.isNotEmpty;
     final label = !signedIn
         ? LocaleKeys.plansSignInToSubscribe.tr()
-        : managedElsewhere
-            ? LocaleKeys.plansManagedElsewhere.tr()
-            : isActivePlan
-                ? LocaleKeys.plansCurrentPlan.tr()
-                : paidAccess
-                    ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
-                    : LocaleKeys.plansStartPremium.tr();
+        : managedOnWeb
+            ? LocaleKeys.plansManagedOnWeb.tr()
+            : managedElsewhere
+                ? LocaleKeys.plansManagedElsewhere.tr()
+                : isActivePlan
+                    ? LocaleKeys.plansCurrentPlan.tr()
+                    : paidAccess
+                        ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
+                        : LocaleKeys.plansStartPremium.tr();
 
     return Container(
       padding: EdgeInsets.fromLTRB(16.lx, 10.lx, 16.lx, 12.lx),

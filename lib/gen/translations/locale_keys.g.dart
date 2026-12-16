@@ -1264,6 +1264,8 @@ abstract class  LocaleKeys {
   static const signInAnyway = 'signInAnyway';
   static const plansManagedElsewhere = 'plansManagedElsewhere';
   static const plansManagedElsewhereNote = 'plansManagedElsewhereNote';
+  static const plansManagedOnWeb = 'plansManagedOnWeb';
+  static const plansManagedOnWebNote = 'plansManagedOnWebNote';
   static const plansTitle = 'plansTitle';
   static const plansHeroTitle = 'plansHeroTitle';
   static const plansHeroSubtitle = 'plansHeroSubtitle';

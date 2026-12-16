@@ -1267,6 +1267,8 @@
   "signInAnyway": "تسجيل الدخول على أي حال",
   "plansManagedElsewhere": "يُدار من مكان آخر",
   "plansManagedElsewhereNote": "تم إعداد اشتراكك خارج هذا التطبيق. استخدم \"إدارة الخطة\" لإجراء أي تغييرات.",
+  "plansManagedOnWeb": "يُدار عبر الويب",
+  "plansManagedOnWebNote": "اشتركت عبر الويب. استخدم \"إدارة الخطة\" لتغيير الاشتراك أو إلغائه.",
   "plansTitle": "Trakli بريميوم",
   "plansHeroTitle": "كل ما تتتبعه، بلا سقف",
   "plansHeroSubtitle": "اشتراك واحد يرفع كل الحدود على حسابك ويفتح الذكاء الاصطناعي الذي يقرأ دفترك.",

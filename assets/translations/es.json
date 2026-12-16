@@ -1263,6 +1263,8 @@
   "signInAnyway": "Iniciar sesión de todos modos",
   "plansManagedElsewhere": "Administrado en otro lugar",
   "plansManagedElsewhereNote": "Tu suscripción se configuró fuera de esta aplicación. Usa Administrar plan para hacer cambios.",
+  "plansManagedOnWeb": "Administrado en la web",
+  "plansManagedOnWebNote": "Te suscribiste en la web. Usa Administrar plan para cambiarla o cancelarla.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Todo lo que registras, sin límites",
   "plansHeroSubtitle": "Una suscripción levanta todos los límites de tu cuenta y abre la IA que lee tu libro contable.",
