@@ -50,7 +50,11 @@ class BillingCubit extends Cubit<BillingState> {
     this._invalidatePurchasesCache,
   ) : super(BillingState.initial());
 
+  static const _resumeRefreshInterval = Duration(minutes: 1);
+  DateTime? _lastStatusRead;
+
   Future<void> load() async {
+    _lastStatusRead = DateTime.now();
     emit(state.copyWith(isLoading: true, failure: const Failure.none()));
     // A cancellation or expiry that happened since the last read is only
     // visible once RevenueCat's cached CustomerInfo is dropped.
@@ -420,10 +424,52 @@ class BillingCubit extends Cubit<BillingState> {
   void redirectHandled() => emit(state.copyWith(redirectUrl: null));
 
   /// The app came back to the foreground. If the user had just been sent to
-  /// Stripe, poll until server paid access catches up.
+  /// Stripe, poll until server paid access catches up. Otherwise re-read
+  /// quietly: a cancellation, renewal or expiry made in the store while the
+  /// app was in the background would leave the shown plan stale.
   Future<void> onAppResumed() async {
-    if (!state.awaitingReturn) return;
-    emit(state.copyWith(awaitingReturn: false));
-    await refreshUntilPaid();
+    if (state.awaitingReturn) {
+      _lastStatusRead = DateTime.now();
+      emit(state.copyWith(awaitingReturn: false));
+      await refreshUntilPaid();
+      return;
+    }
+    await _refreshOnResume();
+  }
+
+  /// No spinner and no failure: this runs on every app switch, and the
+  /// global listener would turn a failure into a snackbar the user never
+  /// asked for. The last known status stays until a read succeeds.
+  Future<void> _refreshOnResume() async {
+    // The store's own purchase sheet pauses the app; resuming from it must not
+    // race the purchase flow, which polls for itself.
+    if (state.status == null ||
+        state.isLoading ||
+        state.isPurchasing ||
+        state.isSyncingStatus) {
+      return;
+    }
+    final now = DateTime.now();
+    final last = _lastStatusRead;
+    if (last != null && now.difference(last) < _resumeRefreshInterval) return;
+    _lastStatusRead = now;
+
+    await _invalidatePurchasesCache(NoParams());
+    final result = await _getStatus(NoParams());
+    if (isClosed) return;
+    final status = result.toNullable();
+    if (status == null) return;
+    final premiumResult = await _hasPremium(NoParams());
+    final storePremium = premiumResult.fold((_) => false, (v) => v);
+    final storeManageUrl = await _readStoreManageUrl();
+    final activePlanId = await _readActivePlanId();
+    if (isClosed) return;
+    emit(state.copyWith(
+      status: _withStoreManageUrl(
+        _mergePremium(status, storePremium),
+        storeManageUrl,
+      ),
+      activePlanId: activePlanId,
+    ));
   }
 }
