@@ -1263,6 +1263,8 @@
   "signInAnyway": "Accedi comunque",
   "plansManagedElsewhere": "Gestito altrove",
   "plansManagedElsewhereNote": "Il tuo abbonamento è stato attivato fuori da questa app. Usa Gestisci piano per apportare modifiche.",
+  "plansManagedOnWeb": "Gestito sul web",
+  "plansManagedOnWebNote": "Ti sei abbonato sul web. Usa Gestisci piano per modificarlo o annullarlo.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Tutto ciò che registri, senza limiti",
   "plansHeroSubtitle": "Un abbonamento rimuove ogni limite del tuo account e apre l'IA che legge il tuo registro.",

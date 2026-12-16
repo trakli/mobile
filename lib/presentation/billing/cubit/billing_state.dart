@@ -83,4 +83,11 @@ extension BillingStatePlan on BillingState {
   /// this check, because `store` does not say which of the two stores.
   bool get isManagedElsewhere =>
       (status?.paidAccess ?? false) && activePlanId == null;
+
+  /// [isManagedElsewhere] because of a web (Stripe) subscription, which the
+  /// server names for certain. Other cases keep the generic wording: an App
+  /// Store subscription on Android looks the same here as a store read that
+  /// failed, and naming the wrong store would send the user the wrong way.
+  bool get isManagedOnWeb =>
+      isManagedElsewhere && status?.source == BillingSources.web;
 }

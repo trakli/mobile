@@ -1263,6 +1263,8 @@
   "signInAnyway": "Se connecter quand même",
   "plansManagedElsewhere": "Géré ailleurs",
   "plansManagedElsewhereNote": "Votre abonnement a été souscrit en dehors de cette application. Utilisez Gérer le forfait pour effectuer des changements.",
+  "plansManagedOnWeb": "Géré sur le web",
+  "plansManagedOnWebNote": "Vous vous êtes abonné sur le web. Utilisez Gérer le forfait pour le modifier ou l'annuler.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Tout suivre, sans plafond",
   "plansHeroSubtitle": "Un abonnement lève toutes les limites de ton compte et ouvre l'IA qui lit ton registre.",
