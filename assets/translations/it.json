@@ -1288,6 +1288,8 @@
   "planUsage": "Utilizzo",
   "planUsedOf": "{used} di {limit}",
   "planRenews": "Si rinnova il {}",
+  "planEndsOn": "Premium fino al {}",
+  "paidAccessCancelled": "Annullato",
   "planFreeHeroBody": "Sei sul piano gratuito. Passa a Premium per rimuovere ogni limite.",
   "planPremiumHeroBody": "Ogni limite rimosso. Grazie per sostenere Trakli.",
   "planSeePlans": "Vedi i piani",

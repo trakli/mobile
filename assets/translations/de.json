@@ -1288,6 +1288,8 @@
   "planUsage": "Nutzung",
   "planUsedOf": "{used} von {limit}",
   "planRenews": "Verlängert sich am {}",
+  "planEndsOn": "Premium bis {}",
+  "paidAccessCancelled": "Gekündigt",
   "planFreeHeroBody": "Du nutzt den kostenlosen Tarif. Upgrade, um alle Limits aufzuheben.",
   "planPremiumHeroBody": "Alle Limits aufgehoben. Danke, dass du Trakli unterstützt.",
   "planSeePlans": "Tarife ansehen",
