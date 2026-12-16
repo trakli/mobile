@@ -7,6 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:trakli/core/constants/plan_constants.dart';
+import 'package:trakli/core/usecases/usecase.dart';
+import 'package:trakli/di/injection.dart';
+import 'package:trakli/domain/usecases/sync/check_pending_changes_usecase.dart';
+import 'package:trakli/core/utils/currency_formater.dart';
 import 'package:trakli/core/utils/pending_paywall.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
@@ -15,9 +19,11 @@ import 'package:trakli/presentation/auth/pages/login_screen.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
 import 'package:trakli/presentation/plans/cubit/plans_cubit.dart';
 import 'package:trakli/presentation/utils/app_navigator.dart';
+import 'package:trakli/presentation/utils/dialogs.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_type.dart';
 import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
+import 'package:trakli/presentation/utils/helpers.dart' show openUrl;
 
 /// The paywall: a value hero, a billing-period switch and one card per plan,
 /// over a sticky purchase bar.
@@ -97,7 +103,11 @@ class _PlansScreenState extends State<PlansScreen> {
     final code = state.currencyCode;
     if (perMonth == null || code == null || code.isEmpty) return null;
     return LocaleKeys.plansPerMonth.tr(
-      args: [NumberFormat.simpleCurrency(name: code).format(perMonth)],
+      args: [
+        spaceAlphabeticCurrencySymbol(
+          NumberFormat.simpleCurrency(name: code).format(perMonth),
+        ),
+      ],
     );
   }
 
@@ -124,7 +134,26 @@ class _PlansScreenState extends State<PlansScreen> {
   /// and that is an anonymous id until sign-in calls `Purchases.logIn`. Buying
   /// first would strand the subscription on an id no account owns, so the
   /// offer is shown in full and only the transaction waits.
-  void _signInToSubscribe(String planId) {
+  /// Signing in wipes this device's database, and while the plan excludes
+  /// sync nothing is pulled back down to replace it, so anything entered
+  /// without an account simply disappears. The gate is what sends people
+  /// down this path, so it is the gate that has to say so first.
+  Future<bool> _confirmLocalDataLoss() async {
+    final result = await getIt<CheckPendingChangesUsecase>()(NoParams());
+    // If the check itself fails, do not block the purchase on it.
+    final hasLocalData = result.fold((_) => false, (pending) => pending);
+    if (!hasLocalData || !mounted) return true;
+    return showConfirmationDialog(
+      context,
+      title: LocaleKeys.signInClearsDeviceTitle.tr(),
+      message: LocaleKeys.signInClearsDeviceMessage.tr(),
+      confirmText: LocaleKeys.signInAnyway.tr(),
+    );
+  }
+
+  Future<void> _signInToSubscribe(String planId) async {
+    if (!await _confirmLocalDataLoss()) return;
+    if (!mounted) return;
     PendingPaywall.remember(planId);
     AppNavigator.push(context, const LoginScreen()).then((_) {
       // Backing out of the login screen abandons the purchase, so the intent
@@ -398,7 +427,56 @@ class _Body extends StatelessWidget {
           icon: LucideIcons.shieldCheck,
           text: LocaleKeys.plansFinePrint.tr(),
         ),
+        SizedBox(height: 12.lx),
+        // Both stores expect the subscription terms to be reachable from the
+        // screen that sells the subscription, not only from an About sheet.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _PolicyLink(
+              label: LocaleKeys.termsAndConditions.tr(),
+              url: 'https://trakli.app/terms',
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.lx),
+              child: Text(
+                '\u00b7',
+                style: TextStyle(fontSize: 12.lx, color: t.textMuted),
+              ),
+            ),
+            _PolicyLink(
+              label: LocaleKeys.privacyPolicy.tr(),
+              url: 'https://trakli.app/privacy',
+            ),
+          ],
+        ),
       ],
+    );
+  }
+}
+
+/// An underlined external link in the paywall's fine print.
+class _PolicyLink extends StatelessWidget {
+  final String label;
+  final String url;
+
+  const _PolicyLink({required this.label, required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tones;
+    return GestureDetector(
+      onTap: () => openUrl(url: url),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12.lx,
+          fontWeight: FontWeight.w600,
+          color: t.textMuted,
+          decoration: TextDecoration.underline,
+          decorationColor: t.textMuted,
+        ),
+      ),
     );
   }
 }

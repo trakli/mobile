@@ -1256,6 +1256,11 @@ abstract class  LocaleKeys {
   static const planLimits = 'planLimits';
   static const refreshStatusHint = 'refreshStatusHint';
   static const restorePurchasesHint = 'restorePurchasesHint';
+  static const restoreSucceeded = 'restoreSucceeded';
+  static const restoreNothingFound = 'restoreNothingFound';
+  static const signInClearsDeviceTitle = 'signInClearsDeviceTitle';
+  static const signInClearsDeviceMessage = 'signInClearsDeviceMessage';
+  static const signInAnyway = 'signInAnyway';
   static const plansTitle = 'plansTitle';
   static const plansHeroTitle = 'plansHeroTitle';
   static const plansHeroSubtitle = 'plansHeroSubtitle';
