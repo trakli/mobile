@@ -116,8 +116,8 @@ void main() {
   group('load', () {
     test('surfaces the server status when the store reports no entitlement',
         () async {
-      when(() => getStatus(any()))
-          .thenAnswer((_) async => Right(_status(paidAccess: true, status: 'active')));
+      when(() => getStatus(any())).thenAnswer(
+          (_) async => Right(_status(paidAccess: true, status: 'active')));
 
       final cubit = buildCubit();
       await cubit.load();
@@ -262,9 +262,8 @@ void main() {
       expect(cubit.state.isSyncingStatus, isFalse);
       expect(cubit.state.status!.paidAccess, isTrue);
       verify(() => getStatus(any())).called(greaterThanOrEqualTo(1));
-      final params =
-          verify(() => purchasePlan(captureAny())).captured.single
-              as PurchasePlanUseCaseParams;
+      final params = verify(() => purchasePlan(captureAny())).captured.single
+          as PurchasePlanUseCaseParams;
       expect(params.plan, 'yearly');
     });
 
@@ -316,7 +315,8 @@ void main() {
   });
 
   group('cache invalidation', () {
-    test('drops RevenueCat\'s cache before each status read, so a cancellation lands in the same session',
+    test(
+        'drops RevenueCat\'s cache before each status read, so a cancellation lands in the same session',
         () async {
       // Order matters: reading status first would miss a change that
       // happened since the last refresh, because RevenueCat caches
@@ -355,7 +355,8 @@ void main() {
 
       // Three attempts, each preceded by its own invalidation, plus the one
       // from the load() the test's setUp does not run — so at least three.
-      verify(() => invalidatePurchasesCache(any())).called(greaterThanOrEqualTo(3));
+      verify(() => invalidatePurchasesCache(any()))
+          .called(greaterThanOrEqualTo(3));
     });
   });
 
@@ -506,7 +507,8 @@ void main() {
       expect(params.region, 'eu');
     });
 
-    test('redirectHandled clears the url so it is not launched twice', () async {
+    test('redirectHandled clears the url so it is not launched twice',
+        () async {
       when(() => createCheckout(any()))
           .thenAnswer((_) async => const Right('https://checkout.test/s/1'));
 
@@ -560,7 +562,7 @@ void main() {
       expect(cubit.state.isSyncingStatus, isFalse);
     });
 
-    test('does nothing when the user was never sent to a redirect', () async {
+    test('does nothing before any status has been read', () async {
       final cubit = buildCubit();
       await cubit.onAppResumed();
 
@@ -578,6 +580,76 @@ void main() {
       await cubit.openPortal();
       await cubit.onAppResumed();
       clearInteractions(getStatus);
+      await cubit.onAppResumed();
+
+      verifyNever(() => getStatus(any()));
+    });
+  });
+
+  group('onAppResumed without a redirect', () {
+    // A store-side change (cancel, renew, expire) happens while Trakli is in
+    // the background. Seed state directly: load() would start the throttle.
+    BillingCubit seeded(BillingStatusEntity status) {
+      final cubit = buildCubit();
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      cubit.emit(cubit.state.copyWith(status: status));
+      return cubit;
+    }
+
+    test('re-reads status so an expiry drops the account to free', () async {
+      when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
+      final cubit = seeded(_status(paidAccess: true, status: 'active'));
+      final seen = <BillingState>[];
+      final sub = cubit.stream.listen(seen.add);
+
+      await cubit.onAppResumed();
+      await sub.cancel();
+
+      expect(cubit.state.status?.paidAccess, isFalse);
+      expect(seen.any((s) => s.isLoading), isFalse);
+      verifyInOrder([
+        () => invalidatePurchasesCache(any()),
+        () => getStatus(any()),
+      ]);
+    });
+
+    test('keeps the last status and raises no failure when the read fails',
+        () async {
+      when(() => getStatus(any()))
+          .thenAnswer((_) async => const Left(Failure.networkError()));
+      final paid = _status(paidAccess: true, status: 'active');
+      final cubit = seeded(paid);
+
+      await cubit.onAppResumed();
+
+      expect(cubit.state.status, paid);
+      expect(cubit.state.failure, const Failure.none());
+    });
+
+    test('stays out of the way of a purchase in flight', () async {
+      final cubit = seeded(_status(paidAccess: true, status: 'active'));
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      cubit.emit(cubit.state.copyWith(isPurchasing: true));
+
+      await cubit.onAppResumed();
+
+      verifyNever(() => getStatus(any()));
+    });
+
+    test('reads at most once a minute across app switches', () async {
+      final cubit = seeded(_status(paidAccess: true, status: 'active'));
+
+      await cubit.onAppResumed();
+      await cubit.onAppResumed();
+
+      verify(() => getStatus(any())).called(1);
+    });
+
+    test('a read just made by load counts toward that minute', () async {
+      final cubit = buildCubit();
+      await cubit.load();
+      clearInteractions(getStatus);
+
       await cubit.onAppResumed();
 
       verifyNever(() => getStatus(any()));
@@ -617,7 +689,8 @@ void main() {
       verify(() => getStatus(any())).called(2);
     });
 
-    test('does not raise a failure when status polling fails but store is premium',
+    test(
+        'does not raise a failure when status polling fails but store is premium',
         () async {
       when(() => getStatus(any()))
           .thenAnswer((_) async => const Left(Failure.notFound()));
