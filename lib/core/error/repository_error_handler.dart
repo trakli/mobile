@@ -82,6 +82,7 @@ class RepositoryErrorHandler {
       notFound: (_) => NotFoundException('Resource not found'),
       duplicate: (DuplicateFailure f) => DuplicateException(f.message),
       cancel: (CancelFailure value) => CancelException('Operation cancelled'),
+      storeError: (_) => ServerException('Store purchase failed'),
     );
   }
 }

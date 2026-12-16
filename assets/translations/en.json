@@ -158,6 +158,7 @@
   "notFoundDesc": "The requested resource was not found.",
   "fileTooLargeDesc": "The file is too large to upload. Please choose a smaller file.",
   "serverErrorDesc": "A server error occurred. Please try again later.",
+  "purchaseFailedDesc": "The store couldn't complete the purchase. Please try again.",
   "cacheErrorDesc": "A cache error occurred. Please try again later.",
   "syncErrorDesc": "A sync error occurred. Please try again later.",
   "unauthorizedErrorDesc": "Unauthorized error. Please try again later.",

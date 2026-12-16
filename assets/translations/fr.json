@@ -148,6 +148,7 @@
   "notFoundDesc": "La ressource demandée n'a pas été trouvée.",
   "fileTooLargeDesc": "Le fichier est trop volumineux pour être téléversé. Veuillez choisir un fichier plus petit.",
   "serverErrorDesc": "Une erreur de serveur est survenue. Veuillez réessayer plus tard.",
+  "purchaseFailedDesc": "La boutique n'a pas pu finaliser l'achat. Veuillez réessayer.",
   "cacheErrorDesc": "Une erreur de cache est survenue. Veuillez réessayer plus tard.",
   "syncErrorDesc": "Une erreur de synchronisation est survenue. Veuillez réessayer plus tard.",
   "unauthorizedErrorDesc": "Une erreur d'autorisation est survenue. Veuillez réessayer plus tard.",

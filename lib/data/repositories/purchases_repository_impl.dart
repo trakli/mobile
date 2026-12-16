@@ -20,17 +20,12 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
     return offering.monthly ?? offering.getPackage(StorePackages.monthly);
   }
 
-  Either<Failure, T> _mapPlatformException<T>(PlatformException e) {
-    final code = PurchasesErrorHelper.getErrorCode(e);
-    if (code == PurchasesErrorCode.purchaseCancelledError) {
-      return left(const Failure.cancel());
-    }
-    if (code == PurchasesErrorCode.networkError ||
-        code == PurchasesErrorCode.offlineConnectionError) {
-      return left(const Failure.networkError());
-    }
-    return left(Failure.serverError(e.message ?? e.code));
-  }
+  Either<Failure, T> _mapPlatformException<T>(PlatformException e) => left(
+        failureForPurchasesError(
+          PurchasesErrorHelper.getErrorCode(e),
+          e.message ?? e.code,
+        ),
+      );
 
   @override
   Future<Either<Failure, bool>> purchasePlan(String plan) async {
@@ -234,4 +229,25 @@ String? matchActivePlan({
   }
 
   return undistinguished.length == 1 ? undistinguished.first : null;
+}
+
+/// The store refusing a purchase is not a server fault; saying so would send
+/// the user looking for an outage instead of retrying or checking payment.
+Failure failureForPurchasesError(PurchasesErrorCode code, String detail) {
+  switch (code) {
+    case PurchasesErrorCode.purchaseCancelledError:
+      return const Failure.cancel();
+    case PurchasesErrorCode.networkError:
+    case PurchasesErrorCode.offlineConnectionError:
+      return const Failure.networkError();
+    case PurchasesErrorCode.storeProblemError:
+    case PurchasesErrorCode.purchaseNotAllowedError:
+    case PurchasesErrorCode.purchaseInvalidError:
+    case PurchasesErrorCode.productNotAvailableForPurchaseError:
+    case PurchasesErrorCode.ineligibleError:
+    case PurchasesErrorCode.testStoreSimulatedPurchaseError:
+      return const Failure.storeError();
+    default:
+      return Failure.serverError(detail);
+  }
 }

@@ -152,6 +152,7 @@ abstract class  LocaleKeys {
   static const notFoundDesc = 'notFoundDesc';
   static const fileTooLargeDesc = 'fileTooLargeDesc';
   static const serverErrorDesc = 'serverErrorDesc';
+  static const purchaseFailedDesc = 'purchaseFailedDesc';
   static const cacheErrorDesc = 'cacheErrorDesc';
   static const syncErrorDesc = 'syncErrorDesc';
   static const unauthorizedErrorDesc = 'unauthorizedErrorDesc';

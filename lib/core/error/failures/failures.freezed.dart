@@ -33,6 +33,7 @@ mixin _$Failure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
@@ -50,6 +51,7 @@ mixin _$Failure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
@@ -67,6 +69,7 @@ mixin _$Failure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) =>
       throw _privateConstructorUsedError;
@@ -85,6 +88,7 @@ mixin _$Failure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
@@ -102,6 +106,7 @@ mixin _$Failure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
@@ -119,6 +124,7 @@ mixin _$Failure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) =>
       throw _privateConstructorUsedError;
@@ -227,6 +233,7 @@ class _$ServerFailureImpl extends ServerFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return serverError(message);
   }
@@ -247,6 +254,7 @@ class _$ServerFailureImpl extends ServerFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return serverError?.call(message);
   }
@@ -267,6 +275,7 @@ class _$ServerFailureImpl extends ServerFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (serverError != null) {
@@ -291,6 +300,7 @@ class _$ServerFailureImpl extends ServerFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return serverError(this);
   }
@@ -311,6 +321,7 @@ class _$ServerFailureImpl extends ServerFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return serverError?.call(this);
   }
@@ -331,6 +342,7 @@ class _$ServerFailureImpl extends ServerFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (serverError != null) {
@@ -409,6 +421,7 @@ class _$NetworkFailureImpl extends NetworkFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return networkError();
   }
@@ -429,6 +442,7 @@ class _$NetworkFailureImpl extends NetworkFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return networkError?.call();
   }
@@ -449,6 +463,7 @@ class _$NetworkFailureImpl extends NetworkFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (networkError != null) {
@@ -473,6 +488,7 @@ class _$NetworkFailureImpl extends NetworkFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return networkError(this);
   }
@@ -493,6 +509,7 @@ class _$NetworkFailureImpl extends NetworkFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return networkError?.call(this);
   }
@@ -513,6 +530,7 @@ class _$NetworkFailureImpl extends NetworkFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (networkError != null) {
@@ -610,6 +628,7 @@ class _$CacheFailureImpl extends CacheFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return cacheError(message);
   }
@@ -630,6 +649,7 @@ class _$CacheFailureImpl extends CacheFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return cacheError?.call(message);
   }
@@ -650,6 +670,7 @@ class _$CacheFailureImpl extends CacheFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (cacheError != null) {
@@ -674,6 +695,7 @@ class _$CacheFailureImpl extends CacheFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return cacheError(this);
   }
@@ -694,6 +716,7 @@ class _$CacheFailureImpl extends CacheFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return cacheError?.call(this);
   }
@@ -714,6 +737,7 @@ class _$CacheFailureImpl extends CacheFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (cacheError != null) {
@@ -819,6 +843,7 @@ class _$SyncFailureImpl extends SyncFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return syncError(message);
   }
@@ -839,6 +864,7 @@ class _$SyncFailureImpl extends SyncFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return syncError?.call(message);
   }
@@ -859,6 +885,7 @@ class _$SyncFailureImpl extends SyncFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (syncError != null) {
@@ -883,6 +910,7 @@ class _$SyncFailureImpl extends SyncFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return syncError(this);
   }
@@ -903,6 +931,7 @@ class _$SyncFailureImpl extends SyncFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return syncError?.call(this);
   }
@@ -923,6 +952,7 @@ class _$SyncFailureImpl extends SyncFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (syncError != null) {
@@ -1046,6 +1076,7 @@ class _$ValidationFailureImpl extends ValidationFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return validationError(message, errors);
   }
@@ -1066,6 +1097,7 @@ class _$ValidationFailureImpl extends ValidationFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return validationError?.call(message, errors);
   }
@@ -1086,6 +1118,7 @@ class _$ValidationFailureImpl extends ValidationFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (validationError != null) {
@@ -1110,6 +1143,7 @@ class _$ValidationFailureImpl extends ValidationFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return validationError(this);
   }
@@ -1130,6 +1164,7 @@ class _$ValidationFailureImpl extends ValidationFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return validationError?.call(this);
   }
@@ -1150,6 +1185,7 @@ class _$ValidationFailureImpl extends ValidationFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (validationError != null) {
@@ -1231,6 +1267,7 @@ class _$FileTooLargeFailureImpl extends FileTooLargeFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return fileTooLarge();
   }
@@ -1251,6 +1288,7 @@ class _$FileTooLargeFailureImpl extends FileTooLargeFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return fileTooLarge?.call();
   }
@@ -1271,6 +1309,7 @@ class _$FileTooLargeFailureImpl extends FileTooLargeFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (fileTooLarge != null) {
@@ -1295,6 +1334,7 @@ class _$FileTooLargeFailureImpl extends FileTooLargeFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return fileTooLarge(this);
   }
@@ -1315,6 +1355,7 @@ class _$FileTooLargeFailureImpl extends FileTooLargeFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return fileTooLarge?.call(this);
   }
@@ -1335,6 +1376,7 @@ class _$FileTooLargeFailureImpl extends FileTooLargeFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (fileTooLarge != null) {
@@ -1406,6 +1448,7 @@ class _$UnauthorizedFailureImpl extends UnauthorizedFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return unauthorizedError();
   }
@@ -1426,6 +1469,7 @@ class _$UnauthorizedFailureImpl extends UnauthorizedFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return unauthorizedError?.call();
   }
@@ -1446,6 +1490,7 @@ class _$UnauthorizedFailureImpl extends UnauthorizedFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (unauthorizedError != null) {
@@ -1470,6 +1515,7 @@ class _$UnauthorizedFailureImpl extends UnauthorizedFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return unauthorizedError(this);
   }
@@ -1490,6 +1536,7 @@ class _$UnauthorizedFailureImpl extends UnauthorizedFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return unauthorizedError?.call(this);
   }
@@ -1510,6 +1557,7 @@ class _$UnauthorizedFailureImpl extends UnauthorizedFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (unauthorizedError != null) {
@@ -1580,6 +1628,7 @@ class _$UnknownFailureImpl extends UnknownFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return unknownError();
   }
@@ -1600,6 +1649,7 @@ class _$UnknownFailureImpl extends UnknownFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return unknownError?.call();
   }
@@ -1620,6 +1670,7 @@ class _$UnknownFailureImpl extends UnknownFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (unknownError != null) {
@@ -1644,6 +1695,7 @@ class _$UnknownFailureImpl extends UnknownFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return unknownError(this);
   }
@@ -1664,6 +1716,7 @@ class _$UnknownFailureImpl extends UnknownFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return unknownError?.call(this);
   }
@@ -1684,6 +1737,7 @@ class _$UnknownFailureImpl extends UnknownFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (unknownError != null) {
@@ -1800,6 +1854,7 @@ class _$BadRequestImpl extends _BadRequest {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return badRequest(errors, error);
   }
@@ -1820,6 +1875,7 @@ class _$BadRequestImpl extends _BadRequest {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return badRequest?.call(errors, error);
   }
@@ -1840,6 +1896,7 @@ class _$BadRequestImpl extends _BadRequest {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (badRequest != null) {
@@ -1864,6 +1921,7 @@ class _$BadRequestImpl extends _BadRequest {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return badRequest(this);
   }
@@ -1884,6 +1942,7 @@ class _$BadRequestImpl extends _BadRequest {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return badRequest?.call(this);
   }
@@ -1904,6 +1963,7 @@ class _$BadRequestImpl extends _BadRequest {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (badRequest != null) {
@@ -1984,6 +2044,7 @@ class _$NoneFailureImpl extends NoneFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return none();
   }
@@ -2004,6 +2065,7 @@ class _$NoneFailureImpl extends NoneFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return none?.call();
   }
@@ -2024,6 +2086,7 @@ class _$NoneFailureImpl extends NoneFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (none != null) {
@@ -2048,6 +2111,7 @@ class _$NoneFailureImpl extends NoneFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return none(this);
   }
@@ -2068,6 +2132,7 @@ class _$NoneFailureImpl extends NoneFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return none?.call(this);
   }
@@ -2088,6 +2153,7 @@ class _$NoneFailureImpl extends NoneFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (none != null) {
@@ -2158,6 +2224,7 @@ class _$NotFoundFailureImpl extends NotFoundFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return notFound();
   }
@@ -2178,6 +2245,7 @@ class _$NotFoundFailureImpl extends NotFoundFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return notFound?.call();
   }
@@ -2198,6 +2266,7 @@ class _$NotFoundFailureImpl extends NotFoundFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (notFound != null) {
@@ -2222,6 +2291,7 @@ class _$NotFoundFailureImpl extends NotFoundFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return notFound(this);
   }
@@ -2242,6 +2312,7 @@ class _$NotFoundFailureImpl extends NotFoundFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return notFound?.call(this);
   }
@@ -2262,6 +2333,7 @@ class _$NotFoundFailureImpl extends NotFoundFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (notFound != null) {
@@ -2360,6 +2432,7 @@ class _$DuplicateFailureImpl extends DuplicateFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return duplicate(message);
   }
@@ -2380,6 +2453,7 @@ class _$DuplicateFailureImpl extends DuplicateFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return duplicate?.call(message);
   }
@@ -2400,6 +2474,7 @@ class _$DuplicateFailureImpl extends DuplicateFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (duplicate != null) {
@@ -2424,6 +2499,7 @@ class _$DuplicateFailureImpl extends DuplicateFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return duplicate(this);
   }
@@ -2444,6 +2520,7 @@ class _$DuplicateFailureImpl extends DuplicateFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return duplicate?.call(this);
   }
@@ -2464,6 +2541,7 @@ class _$DuplicateFailureImpl extends DuplicateFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (duplicate != null) {
@@ -2542,6 +2620,7 @@ class _$CancelFailureImpl extends CancelFailure {
     required TResult Function() notFound,
     required TResult Function(String message) duplicate,
     required TResult Function() cancel,
+    required TResult Function() storeError,
   }) {
     return cancel();
   }
@@ -2562,6 +2641,7 @@ class _$CancelFailureImpl extends CancelFailure {
     TResult? Function()? notFound,
     TResult? Function(String message)? duplicate,
     TResult? Function()? cancel,
+    TResult? Function()? storeError,
   }) {
     return cancel?.call();
   }
@@ -2582,6 +2662,7 @@ class _$CancelFailureImpl extends CancelFailure {
     TResult Function()? notFound,
     TResult Function(String message)? duplicate,
     TResult Function()? cancel,
+    TResult Function()? storeError,
     required TResult orElse(),
   }) {
     if (cancel != null) {
@@ -2606,6 +2687,7 @@ class _$CancelFailureImpl extends CancelFailure {
     required TResult Function(NotFoundFailure value) notFound,
     required TResult Function(DuplicateFailure value) duplicate,
     required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
   }) {
     return cancel(this);
   }
@@ -2626,6 +2708,7 @@ class _$CancelFailureImpl extends CancelFailure {
     TResult? Function(NotFoundFailure value)? notFound,
     TResult? Function(DuplicateFailure value)? duplicate,
     TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
   }) {
     return cancel?.call(this);
   }
@@ -2646,6 +2729,7 @@ class _$CancelFailureImpl extends CancelFailure {
     TResult Function(NotFoundFailure value)? notFound,
     TResult Function(DuplicateFailure value)? duplicate,
     TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
     required TResult orElse(),
   }) {
     if (cancel != null) {
@@ -2658,4 +2742,184 @@ class _$CancelFailureImpl extends CancelFailure {
 abstract class CancelFailure extends Failure {
   const factory CancelFailure() = _$CancelFailureImpl;
   const CancelFailure._() : super._();
+}
+
+/// @nodoc
+abstract class _$$StoreFailureImplCopyWith<$Res> {
+  factory _$$StoreFailureImplCopyWith(
+          _$StoreFailureImpl value, $Res Function(_$StoreFailureImpl) then) =
+      __$$StoreFailureImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$StoreFailureImplCopyWithImpl<$Res>
+    extends _$FailureCopyWithImpl<$Res, _$StoreFailureImpl>
+    implements _$$StoreFailureImplCopyWith<$Res> {
+  __$$StoreFailureImplCopyWithImpl(
+      _$StoreFailureImpl _value, $Res Function(_$StoreFailureImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of Failure
+  /// with the given fields replaced by the non-null parameter values.
+}
+
+/// @nodoc
+
+class _$StoreFailureImpl extends StoreFailure {
+  const _$StoreFailureImpl() : super._();
+
+  @override
+  String toString() {
+    return 'Failure.storeError()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _$StoreFailureImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function(String message) serverError,
+    required TResult Function() networkError,
+    required TResult Function(String message) cacheError,
+    required TResult Function(String message) syncError,
+    required TResult Function(String message, List<FieldError> errors)
+        validationError,
+    required TResult Function() fileTooLarge,
+    required TResult Function() unauthorizedError,
+    required TResult Function() unknownError,
+    required TResult Function(List<FieldError>? errors, String? error)
+        badRequest,
+    required TResult Function() none,
+    required TResult Function() notFound,
+    required TResult Function(String message) duplicate,
+    required TResult Function() cancel,
+    required TResult Function() storeError,
+  }) {
+    return storeError();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function(String message)? serverError,
+    TResult? Function()? networkError,
+    TResult? Function(String message)? cacheError,
+    TResult? Function(String message)? syncError,
+    TResult? Function(String message, List<FieldError> errors)? validationError,
+    TResult? Function()? fileTooLarge,
+    TResult? Function()? unauthorizedError,
+    TResult? Function()? unknownError,
+    TResult? Function(List<FieldError>? errors, String? error)? badRequest,
+    TResult? Function()? none,
+    TResult? Function()? notFound,
+    TResult? Function(String message)? duplicate,
+    TResult? Function()? cancel,
+    TResult? Function()? storeError,
+  }) {
+    return storeError?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function(String message)? serverError,
+    TResult Function()? networkError,
+    TResult Function(String message)? cacheError,
+    TResult Function(String message)? syncError,
+    TResult Function(String message, List<FieldError> errors)? validationError,
+    TResult Function()? fileTooLarge,
+    TResult Function()? unauthorizedError,
+    TResult Function()? unknownError,
+    TResult Function(List<FieldError>? errors, String? error)? badRequest,
+    TResult Function()? none,
+    TResult Function()? notFound,
+    TResult Function(String message)? duplicate,
+    TResult Function()? cancel,
+    TResult Function()? storeError,
+    required TResult orElse(),
+  }) {
+    if (storeError != null) {
+      return storeError();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(ServerFailure value) serverError,
+    required TResult Function(NetworkFailure value) networkError,
+    required TResult Function(CacheFailure value) cacheError,
+    required TResult Function(SyncFailure value) syncError,
+    required TResult Function(ValidationFailure value) validationError,
+    required TResult Function(FileTooLargeFailure value) fileTooLarge,
+    required TResult Function(UnauthorizedFailure value) unauthorizedError,
+    required TResult Function(UnknownFailure value) unknownError,
+    required TResult Function(_BadRequest value) badRequest,
+    required TResult Function(NoneFailure value) none,
+    required TResult Function(NotFoundFailure value) notFound,
+    required TResult Function(DuplicateFailure value) duplicate,
+    required TResult Function(CancelFailure value) cancel,
+    required TResult Function(StoreFailure value) storeError,
+  }) {
+    return storeError(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(ServerFailure value)? serverError,
+    TResult? Function(NetworkFailure value)? networkError,
+    TResult? Function(CacheFailure value)? cacheError,
+    TResult? Function(SyncFailure value)? syncError,
+    TResult? Function(ValidationFailure value)? validationError,
+    TResult? Function(FileTooLargeFailure value)? fileTooLarge,
+    TResult? Function(UnauthorizedFailure value)? unauthorizedError,
+    TResult? Function(UnknownFailure value)? unknownError,
+    TResult? Function(_BadRequest value)? badRequest,
+    TResult? Function(NoneFailure value)? none,
+    TResult? Function(NotFoundFailure value)? notFound,
+    TResult? Function(DuplicateFailure value)? duplicate,
+    TResult? Function(CancelFailure value)? cancel,
+    TResult? Function(StoreFailure value)? storeError,
+  }) {
+    return storeError?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(ServerFailure value)? serverError,
+    TResult Function(NetworkFailure value)? networkError,
+    TResult Function(CacheFailure value)? cacheError,
+    TResult Function(SyncFailure value)? syncError,
+    TResult Function(ValidationFailure value)? validationError,
+    TResult Function(FileTooLargeFailure value)? fileTooLarge,
+    TResult Function(UnauthorizedFailure value)? unauthorizedError,
+    TResult Function(UnknownFailure value)? unknownError,
+    TResult Function(_BadRequest value)? badRequest,
+    TResult Function(NoneFailure value)? none,
+    TResult Function(NotFoundFailure value)? notFound,
+    TResult Function(DuplicateFailure value)? duplicate,
+    TResult Function(CancelFailure value)? cancel,
+    TResult Function(StoreFailure value)? storeError,
+    required TResult orElse(),
+  }) {
+    if (storeError != null) {
+      return storeError(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class StoreFailure extends Failure {
+  const factory StoreFailure() = _$StoreFailureImpl;
+  const StoreFailure._() : super._();
 }
