@@ -20,11 +20,6 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
     return offering.monthly ?? offering.getPackage(StorePackages.monthly);
   }
 
-  /// Play store products are identified as `productId:basePlanId`, while the
-  /// entitlement reports the product alone. Compare on the product id so a
-  /// base plan suffix on one side does not defeat the match.
-  String _baseProductId(String identifier) => identifier.split(':').first;
-
   Either<Failure, T> _mapPlatformException<T>(PlatformException e) {
     final code = PurchasesErrorHelper.getErrorCode(e);
     if (code == PurchasesErrorCode.purchaseCancelledError) {
@@ -111,15 +106,14 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
       if (offering == null) {
         return right(null);
       }
-      final entitled = _baseProductId(entitlement.productIdentifier);
-      for (final plan in const [PlanIds.yearly, PlanIds.monthly]) {
-        final product = _packageForPlan(offering, plan)?.storeProduct.identifier;
-        if (product != null && _baseProductId(product) == entitled) {
-          return right(plan);
-        }
-      }
-      // Entitled to something the paywall does not sell — claim no plan.
-      return right(null);
+      return right(matchActivePlan(
+        entitledProductId: entitlement.productIdentifier,
+        entitledBasePlanId: entitlement.productPlanIdentifier,
+        storeProductIdForPlan: {
+          for (final plan in const [PlanIds.yearly, PlanIds.monthly])
+            plan: _packageForPlan(offering, plan)?.storeProduct.identifier,
+        },
+      ));
     } on PlatformException catch (e) {
       return _mapPlatformException<String?>(e);
     } catch (e) {
@@ -157,6 +151,18 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> invalidateCustomerInfoCache() async {
+    try {
+      await Purchases.invalidateCustomerInfoCache();
+      return right(unit);
+    } on PlatformException catch (e) {
+      return _mapPlatformException(e);
+    } catch (e) {
+      return left(Failure.serverError(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Unit>> logIn(String appUserId) async {
     try {
       await Purchases.logIn(appUserId);
@@ -179,4 +185,53 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
       return left(Failure.serverError(e.toString()));
     }
   }
+}
+
+String _productIdOf(String identifier) => identifier.split(':').first;
+
+String? _basePlanIdOf(String identifier) {
+  final separator = identifier.indexOf(':');
+  if (separator == -1) return null;
+  final basePlan = identifier.substring(separator + 1);
+  return basePlan.isEmpty ? null : basePlan;
+}
+
+/// Works out which paywall plan an active entitlement is for.
+///
+/// Google Play sells every base plan under a single subscription id, so the
+/// store product reads `productId:basePlanId` while the entitlement reports
+/// the product on its own and names the base plan separately. Comparing only
+/// the product id therefore makes monthly and yearly look identical, and
+/// whichever plan is checked first wins — which is how a monthly subscriber
+/// ends up being told they are on yearly. Match on the base plan whenever
+/// both sides carry one. The App Store has no base plans, so there the
+/// product ids differ and the plain comparison still decides it.
+///
+/// Returns null rather than guessing when the candidates cannot be told
+/// apart: claiming the wrong plan disables the switch to the right one.
+String? matchActivePlan({
+  required String entitledProductId,
+  required String? entitledBasePlanId,
+  required Map<String, String?> storeProductIdForPlan,
+}) {
+  // Tolerate an entitlement that reports `productId:basePlanId` itself.
+  final entitledProduct = _productIdOf(entitledProductId);
+  final entitledBasePlan =
+      entitledBasePlanId ?? _basePlanIdOf(entitledProductId);
+
+  final undistinguished = <String>[];
+  for (final entry in storeProductIdForPlan.entries) {
+    final identifier = entry.value;
+    if (identifier == null) continue;
+    if (_productIdOf(identifier) != entitledProduct) continue;
+
+    final basePlan = _basePlanIdOf(identifier);
+    if (basePlan != null && entitledBasePlan != null) {
+      if (basePlan == entitledBasePlan) return entry.key;
+      continue;
+    }
+    undistinguished.add(entry.key);
+  }
+
+  return undistinguished.length == 1 ? undistinguished.first : null;
 }
