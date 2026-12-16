@@ -1261,6 +1261,8 @@ abstract class  LocaleKeys {
   static const signInClearsDeviceTitle = 'signInClearsDeviceTitle';
   static const signInClearsDeviceMessage = 'signInClearsDeviceMessage';
   static const signInAnyway = 'signInAnyway';
+  static const plansManagedElsewhere = 'plansManagedElsewhere';
+  static const plansManagedElsewhereNote = 'plansManagedElsewhereNote';
   static const plansTitle = 'plansTitle';
   static const plansHeroTitle = 'plansHeroTitle';
   static const plansHeroSubtitle = 'plansHeroSubtitle';

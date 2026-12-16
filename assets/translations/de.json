@@ -1260,6 +1260,8 @@
   "signInClearsDeviceTitle": "Die Anmeldung leert dieses Gerät",
   "signInClearsDeviceMessage": "Wallets, Kategorien und Transaktionen, die ohne Konto angelegt wurden, gehören zu keinem Konto und werden bei der Anmeldung entfernt. Premium synchronisiert die Daten Ihres Kontos zurück auf dieses Gerät.",
   "signInAnyway": "Trotzdem anmelden",
+  "plansManagedElsewhere": "Woanders verwaltet",
+  "plansManagedElsewhereNote": "Ihr Abonnement wurde außerhalb dieser App eingerichtet. Nehmen Sie Änderungen über „Plan verwalten“ vor.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Alles erfassen, ohne Obergrenze",
   "plansHeroSubtitle": "Ein Abo hebt jedes Limit deines Kontos auf und öffnet die KI, die dein Hauptbuch liest.",

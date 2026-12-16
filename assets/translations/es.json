@@ -1260,6 +1260,8 @@
   "signInClearsDeviceTitle": "Iniciar sesión borra este dispositivo",
   "signInClearsDeviceMessage": "Las carteras, categorías y transacciones añadidas sin una cuenta no están vinculadas a ninguna y se eliminarán al iniciar sesión. Premium vuelve a sincronizar los datos de tu cuenta en este dispositivo.",
   "signInAnyway": "Iniciar sesión de todos modos",
+  "plansManagedElsewhere": "Administrado en otro lugar",
+  "plansManagedElsewhereNote": "Tu suscripción se configuró fuera de esta aplicación. Usa Administrar plan para hacer cambios.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Todo lo que registras, sin límites",
   "plansHeroSubtitle": "Una suscripción levanta todos los límites de tu cuenta y abre la IA que lee tu libro contable.",

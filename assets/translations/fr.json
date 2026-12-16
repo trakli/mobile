@@ -1260,6 +1260,8 @@
   "signInClearsDeviceTitle": "La connexion efface cet appareil",
   "signInClearsDeviceMessage": "Les portefeuilles, catégories et transactions ajoutés sans compte n'y sont pas rattachés et seront supprimés à la connexion. Premium resynchronise les données de votre compte sur cet appareil.",
   "signInAnyway": "Se connecter quand même",
+  "plansManagedElsewhere": "Géré ailleurs",
+  "plansManagedElsewhereNote": "Votre abonnement a été souscrit en dehors de cette application. Utilisez Gérer le forfait pour effectuer des changements.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Tout suivre, sans plafond",
   "plansHeroSubtitle": "Un abonnement lève toutes les limites de ton compte et ouvre l'IA qui lit ton registre.",
