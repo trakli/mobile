@@ -17,6 +17,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
+import 'package:trakli/domain/entities/billing_status_entity.dart';
 import 'package:trakli/domain/entities/user_entity.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
@@ -152,5 +153,76 @@ void main() {
     expect(find.text(LocaleKeys.plansStartPremium.tr()), findsOneWidget);
     expect(find.text(LocaleKeys.plansSignInToSubscribe.tr()), findsNothing);
     expect(find.text(LocaleKeys.plansSignInReturnHint.tr()), findsNothing);
+  });
+
+  testWidgets('refuses an IAP when the subscription was not bought here',
+      (tester) async {
+    when(() => auth.state).thenReturn(
+      const AuthState.authenticated(
+        UserEntity(id: 1, firstName: 'Ada', email: 'ada@example.com'),
+      ),
+    );
+    // Paid, but the store cannot name the plan — the subscription came from
+    // somewhere else (Stripe, typically).
+    when(() => billing.state).thenReturn(
+      BillingState.initial().copyWith(
+        monthlyPrice: r'$4.99',
+        yearlyPrice: r'$49.99',
+        currencyCode: 'USD',
+        status: const BillingStatusEntity(
+          paidAccess: true,
+          hasBillingAccount: true,
+          status: 'active',
+          limits: BillingLimitsEntity(),
+          aiUsage: AiUsageEntity(used: 0, allowance: 0, remaining: 0),
+        ),
+        activePlanId: null,
+      ),
+    );
+
+    await pumpPaywall(tester);
+
+    expect(find.text(LocaleKeys.plansManagedElsewhere.tr()), findsOneWidget);
+    // A hero note tells them where to make changes.
+    expect(
+      find.text(LocaleKeys.plansManagedElsewhereNote.tr()),
+      findsOneWidget,
+    );
+    // The buttons that would double-charge are gone.
+    expect(find.text(LocaleKeys.plansStartPremium.tr()), findsNothing);
+    expect(
+      find.textContaining(LocaleKeys.plansSwitchTo.tr(args: ['Monthly'])),
+      findsNothing,
+    );
+  });
+
+  testWidgets('offers a plan switch when the store names the active plan',
+      (tester) async {
+    when(() => auth.state).thenReturn(
+      const AuthState.authenticated(
+        UserEntity(id: 1, firstName: 'Ada', email: 'ada@example.com'),
+      ),
+    );
+    // Store-paid for monthly, looking at the yearly card: the switch is the
+    // right CTA, not Managed elsewhere.
+    when(() => billing.state).thenReturn(
+      BillingState.initial().copyWith(
+        monthlyPrice: r'$4.99',
+        yearlyPrice: r'$49.99',
+        currencyCode: 'USD',
+        status: const BillingStatusEntity(
+          paidAccess: true,
+          hasBillingAccount: false,
+          status: 'active',
+          limits: BillingLimitsEntity(),
+          aiUsage: AiUsageEntity(used: 0, allowance: 0, remaining: 0),
+        ),
+        activePlanId: 'monthly',
+      ),
+    );
+
+    await pumpPaywall(tester);
+
+    expect(find.text(LocaleKeys.plansManagedElsewhere.tr()), findsNothing);
   });
 }
