@@ -42,8 +42,20 @@ class _BillingResumeObserverState extends State<BillingResumeObserver>
   Widget build(BuildContext context) {
     return BlocListener<BillingCubit, BillingState>(
       listenWhen: (p, c) =>
-          p.redirectUrl != c.redirectUrl || p.failure != c.failure,
+          p.redirectUrl != c.redirectUrl ||
+          p.failure != c.failure ||
+          p.restoreOutcome != c.restoreOutcome,
       listener: (context, state) async {
+        final restore = state.restoreOutcome;
+        if (restore != null) {
+          context.read<BillingCubit>().clearRestoreOutcome();
+          showSnackBar(
+            message: restore == RestoreOutcome.restored
+                ? LocaleKeys.restoreSucceeded.tr()
+                : LocaleKeys.restoreNothingFound.tr(),
+          );
+          return;
+        }
         final url = state.redirectUrl;
         if (url != null) {
           context.read<BillingCubit>().redirectHandled();
