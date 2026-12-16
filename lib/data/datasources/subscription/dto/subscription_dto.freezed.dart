@@ -458,7 +458,9 @@ mixin _$PlanDto {
   String get name => throw _privateConstructorUsedError;
   String get interval => throw _privateConstructorUsedError;
   @JsonKey(fromJson: planFeaturesFromJson)
-  List<String> get features => throw _privateConstructorUsedError;
+  List<String> get features =>
+      throw _privateConstructorUsedError; // The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
   @JsonKey(name: 'feature_keys')
   List<String> get featureKeys => throw _privateConstructorUsedError;
   CtaDto get cta => throw _privateConstructorUsedError;
@@ -681,7 +683,11 @@ class _$PlanDtoImpl extends _PlanDto {
     return EqualUnmodifiableListView(_features);
   }
 
+// The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
   final List<String> _featureKeys;
+// The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
   @override
   @JsonKey(name: 'feature_keys')
   List<String> get featureKeys {
@@ -775,7 +781,9 @@ abstract class _PlanDto extends PlanDto {
   String get interval;
   @override
   @JsonKey(fromJson: planFeaturesFromJson)
-  List<String> get features;
+  List<String>
+      get features; // The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
   @override
   @JsonKey(name: 'feature_keys')
   List<String> get featureKeys;
