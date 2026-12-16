@@ -45,12 +45,16 @@ BillingStatusEntity _status({
   String status = 'free',
   bool hasBillingAccount = false,
   String? manageUrl,
+  String? plan,
+  String? source,
 }) {
   return BillingStatusEntity(
     paidAccess: paidAccess,
     hasBillingAccount: hasBillingAccount,
     status: status,
     manageUrl: manageUrl,
+    plan: plan,
+    source: source,
     limits: const BillingLimitsEntity(wallets: 2, categories: 5),
     aiUsage: const AiUsageEntity(used: 0, allowance: 0, remaining: 0),
   );
@@ -242,6 +246,50 @@ void main() {
       expect(cubit.state.isLoading, isFalse);
       expect(cubit.state.failure.hasError, isFalse);
       expect(cubit.state.status!.paidAccess, isTrue);
+    });
+  });
+
+  group('server plan and source', () {
+    test('are dropped when a store entitlement is promoted over them',
+        () async {
+      // The server still describes an old, lapsed web subscription while the
+      // store already reports the new purchase.
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(
+          status: 'canceled',
+          plan: 'monthly',
+          source: 'web',
+        )),
+      );
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+      when(() => getActivePlan(any()))
+          .thenAnswer((_) async => const Right('yearly'));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.paidAccess, isTrue);
+      expect(cubit.state.status!.plan, isNull);
+      expect(cubit.state.status!.source, isNull);
+      expect(cubit.state.currentPlanId, 'yearly');
+      expect(cubit.state.isManagedElsewhere, isFalse);
+    });
+
+    test('are kept when the server itself reports paid access', () async {
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(
+          paidAccess: true,
+          status: 'active',
+          plan: 'monthly',
+          source: 'web',
+        )),
+      );
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.plan, 'monthly');
+      expect(cubit.state.status!.source, 'web');
     });
   });
 

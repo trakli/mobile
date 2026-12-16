@@ -15,6 +15,8 @@ _$BillingStatusDtoImpl _$$BillingStatusDtoImplFromJson(
       paidThrough: json['paid_through'] as String?,
       storeCustomerId: json['store_customer_id'] as String?,
       manageUrl: json['manage_url'] as String?,
+      plan: json['plan'] as String?,
+      source: json['source'] as String?,
       limits: BillingLimitsDto.fromJson(json['limits'] as Map<String, dynamic>),
       aiUsage: AiUsageDto.fromJson(json['ai_usage'] as Map<String, dynamic>),
     );
@@ -28,6 +30,8 @@ Map<String, dynamic> _$$BillingStatusDtoImplToJson(
       'paid_through': instance.paidThrough,
       'store_customer_id': instance.storeCustomerId,
       'manage_url': instance.manageUrl,
+      'plan': instance.plan,
+      'source': instance.source,
       'limits': instance.limits.toJson(),
       'ai_usage': instance.aiUsage.toJson(),
     };

@@ -9,6 +9,8 @@ void main() {
     String? paidThrough = '2026-12-31T23:59:59Z',
     String? storeCustomerId = '4991a026-8093-49a1-9e56-08f5c680df97',
     String? manageUrl,
+    String? plan,
+    String? source,
     Map<String, dynamic>? limits,
     Map<String, dynamic>? aiUsage,
   }) {
@@ -19,8 +21,10 @@ void main() {
       'paid_through': paidThrough,
       'store_customer_id': storeCustomerId,
       'manage_url': manageUrl,
-      'limits': limits ??
-          {'wallets': 3, 'categories': 10, 'bank_connections': 1},
+      if (plan != null) 'plan': plan,
+      if (source != null) 'source': source,
+      'limits':
+          limits ?? {'wallets': 3, 'categories': 10, 'bank_connections': 1},
       'ai_usage': aiUsage ??
           {
             'used': 12,
@@ -42,6 +46,23 @@ void main() {
       expect(dto.manageUrl, isNull);
       expect(dto.limits.bankConnections, 1);
       expect(dto.aiUsage.periodEnd, '2026-12-01T00:00:00Z');
+    });
+
+    test('carries plan and source through to the entity', () {
+      final entity = BillingStatusDto.fromJson(
+        statusJson(plan: 'yearly', source: 'web'),
+      ).toEntity();
+
+      expect(entity.plan, 'yearly');
+      expect(entity.source, 'web');
+      expect(BillingStatusDto.fromEntity(entity).toEntity(), entity);
+    });
+
+    test('reads a server that does not send plan or source yet', () {
+      final entity = BillingStatusDto.fromJson(statusJson()).toEntity();
+
+      expect(entity.plan, isNull);
+      expect(entity.source, isNull);
     });
 
     test('maps store_customer_id onto the entity for RevenueCat logIn', () {

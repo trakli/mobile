@@ -124,10 +124,14 @@ class BillingCubit extends Cubit<BillingState> {
     // The free limits come with the free status, so lifting paidAccess alone
     // leaves the usage panel still counting a premium account against three
     // wallets. An empty limits object is the unlimited one.
+    // The server's plan and source describe the subscription it last saw,
+    // which is not the one the store just reported, so drop them.
     return status.copyWith(
       paidAccess: true,
       status: BillingStatuses.active,
       limits: const BillingLimitsEntity(),
+      plan: null,
+      source: null,
     );
   }
 
