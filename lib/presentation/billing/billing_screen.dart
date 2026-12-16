@@ -232,17 +232,19 @@ class _StatusHero extends StatelessWidget {
                   color: t.textMuted,
                 ),
                 SizedBox(width: 6.lx),
-                Text(
-                  (cancelledInPeriod
-                          ? LocaleKeys.planEndsOn
-                          : LocaleKeys.planRenews)
-                      .tr(
-                    args: [
-                      DateFormat.yMMMd(Localizations.localeOf(context).toString())
-                          .format(paidThrough.toLocal()),
-                    ],
+                Expanded(
+                  child: Text(
+                    (cancelledInPeriod
+                            ? LocaleKeys.planEndsOn
+                            : LocaleKeys.planRenews)
+                        .tr(
+                      args: [
+                        DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                            .format(paidThrough.toLocal()),
+                      ],
+                    ),
+                    style: TextStyle(fontSize: 12.5.lx, color: t.textMuted),
                   ),
-                  style: TextStyle(fontSize: 12.5.lx, color: t.textMuted),
                 ),
               ],
             ),
