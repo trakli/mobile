@@ -1290,6 +1290,8 @@
   "planUsage": "Использование",
   "planUsedOf": "{used} из {limit}",
   "planRenews": "Продлится {}",
+  "planEndsOn": "Premium до {}",
+  "paidAccessCancelled": "Отменено",
   "planFreeHeroBody": "У вас бесплатный план. Обновитесь, чтобы снять все ограничения.",
   "planPremiumHeroBody": "Все ограничения сняты. Спасибо за поддержку Trakli.",
   "planSeePlans": "Посмотреть планы",

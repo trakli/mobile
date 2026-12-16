@@ -24,6 +24,12 @@ abstract final class BillingRegions {
 abstract final class BillingStatuses {
   static const String free = 'free';
   static const String active = 'active';
+
+  /// Subscription cancelled by the user. Access runs until `paid_through`
+  /// and will not renew after that. While `paid_access` is still true the
+  /// UI must say so explicitly, so a user does not think they will be
+  /// charged again.
+  static const String canceled = 'canceled';
 }
 
 abstract final class StorePackages {

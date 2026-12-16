@@ -1292,6 +1292,8 @@
   "planUsage": "الاستخدام",
   "planUsedOf": "{used} من {limit}",
   "planRenews": "يتجدد {}",
+  "planEndsOn": "Premium حتى {}",
+  "paidAccessCancelled": "تم الإلغاء",
   "planFreeHeroBody": "أنت على الخطة المجانية. قم بالترقية لرفع كل الحدود.",
   "planPremiumHeroBody": "كل الحدود مرفوعة. شكرًا لدعمك Trakli.",
   "planSeePlans": "عرض الخطط",

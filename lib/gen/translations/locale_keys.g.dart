@@ -1289,6 +1289,8 @@ abstract class  LocaleKeys {
   static const planUsage = 'planUsage';
   static const planUsedOf = 'planUsedOf';
   static const planRenews = 'planRenews';
+  static const planEndsOn = 'planEndsOn';
+  static const paidAccessCancelled = 'paidAccessCancelled';
   static const planFreeHeroBody = 'planFreeHeroBody';
   static const planPremiumHeroBody = 'planPremiumHeroBody';
   static const planSeePlans = 'planSeePlans';
