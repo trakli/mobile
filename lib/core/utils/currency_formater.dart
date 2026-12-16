@@ -247,3 +247,19 @@ IncomeExpenseTotals calculateIncomeExpense(
     totalExpense: totalExpense,
   );
 }
+
+/// `NumberFormat.simpleCurrency` runs an alphabetic symbol straight into the
+/// digits — "FCFA5,158" — while the store formats its own prices with a space
+/// — "FCFA 61,900". Both appear on the same paywall card, so the pair reads as
+/// a typo. Separate a letter from the digits it abuts, on either side so
+/// suffix-symbol locales are covered too. Non-letter symbols such as "$" and
+/// "€" are deliberately untouched: "$4.17" is already correct.
+String spaceAlphabeticCurrencySymbol(String formatted) => formatted
+    .replaceAllMapped(
+      RegExp(r'(\p{L})(\d)', unicode: true),
+      (m) => '${m[1]} ${m[2]}',
+    )
+    .replaceAllMapped(
+      RegExp(r'(\d)(\p{L})', unicode: true),
+      (m) => '${m[1]} ${m[2]}',
+    );
