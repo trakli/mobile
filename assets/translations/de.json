@@ -147,6 +147,7 @@
   "notFoundDesc": "Die angeforderte Ressource wurde nicht gefunden.",
   "fileTooLargeDesc": "Die Datei ist zu groß zum Hochladen. Bitte wählen Sie eine kleinere Datei.",
   "serverErrorDesc": "Ein Serverfehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+  "purchaseFailedDesc": "Der Store konnte den Kauf nicht abschließen. Bitte versuche es erneut.",
   "cacheErrorDesc": "Ein Cachefehler ist aufgetreten. Bitte versuchen Sie es erneut.",
   "syncErrorDesc": "Ein Synchronisierungsfehler ist aufgetreten. Bitte versuchen Sie es erneut.",
   "unauthorizedErrorDesc": "Eine Autorisierungsfehler ist aufgetreten. Bitte versuchen Sie es erneut.",

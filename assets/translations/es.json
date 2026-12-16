@@ -149,6 +149,7 @@
   "notFoundDesc": "La solicitud no encontró el recurso solicitado.",
   "fileTooLargeDesc": "El archivo es demasiado grande para subirlo. Elija un archivo más pequeño.",
   "serverErrorDesc": "Ocurrió un error del servidor. Por favor, vuelve a intentarlo más tarde.",
+  "purchaseFailedDesc": "La tienda no pudo completar la compra. Inténtalo de nuevo.",
   "cacheErrorDesc": "Ocurrió un error de caché. Por favor, vuelve a intentarlo más tarde.",
   "syncErrorDesc": "Ocurrió un error de sincronización. Por favor, vuelve a intentarlo más tarde.",
   "unauthorizedErrorDesc": "Ocurrió un error de autorización. Por favor, vuelve a intentarlo más tarde.",

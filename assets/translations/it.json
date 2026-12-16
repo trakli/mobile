@@ -148,6 +148,7 @@
   "notFoundDesc": "La risorsa richiesta non è stata trovata.",
   "fileTooLargeDesc": "Il file è troppo grande per essere caricato. Scegli un file più piccolo.",
   "serverErrorDesc": "Si è verificato un errore del server. Per favore, riprova più tardi.",
+  "purchaseFailedDesc": "Lo store non è riuscito a completare l'acquisto. Riprova.",
   "cacheErrorDesc": "Si è verificato un errore di cache. Per favore, riprova più tardi.",
   "syncErrorDesc": "Si è verificato un errore di sincronizzazione. Per favore, riprova più tardi.",
   "unauthorizedErrorDesc": "Si è verificato un errore di autorizzazione. Per favore, riprova più tardi.",
