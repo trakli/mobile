@@ -1260,6 +1260,8 @@
   "signInClearsDeviceTitle": "L'accesso svuota questo dispositivo",
   "signInClearsDeviceMessage": "I portafogli, le categorie e le transazioni aggiunti senza un account non sono collegati a nessuno e verranno rimossi all'accesso. Premium risincronizza i dati del tuo account su questo dispositivo.",
   "signInAnyway": "Accedi comunque",
+  "plansManagedElsewhere": "Gestito altrove",
+  "plansManagedElsewhereNote": "Il tuo abbonamento è stato attivato fuori da questa app. Usa Gestisci piano per apportare modifiche.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Tutto ciò che registri, senza limiti",
   "plansHeroSubtitle": "Un abbonamento rimuove ogni limite del tuo account e apre l'IA che legge il tuo registro.",

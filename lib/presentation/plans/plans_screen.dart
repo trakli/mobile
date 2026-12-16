@@ -246,6 +246,11 @@ class _PlansScreenState extends State<PlansScreen> {
                       busy: state.isPurchasing,
                       isActivePlan: state.activePlanId != null &&
                           focused.id == state.activePlanId,
+                      // Paid but the store cannot say which plan — the
+                      // subscription was not bought here (web / Stripe, say),
+                      // so refuse to sell a second one on this store.
+                      managedElsewhere:
+                          paid && state.activePlanId == null,
                       signedIn: signedIn,
                       onSignIn: () => _signInToSubscribe(focused.id),
                     ),
@@ -371,7 +376,15 @@ class _Body extends StatelessWidget {
           SizedBox(height: 14.lx),
           LedgerInsight(
             icon: LucideIcons.shieldCheck,
-            child: Text(LocaleKeys.plansAlreadyPremium.tr()),
+            child: Text(
+              // The store cannot name the active plan, so it was not bought
+              // here — either on the web through Stripe or through a channel
+              // this build does not recognise. Say so, so the user does not
+              // try to subscribe again from this screen and double-pay.
+              activePlanId == null
+                  ? LocaleKeys.plansManagedElsewhereNote.tr()
+                  : LocaleKeys.plansAlreadyPremium.tr(),
+            ),
           ),
         ],
         SizedBox(height: 18.lx),
@@ -673,6 +686,11 @@ class _PurchaseBar extends StatelessWidget {
   /// no-op, so the bar states it instead of offering the switch.
   final bool isActivePlan;
 
+  /// True when the account is paid but the store cannot identify the plan,
+  /// which means the subscription was not bought on this store (web /
+  /// Stripe, typically). Selling an IAP here would double-charge.
+  final bool managedElsewhere;
+
   /// False for a visitor with no account. The store would hang the purchase
   /// on an anonymous id the server never sees, so the bar offers sign-in
   /// instead of the sale.
@@ -687,6 +705,7 @@ class _PurchaseBar extends StatelessWidget {
     required this.paidAccess,
     required this.busy,
     required this.isActivePlan,
+    required this.managedElsewhere,
     required this.signedIn,
     required this.onSignIn,
   });
@@ -697,11 +716,13 @@ class _PurchaseBar extends StatelessWidget {
     final hasPrice = price != null && price!.isNotEmpty;
     final label = !signedIn
         ? LocaleKeys.plansSignInToSubscribe.tr()
-        : isActivePlan
-            ? LocaleKeys.plansCurrentPlan.tr()
-            : paidAccess
-                ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
-                : LocaleKeys.plansStartPremium.tr();
+        : managedElsewhere
+            ? LocaleKeys.plansManagedElsewhere.tr()
+            : isActivePlan
+                ? LocaleKeys.plansCurrentPlan.tr()
+                : paidAccess
+                    ? LocaleKeys.plansSwitchTo.tr(args: [plan.name])
+                    : LocaleKeys.plansStartPremium.tr();
 
     return Container(
       padding: EdgeInsets.fromLTRB(16.lx, 10.lx, 16.lx, 12.lx),
@@ -718,22 +739,26 @@ class _PurchaseBar extends StatelessWidget {
               label: label,
               icon: !signedIn
                   ? LucideIcons.lock
-                  : isActivePlan
+                  : managedElsewhere
                       ? LucideIcons.shieldCheck
-                      : paidAccess
-                          ? LucideIcons.arrowLeftRight
-                          : LucideIcons.sparkles,
+                      : isActivePlan
+                          ? LucideIcons.shieldCheck
+                          : paidAccess
+                              ? LucideIcons.arrowLeftRight
+                              : LucideIcons.sparkles,
               large: true,
               busy: busy,
               // Signing in needs no price, so that route stays open even when
               // the store failed to hand one back.
               onPressed: !signedIn
                   ? onSignIn
-                  : hasPrice && !isActivePlan
-                      ? () => context
-                          .read<BillingCubit>()
-                          .purchasePlan(plan: plan.id)
-                      : null,
+                  : managedElsewhere
+                      ? null
+                      : hasPrice && !isActivePlan
+                          ? () => context
+                              .read<BillingCubit>()
+                              .purchasePlan(plan: plan.id)
+                          : null,
             ),
           ),
           SizedBox(height: 8.lx),
