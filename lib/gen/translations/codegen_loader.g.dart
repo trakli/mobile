@@ -1250,6 +1250,7 @@ abstract class  LocaleKeys {
   static const changePlan = 'changePlan';
   static const changePlanDescription = 'changePlanDescription';
   static const changePlanHint = 'changePlanHint';
+  static const changePlanHintWeb = 'changePlanHintWeb';
   static const manageInAppStore = 'manageInAppStore';
   static const manageUnavailable = 'manageUnavailable';
   static const paymentSyncing = 'paymentSyncing';
@@ -1292,6 +1293,7 @@ abstract class  LocaleKeys {
   static const planUsage = 'planUsage';
   static const planUsedOf = 'planUsedOf';
   static const planRenews = 'planRenews';
+  static const planTrialUntil = 'planTrialUntil';
   static const planEndsOn = 'planEndsOn';
   static const paidAccessCancelled = 'paidAccessCancelled';
   static const planFreeHeroBody = 'planFreeHeroBody';
@@ -1316,5 +1318,7 @@ abstract class  LocaleKeys {
   static const gateSyncBody = 'gateSyncBody';
   static const gateFeatureSync = 'gateFeatureSync';
   static const gateNotSyncing = 'gateNotSyncing';
+  static const syncPausedTitle = 'syncPausedTitle';
+  static const syncPausedBody = 'syncPausedBody';
 
 }

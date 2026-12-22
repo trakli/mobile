@@ -1249,6 +1249,7 @@
   "changePlan": "Cambiar plan",
   "changePlanDescription": "Elige mensual o anual. Tu cuenta de la tienda aplica el cambio a tu suscripción actual.",
   "changePlanHint": "Cambia entre mensual y anual. La tienda gestiona el prorrateo.",
+  "changePlanHintWeb": "Cambia de plan en la web.",
   "manageInAppStore": "Gestionar en la tienda de apps",
   "manageUnavailable": "Aún no hay cuenta de facturación ni suscripción de tienda que gestionar. Restaura las compras si ya pagaste.",
   "paymentSyncing": "Confirmando tu compra con el servidor…",
@@ -1264,7 +1265,7 @@
   "plansManagedElsewhere": "Administrado en otro lugar",
   "plansManagedElsewhereNote": "Tu suscripción se configuró fuera de esta aplicación. Usa Administrar plan para hacer cambios.",
   "plansManagedOnWeb": "Administrado en la web",
-  "plansManagedOnWebNote": "Te suscribiste en la web. Usa Administrar plan para cambiarla o cancelarla.",
+  "plansManagedOnWebNote": "Te suscribiste en la web. Usa Gestionar facturación para cambiarla o cancelarla.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Todo lo que registras, sin límites",
   "plansHeroSubtitle": "Una suscripción levanta todos los límites de tu cuenta y abre la IA que lee tu libro contable.",
@@ -1291,6 +1292,7 @@
   "planUsage": "Uso",
   "planUsedOf": "{used} de {limit}",
   "planRenews": "Se renueva el {}",
+  "planTrialUntil": "Prueba gratuita hasta el {}",
   "planEndsOn": "Premium hasta el {}",
   "paidAccessCancelled": "Cancelado",
   "planFreeHeroBody": "Estás en el plan gratuito. Mejora para levantar todos los límites.",
@@ -1314,5 +1316,7 @@
   "gateSyncTitle": "Sincronizar este teléfono es parte de Premium",
   "gateSyncBody": "Todo lo que añades se queda en este teléfono. Premium lo respalda y lo mantiene igual en la web y en tus otros dispositivos.",
   "gateFeatureSync": "Sincronización en todos tus dispositivos",
-  "gateNotSyncing": "Sin sincronizar"
+  "gateNotSyncing": "Sin sincronizar",
+  "syncPausedTitle": "Sincronización en pausa",
+  "syncPausedBody": "Tus datos están seguros en este teléfono. Seguiremos intentándolo."
 }

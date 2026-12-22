@@ -39,3 +39,21 @@ bool? planCatalogueAllowsSync({
   }
   return null;
 }
+
+/// What the app does once the server has refused to sync this device.
+enum SyncRefusalResponse {
+  /// Billing status not loaded yet: decide when it arrives, not on a guess.
+  wait,
+
+  /// Paid, so the refusal is a server error: keep retrying, show paused.
+  paused,
+
+  offerUpgrade,
+}
+
+SyncRefusalResponse syncRefusalResponse({required bool? paidAccess}) =>
+    switch (paidAccess) {
+      null => SyncRefusalResponse.wait,
+      true => SyncRefusalResponse.paused,
+      false => SyncRefusalResponse.offerUpgrade,
+    };

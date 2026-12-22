@@ -130,4 +130,27 @@ void main() {
       expect(dto.featureKeys, isEmpty);
     });
   });
+
+  group('syncRefusalResponse', () {
+    test('never offers an upgrade to an account billing reports as paid', () {
+      expect(
+        syncRefusalResponse(paidAccess: true),
+        SyncRefusalResponse.paused,
+      );
+    });
+
+    test('offers an upgrade to an account that is not paid', () {
+      expect(
+        syncRefusalResponse(paidAccess: false),
+        SyncRefusalResponse.offerUpgrade,
+      );
+    });
+
+    test('waits for billing status before deciding', () {
+      expect(
+        syncRefusalResponse(paidAccess: null),
+        SyncRefusalResponse.wait,
+      );
+    });
+  });
 }

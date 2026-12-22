@@ -1249,6 +1249,7 @@
   "changePlan": "Change plan",
   "changePlanDescription": "Choose monthly or yearly. Your store account applies the change to your current subscription.",
   "changePlanHint": "Switch between monthly and yearly. The store handles proration.",
+  "changePlanHintWeb": "Switch plans on the web.",
   "manageInAppStore": "Manage in app store",
   "manageUnavailable": "No billing account or store subscription to manage yet. Restore purchases if you already paid.",
   "paymentSyncing": "Confirming your purchase with the server…",
@@ -1264,7 +1265,7 @@
   "plansManagedElsewhere": "Managed elsewhere",
   "plansManagedElsewhereNote": "Your subscription was set up outside this app. Use Manage plan to make changes.",
   "plansManagedOnWeb": "Managed on the web",
-  "plansManagedOnWebNote": "You subscribed on the web. Use Manage plan to change or cancel it there.",
+  "plansManagedOnWebNote": "You subscribed on the web. Use Manage billing to change or cancel it there.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Everything you track, without the ceiling",
   "plansHeroSubtitle": "One subscription lifts every limit on your account and opens the AI that reads your ledger.",
@@ -1291,6 +1292,7 @@
   "planUsage": "Usage",
   "planUsedOf": "{used} of {limit}",
   "planRenews": "Renews {}",
+  "planTrialUntil": "Free trial until {}",
   "planEndsOn": "Premium until {}",
   "paidAccessCancelled": "Cancelled",
   "planFreeHeroBody": "You are on the free plan. Upgrade to lift every limit.",
@@ -1314,5 +1316,7 @@
   "gateSyncTitle": "Syncing this phone is part of Premium",
   "gateSyncBody": "Everything you add stays on this phone. Premium backs it up and keeps it the same on the web and your other devices.",
   "gateFeatureSync": "Sync across all your devices",
-  "gateNotSyncing": "Not syncing"
+  "gateNotSyncing": "Not syncing",
+  "syncPausedTitle": "Sync is paused",
+  "syncPausedBody": "Your data is safe on this phone. We'll keep trying."
 }

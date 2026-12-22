@@ -25,6 +25,9 @@ abstract final class BillingStatuses {
   static const String free = 'free';
   static const String active = 'active';
 
+  /// In the free trial: `paid_through` is the first charge, not a renewal.
+  static const String trialing = 'trialing';
+
   /// Subscription cancelled by the user. Access runs until `paid_through`
   /// and will not renew after that. While `paid_access` is still true the
   /// UI must say so explicitly, so a user does not think they will be

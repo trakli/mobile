@@ -91,7 +91,9 @@ class _BillingScreenState extends State<BillingScreen> {
                     LedgerSettingsRow(
                       icon: LucideIcons.arrowLeftRight,
                       title: LocaleKeys.changePlan.tr(),
-                      subtitle: LocaleKeys.changePlanHint.tr(),
+                      subtitle: state.isManagedOnWeb
+                          ? LocaleKeys.changePlanHintWeb.tr()
+                          : LocaleKeys.changePlanHint.tr(),
                       onTap: state.isPurchasing || state.isSyncingStatus
                           ? null
                           : _openPlans,
@@ -174,8 +176,7 @@ class _StatusHero extends StatelessWidget {
     // paid_access can still be true for a cancelled subscription inside its
     // paid period, so "Active" alone would mislead the user into thinking
     // they will be billed again. The server marks this with status=canceled.
-    final cancelledInPeriod =
-        paid && status.status == BillingStatuses.canceled;
+    final cancelledInPeriod = paid && status.status == BillingStatuses.canceled;
 
     return LedgerCard(
       padding: EdgeInsets.all(14.lx),
@@ -236,10 +237,13 @@ class _StatusHero extends StatelessWidget {
                   child: Text(
                     (cancelledInPeriod
                             ? LocaleKeys.planEndsOn
-                            : LocaleKeys.planRenews)
+                            : status.status == BillingStatuses.trialing
+                                ? LocaleKeys.planTrialUntil
+                                : LocaleKeys.planRenews)
                         .tr(
                       args: [
-                        DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                        DateFormat.yMMMd(
+                                Localizations.localeOf(context).toString())
                             .format(paidThrough.toLocal()),
                       ],
                     ),

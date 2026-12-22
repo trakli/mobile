@@ -286,6 +286,7 @@ class _AppViewState extends State<AppView> {
         getIt<AiChatCubit>().reset();
         context.read<TransactionCubit>().setCurrentGroup(null);
         context.read<ConfigCubit>().resetDebugMode();
+        context.read<BillingCubit>().reset();
 
         final isOnboardingComplete = await _isOnboardingCompleteWithDefaults();
 
@@ -446,7 +447,12 @@ class _AppViewState extends State<AppView> {
                     children: [
                       child ?? const SizedBox.shrink(),
                       const BillingResumeObserver(),
-                      const SyncPlanPrompt(),
+                      const Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: SyncPlanPrompt(),
+                      ),
                       // Sync indicator at bottom
                       Positioned(
                         left: 0,

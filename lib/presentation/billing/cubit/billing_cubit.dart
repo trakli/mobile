@@ -58,6 +58,13 @@ class BillingCubit extends Cubit<BillingState> {
   /// change), so it gets one quiet re-read instead of the purchase poll.
   bool _returningFromStoreManage = false;
 
+  /// Forgets the last account's status so the next isn't judged on it.
+  void reset() {
+    _lastStatusRead = null;
+    _returningFromStoreManage = false;
+    emit(BillingState.initial());
+  }
+
   Future<void> load() async {
     _lastStatusRead = DateTime.now();
     emit(state.copyWith(isLoading: true, failure: const Failure.none()));

@@ -1249,6 +1249,7 @@
   "changePlan": "Changer de forfait",
   "changePlanDescription": "Choisissez mensuel ou annuel. Votre compte store applique le changement à votre abonnement actuel.",
   "changePlanHint": "Passez du mensuel à l'annuel (ou l'inverse). Le store gère le prorata.",
+  "changePlanHintWeb": "Changez de forfait sur le web.",
   "manageInAppStore": "Gérer dans l'App Store",
   "manageUnavailable": "Aucun compte de facturation ni abonnement boutique à gérer pour le moment. Restaurez les achats si vous avez déjà payé.",
   "paymentSyncing": "Confirmation de votre achat auprès du serveur…",
@@ -1264,7 +1265,7 @@
   "plansManagedElsewhere": "Géré ailleurs",
   "plansManagedElsewhereNote": "Votre abonnement a été souscrit en dehors de cette application. Utilisez Gérer le forfait pour effectuer des changements.",
   "plansManagedOnWeb": "Géré sur le web",
-  "plansManagedOnWebNote": "Vous vous êtes abonné sur le web. Utilisez Gérer le forfait pour le modifier ou l'annuler.",
+  "plansManagedOnWebNote": "Vous vous êtes abonné sur le web. Utilisez Gérer la facturation pour le modifier ou l'annuler.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Tout suivre, sans plafond",
   "plansHeroSubtitle": "Un abonnement lève toutes les limites de ton compte et ouvre l'IA qui lit ton registre.",
@@ -1291,6 +1292,7 @@
   "planUsage": "Utilisation",
   "planUsedOf": "{used} sur {limit}",
   "planRenews": "Renouvelé le {}",
+  "planTrialUntil": "Essai gratuit jusqu'au {}",
   "planEndsOn": "Premium jusqu'au {}",
   "paidAccessCancelled": "Annulé",
   "planFreeHeroBody": "Tu es sur le forfait gratuit. Passe à Premium pour lever toutes les limites.",
@@ -1314,5 +1316,7 @@
   "gateSyncTitle": "La synchronisation de ce téléphone fait partie de Premium",
   "gateSyncBody": "Tout ce que tu ajoutes reste sur ce téléphone. Premium le sauvegarde et le garde identique sur le web et tes autres appareils.",
   "gateFeatureSync": "Synchronisation sur tous tes appareils",
-  "gateNotSyncing": "Non synchronisé"
+  "gateNotSyncing": "Non synchronisé",
+  "syncPausedTitle": "Synchronisation en pause",
+  "syncPausedBody": "Vos données sont en sécurité sur ce téléphone. Nous continuerons d’essayer."
 }

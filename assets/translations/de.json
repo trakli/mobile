@@ -1249,6 +1249,7 @@
   "changePlan": "Plan wechseln",
   "changePlanDescription": "Wähle monatlich oder jährlich. Dein Store-Konto wendet die Änderung auf dein aktuelles Abo an.",
   "changePlanHint": "Zwischen monatlich und jährlich wechseln. Der Store übernimmt die anteilige Abrechnung.",
+  "changePlanHintWeb": "Wechseln Sie Ihren Plan im Web.",
   "manageInAppStore": "Im App Store verwalten",
   "manageUnavailable": "Noch kein Abrechnungskonto oder Store-Abo zum Verwalten. Stelle Käufe wieder her, falls du bereits bezahlt hast.",
   "paymentSyncing": "Kauf wird mit dem Server bestätigt…",
@@ -1264,7 +1265,7 @@
   "plansManagedElsewhere": "Woanders verwaltet",
   "plansManagedElsewhereNote": "Ihr Abonnement wurde außerhalb dieser App eingerichtet. Nehmen Sie Änderungen über „Plan verwalten“ vor.",
   "plansManagedOnWeb": "Im Web verwaltet",
-  "plansManagedOnWebNote": "Sie haben Ihr Abonnement im Web abgeschlossen. Ändern oder kündigen Sie es über „Plan verwalten“.",
+  "plansManagedOnWebNote": "Sie haben Ihr Abonnement im Web abgeschlossen. Ändern oder kündigen Sie es über „Abrechnung verwalten“.",
   "plansTitle": "Trakli Premium",
   "plansHeroTitle": "Alles erfassen, ohne Obergrenze",
   "plansHeroSubtitle": "Ein Abo hebt jedes Limit deines Kontos auf und öffnet die KI, die dein Hauptbuch liest.",
@@ -1291,6 +1292,7 @@
   "planUsage": "Nutzung",
   "planUsedOf": "{used} von {limit}",
   "planRenews": "Verlängert sich am {}",
+  "planTrialUntil": "Kostenlose Testphase bis {}",
   "planEndsOn": "Premium bis {}",
   "paidAccessCancelled": "Gekündigt",
   "planFreeHeroBody": "Du nutzt den kostenlosen Tarif. Upgrade, um alle Limits aufzuheben.",
@@ -1314,5 +1316,7 @@
   "gateSyncTitle": "Die Synchronisierung dieses Telefons ist Teil von Premium",
   "gateSyncBody": "Alles, was du hinzufügst, bleibt auf diesem Telefon. Premium sichert es und hält es im Web und auf deinen anderen Geräten gleich.",
   "gateFeatureSync": "Synchronisierung auf all deinen Geräten",
-  "gateNotSyncing": "Nicht synchronisiert"
+  "gateNotSyncing": "Nicht synchronisiert",
+  "syncPausedTitle": "Synchronisierung pausiert",
+  "syncPausedBody": "Ihre Daten sind auf diesem Telefon sicher. Wir versuchen es weiter."
 }

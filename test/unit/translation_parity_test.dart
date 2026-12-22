@@ -70,7 +70,12 @@ void main() {
       'planActions',
       'changePlan',
       'changePlanHint',
+      'changePlanHintWeb',
       'changePlanDescription',
+      'planTrialUntil',
+      'plansManagedOnWebNote',
+      'syncPausedTitle',
+      'syncPausedBody',
     ];
 
     for (final lang in langs) {
