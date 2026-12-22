@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:trakli/core/error/exceptions.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/error/repository_error_handler.dart';
-import 'package:trakli/data/datasources/auth/preference_manager.dart';
+import 'package:trakli/data/datasources/auth/auth_local_data_source.dart';
 import 'package:trakli/data/datasources/holding/holding_local_datasource.dart';
 import 'package:trakli/data/datasources/holding/holding_remote_datasource.dart';
 import 'package:trakli/data/mappers/holding_mapper.dart';
@@ -15,16 +15,14 @@ import 'package:trakli/domain/repositories/holding_repository.dart';
 class HoldingRepositoryImpl implements HoldingRepository {
   final HoldingRemoteDataSource _remote;
   final HoldingLocalDataSource _local;
-  final PreferenceManager _preferences;
+  final AuthLocalDataSource _auth;
 
-  HoldingRepositoryImpl(this._remote, this._local, this._preferences);
+  HoldingRepositoryImpl(this._remote, this._local, this._auth);
 
-  /// The holdings endpoints are polymorphically owned, so writes must stamp the
-  /// caller as `owner_id`. Read it from persisted storage (not an in-memory
-  /// cache) so it's available even on a cold start when only the token has been
-  /// restored.
+  /// Writes need `owner_id`; read from the user row so cold starts work.
   Future<int> _requireOwnerId() async {
-    final id = await _preferences.getUserId();
+    final rows = await _auth.getUsers();
+    final id = rows.length == 1 ? rows.single.id : null;
     if (id == null) {
       throw UnauthorizedException('No authenticated user for holding owner');
     }

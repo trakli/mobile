@@ -10,6 +10,7 @@ import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/auth/cubits/oauth/oauth_cubit.dart';
 import 'package:trakli/presentation/auth/pages/login_with_email_screen.dart';
 import 'package:trakli/presentation/auth/pages/register_screen.dart';
+import 'package:trakli/presentation/auth/widgets/confirm_account_switch.dart';
 import 'package:trakli/presentation/onboarding/onboard_settings_screen.dart';
 import 'package:trakli/presentation/utils/app_navigator.dart';
 import 'package:trakli/presentation/utils/colors.dart';
@@ -40,6 +41,16 @@ class _LoginScreenState extends State<LoginScreen> {
         state.when(
           initial: () {},
           submitting: () => showLoader(),
+          needsConfirmation: (user, previousEmail) async {
+            hideLoader();
+            final cubit = context.read<OAuthCubit>();
+            final confirmed = await confirmAccountSwitch(
+              context,
+              newEmail: user.email,
+              previousEmail: previousEmail,
+            );
+            confirmed ? cubit.confirmSignIn() : cubit.cancelSignIn();
+          },
           success: (user) {
             hideLoader();
             showSnackBar(

@@ -5,25 +5,32 @@ import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/data/datasources/auth/auth_remote_data_source.dart';
 import 'package:trakli/data/datasources/core/api_response.dart';
 import 'package:trakli/domain/entities/auth_status.dart';
+import 'package:trakli/domain/entities/sign_in_result.dart';
 import 'package:trakli/domain/entities/user_entity.dart';
 
 abstract class AuthRepository {
-  Future<Either<Failure, UserEntity>> loginWithEmailPassword({
+  Future<Either<Failure, SignInResult>> loginWithEmailPassword({
     required String email,
     required String password,
   });
 
-  Future<Either<Failure, UserEntity>> loginWithPhonePassword({
+  Future<Either<Failure, SignInResult>> loginWithPhonePassword({
     required String phone,
     required String password,
   });
 
-  Future<Either<Failure, UserEntity>> loginAppleAndGoogle({
+  Future<Either<Failure, SignInResult>> loginAppleAndGoogle({
     required String idToken,
     required SocialAuthType type,
   });
 
-  Future<Either<Failure, UserEntity>> createUser({
+  /// Completes a pending sign-in, replacing the phone's data.
+  Future<Either<Failure, UserEntity>> confirmPendingSignIn();
+
+  /// Drops the sign-in awaiting confirmation. Nothing was written.
+  Future<void> cancelPendingSignIn();
+
+  Future<Either<Failure, SignInResult>> createUser({
     required String firstName,
     required String email,
     required String password,
@@ -59,6 +66,12 @@ abstract class AuthRepository {
   Stream<AuthStatus> get authStatus;
 
   Future<Either<Failure, Unit>> logout();
+
+  /// Ends a revoked session: drops the token, keeps the user row and data.
+  Future<void> expireSession();
+
+  /// Whether any local change has not reached the server yet.
+  Future<Either<Failure, bool>> hasUnsyncedChanges();
 
   Future<Either<Failure, UserEntity>> getLoggedInUser();
 

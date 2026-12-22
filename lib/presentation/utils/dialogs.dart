@@ -29,12 +29,17 @@ Future<bool> showConfirmationDialog(
   required String message,
   required String confirmText,
   Color? confirmColor,
+  // Negative: warning icon, red action. Vertical: long labels don't truncate.
+  DialogType dialogType = DialogType.positive,
+  ButtonLayout buttonLayout = ButtonLayout.horizontal,
 }) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (dialog) => PopUpDialog(
       title: title,
       subTitle: message,
+      dialogType: dialogType,
+      buttonLayout: buttonLayout,
       accentColor: confirmColor,
       mainActionText: confirmText,
       mainAction: () => Navigator.of(dialog).pop(true),

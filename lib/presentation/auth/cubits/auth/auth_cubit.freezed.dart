@@ -21,6 +21,7 @@ mixin _$AuthState {
     required TResult Function() initial,
     required TResult Function(UserEntity user) authenticated,
     required TResult Function() unauthenticated,
+    required TResult Function() signedOut,
     required TResult Function(Failure failure) error,
   }) =>
       throw _privateConstructorUsedError;
@@ -29,6 +30,7 @@ mixin _$AuthState {
     TResult? Function()? initial,
     TResult? Function(UserEntity user)? authenticated,
     TResult? Function()? unauthenticated,
+    TResult? Function()? signedOut,
     TResult? Function(Failure failure)? error,
   }) =>
       throw _privateConstructorUsedError;
@@ -37,6 +39,7 @@ mixin _$AuthState {
     TResult Function()? initial,
     TResult Function(UserEntity user)? authenticated,
     TResult Function()? unauthenticated,
+    TResult Function()? signedOut,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) =>
@@ -46,6 +49,7 @@ mixin _$AuthState {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Authenticated value) authenticated,
     required TResult Function(_Unauthenticated value) unauthenticated,
+    required TResult Function(_SignedOut value) signedOut,
     required TResult Function(_Error value) error,
   }) =>
       throw _privateConstructorUsedError;
@@ -54,6 +58,7 @@ mixin _$AuthState {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Authenticated value)? authenticated,
     TResult? Function(_Unauthenticated value)? unauthenticated,
+    TResult? Function(_SignedOut value)? signedOut,
     TResult? Function(_Error value)? error,
   }) =>
       throw _privateConstructorUsedError;
@@ -62,6 +67,7 @@ mixin _$AuthState {
     TResult Function(_Initial value)? initial,
     TResult Function(_Authenticated value)? authenticated,
     TResult Function(_Unauthenticated value)? unauthenticated,
+    TResult Function(_SignedOut value)? signedOut,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) =>
@@ -132,6 +138,7 @@ class _$InitialImpl extends _Initial {
     required TResult Function() initial,
     required TResult Function(UserEntity user) authenticated,
     required TResult Function() unauthenticated,
+    required TResult Function() signedOut,
     required TResult Function(Failure failure) error,
   }) {
     return initial();
@@ -143,6 +150,7 @@ class _$InitialImpl extends _Initial {
     TResult? Function()? initial,
     TResult? Function(UserEntity user)? authenticated,
     TResult? Function()? unauthenticated,
+    TResult? Function()? signedOut,
     TResult? Function(Failure failure)? error,
   }) {
     return initial?.call();
@@ -154,6 +162,7 @@ class _$InitialImpl extends _Initial {
     TResult Function()? initial,
     TResult Function(UserEntity user)? authenticated,
     TResult Function()? unauthenticated,
+    TResult Function()? signedOut,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -169,6 +178,7 @@ class _$InitialImpl extends _Initial {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Authenticated value) authenticated,
     required TResult Function(_Unauthenticated value) unauthenticated,
+    required TResult Function(_SignedOut value) signedOut,
     required TResult Function(_Error value) error,
   }) {
     return initial(this);
@@ -180,6 +190,7 @@ class _$InitialImpl extends _Initial {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Authenticated value)? authenticated,
     TResult? Function(_Unauthenticated value)? unauthenticated,
+    TResult? Function(_SignedOut value)? signedOut,
     TResult? Function(_Error value)? error,
   }) {
     return initial?.call(this);
@@ -191,6 +202,7 @@ class _$InitialImpl extends _Initial {
     TResult Function(_Initial value)? initial,
     TResult Function(_Authenticated value)? authenticated,
     TResult Function(_Unauthenticated value)? unauthenticated,
+    TResult Function(_SignedOut value)? signedOut,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {
@@ -289,6 +301,7 @@ class _$AuthenticatedImpl extends _Authenticated {
     required TResult Function() initial,
     required TResult Function(UserEntity user) authenticated,
     required TResult Function() unauthenticated,
+    required TResult Function() signedOut,
     required TResult Function(Failure failure) error,
   }) {
     return authenticated(user);
@@ -300,6 +313,7 @@ class _$AuthenticatedImpl extends _Authenticated {
     TResult? Function()? initial,
     TResult? Function(UserEntity user)? authenticated,
     TResult? Function()? unauthenticated,
+    TResult? Function()? signedOut,
     TResult? Function(Failure failure)? error,
   }) {
     return authenticated?.call(user);
@@ -311,6 +325,7 @@ class _$AuthenticatedImpl extends _Authenticated {
     TResult Function()? initial,
     TResult Function(UserEntity user)? authenticated,
     TResult Function()? unauthenticated,
+    TResult Function()? signedOut,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -326,6 +341,7 @@ class _$AuthenticatedImpl extends _Authenticated {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Authenticated value) authenticated,
     required TResult Function(_Unauthenticated value) unauthenticated,
+    required TResult Function(_SignedOut value) signedOut,
     required TResult Function(_Error value) error,
   }) {
     return authenticated(this);
@@ -337,6 +353,7 @@ class _$AuthenticatedImpl extends _Authenticated {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Authenticated value)? authenticated,
     TResult? Function(_Unauthenticated value)? unauthenticated,
+    TResult? Function(_SignedOut value)? signedOut,
     TResult? Function(_Error value)? error,
   }) {
     return authenticated?.call(this);
@@ -348,6 +365,7 @@ class _$AuthenticatedImpl extends _Authenticated {
     TResult Function(_Initial value)? initial,
     TResult Function(_Authenticated value)? authenticated,
     TResult Function(_Unauthenticated value)? unauthenticated,
+    TResult Function(_SignedOut value)? signedOut,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {
@@ -415,6 +433,7 @@ class _$UnauthenticatedImpl extends _Unauthenticated {
     required TResult Function() initial,
     required TResult Function(UserEntity user) authenticated,
     required TResult Function() unauthenticated,
+    required TResult Function() signedOut,
     required TResult Function(Failure failure) error,
   }) {
     return unauthenticated();
@@ -426,6 +445,7 @@ class _$UnauthenticatedImpl extends _Unauthenticated {
     TResult? Function()? initial,
     TResult? Function(UserEntity user)? authenticated,
     TResult? Function()? unauthenticated,
+    TResult? Function()? signedOut,
     TResult? Function(Failure failure)? error,
   }) {
     return unauthenticated?.call();
@@ -437,6 +457,7 @@ class _$UnauthenticatedImpl extends _Unauthenticated {
     TResult Function()? initial,
     TResult Function(UserEntity user)? authenticated,
     TResult Function()? unauthenticated,
+    TResult Function()? signedOut,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -452,6 +473,7 @@ class _$UnauthenticatedImpl extends _Unauthenticated {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Authenticated value) authenticated,
     required TResult Function(_Unauthenticated value) unauthenticated,
+    required TResult Function(_SignedOut value) signedOut,
     required TResult Function(_Error value) error,
   }) {
     return unauthenticated(this);
@@ -463,6 +485,7 @@ class _$UnauthenticatedImpl extends _Unauthenticated {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Authenticated value)? authenticated,
     TResult? Function(_Unauthenticated value)? unauthenticated,
+    TResult? Function(_SignedOut value)? signedOut,
     TResult? Function(_Error value)? error,
   }) {
     return unauthenticated?.call(this);
@@ -474,6 +497,7 @@ class _$UnauthenticatedImpl extends _Unauthenticated {
     TResult Function(_Initial value)? initial,
     TResult Function(_Authenticated value)? authenticated,
     TResult Function(_Unauthenticated value)? unauthenticated,
+    TResult Function(_SignedOut value)? signedOut,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {
@@ -487,6 +511,130 @@ class _$UnauthenticatedImpl extends _Unauthenticated {
 abstract class _Unauthenticated extends AuthState {
   const factory _Unauthenticated() = _$UnauthenticatedImpl;
   const _Unauthenticated._() : super._();
+}
+
+/// @nodoc
+abstract class _$$SignedOutImplCopyWith<$Res> {
+  factory _$$SignedOutImplCopyWith(
+          _$SignedOutImpl value, $Res Function(_$SignedOutImpl) then) =
+      __$$SignedOutImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$SignedOutImplCopyWithImpl<$Res>
+    extends _$AuthStateCopyWithImpl<$Res, _$SignedOutImpl>
+    implements _$$SignedOutImplCopyWith<$Res> {
+  __$$SignedOutImplCopyWithImpl(
+      _$SignedOutImpl _value, $Res Function(_$SignedOutImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of AuthState
+  /// with the given fields replaced by the non-null parameter values.
+}
+
+/// @nodoc
+
+class _$SignedOutImpl extends _SignedOut {
+  const _$SignedOutImpl() : super._();
+
+  @override
+  String toString() {
+    return 'AuthState.signedOut()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _$SignedOutImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function(UserEntity user) authenticated,
+    required TResult Function() unauthenticated,
+    required TResult Function() signedOut,
+    required TResult Function(Failure failure) error,
+  }) {
+    return signedOut();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function(UserEntity user)? authenticated,
+    TResult? Function()? unauthenticated,
+    TResult? Function()? signedOut,
+    TResult? Function(Failure failure)? error,
+  }) {
+    return signedOut?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function(UserEntity user)? authenticated,
+    TResult Function()? unauthenticated,
+    TResult Function()? signedOut,
+    TResult Function(Failure failure)? error,
+    required TResult orElse(),
+  }) {
+    if (signedOut != null) {
+      return signedOut();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(_Initial value) initial,
+    required TResult Function(_Authenticated value) authenticated,
+    required TResult Function(_Unauthenticated value) unauthenticated,
+    required TResult Function(_SignedOut value) signedOut,
+    required TResult Function(_Error value) error,
+  }) {
+    return signedOut(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(_Initial value)? initial,
+    TResult? Function(_Authenticated value)? authenticated,
+    TResult? Function(_Unauthenticated value)? unauthenticated,
+    TResult? Function(_SignedOut value)? signedOut,
+    TResult? Function(_Error value)? error,
+  }) {
+    return signedOut?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(_Initial value)? initial,
+    TResult Function(_Authenticated value)? authenticated,
+    TResult Function(_Unauthenticated value)? unauthenticated,
+    TResult Function(_SignedOut value)? signedOut,
+    TResult Function(_Error value)? error,
+    required TResult orElse(),
+  }) {
+    if (signedOut != null) {
+      return signedOut(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class _SignedOut extends AuthState {
+  const factory _SignedOut() = _$SignedOutImpl;
+  const _SignedOut._() : super._();
 }
 
 /// @nodoc
@@ -572,6 +720,7 @@ class _$ErrorImpl extends _Error {
     required TResult Function() initial,
     required TResult Function(UserEntity user) authenticated,
     required TResult Function() unauthenticated,
+    required TResult Function() signedOut,
     required TResult Function(Failure failure) error,
   }) {
     return error(failure);
@@ -583,6 +732,7 @@ class _$ErrorImpl extends _Error {
     TResult? Function()? initial,
     TResult? Function(UserEntity user)? authenticated,
     TResult? Function()? unauthenticated,
+    TResult? Function()? signedOut,
     TResult? Function(Failure failure)? error,
   }) {
     return error?.call(failure);
@@ -594,6 +744,7 @@ class _$ErrorImpl extends _Error {
     TResult Function()? initial,
     TResult Function(UserEntity user)? authenticated,
     TResult Function()? unauthenticated,
+    TResult Function()? signedOut,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -609,6 +760,7 @@ class _$ErrorImpl extends _Error {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Authenticated value) authenticated,
     required TResult Function(_Unauthenticated value) unauthenticated,
+    required TResult Function(_SignedOut value) signedOut,
     required TResult Function(_Error value) error,
   }) {
     return error(this);
@@ -620,6 +772,7 @@ class _$ErrorImpl extends _Error {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Authenticated value)? authenticated,
     TResult? Function(_Unauthenticated value)? unauthenticated,
+    TResult? Function(_SignedOut value)? signedOut,
     TResult? Function(_Error value)? error,
   }) {
     return error?.call(this);
@@ -631,6 +784,7 @@ class _$ErrorImpl extends _Error {
     TResult Function(_Initial value)? initial,
     TResult Function(_Authenticated value)? authenticated,
     TResult Function(_Unauthenticated value)? unauthenticated,
+    TResult Function(_SignedOut value)? signedOut,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {

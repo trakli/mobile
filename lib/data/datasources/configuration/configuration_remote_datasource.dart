@@ -13,6 +13,7 @@ abstract class ConfigRemoteDataSource {
   Future<List<Config>> getAllConfigs({
     DateTime? syncedSince,
     bool? noClientId,
+    Options? options,
   });
 
   Future<Config?> getConfig(String id);
@@ -28,7 +29,7 @@ abstract class ConfigRemoteDataSource {
     required dynamic value,
   });
 
-  Future<void> deleteConfig(String id);
+  Future<void> deleteConfig(String id, {Options? options});
 
   // Legacy methods for backward compatibility
   Future<List<ConfigEntity>> fetchConfigs();
@@ -46,6 +47,7 @@ class ConfigRemoteDataSourceImpl implements ConfigRemoteDataSource {
   Future<List<Config>> getAllConfigs({
     DateTime? syncedSince,
     bool? noClientId,
+    Options? options,
   }) async {
     final queryParams = <String, dynamic>{};
     if (syncedSince != null) {
@@ -54,8 +56,11 @@ class ConfigRemoteDataSourceImpl implements ConfigRemoteDataSource {
     if (noClientId != null) {
       queryParams['no_client_id'] = noClientId;
     }
-    final response =
-        await dio.get('configurations', queryParameters: queryParams);
+    final response = await dio.get(
+      'configurations',
+      queryParameters: queryParams,
+      options: options,
+    );
 
     final apiResponse = ApiResponse.fromJson(response.data);
 
@@ -129,8 +134,8 @@ class ConfigRemoteDataSourceImpl implements ConfigRemoteDataSource {
   }
 
   @override
-  Future<void> deleteConfig(String id) async {
-    await dio.delete('configurations/$id');
+  Future<void> deleteConfig(String id, {Options? options}) async {
+    await dio.delete('configurations/$id', options: options);
   }
 
   // Legacy methods for backward compatibility

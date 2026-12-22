@@ -21,6 +21,8 @@ mixin _$OAuthState {
     required TResult Function() initial,
     required TResult Function() submitting,
     required TResult Function(UserEntity user) success,
+    required TResult Function(UserEntity user, String? previousEmail)
+        needsConfirmation,
     required TResult Function(Failure failure) error,
   }) =>
       throw _privateConstructorUsedError;
@@ -29,6 +31,8 @@ mixin _$OAuthState {
     TResult? Function()? initial,
     TResult? Function()? submitting,
     TResult? Function(UserEntity user)? success,
+    TResult? Function(UserEntity user, String? previousEmail)?
+        needsConfirmation,
     TResult? Function(Failure failure)? error,
   }) =>
       throw _privateConstructorUsedError;
@@ -37,6 +41,7 @@ mixin _$OAuthState {
     TResult Function()? initial,
     TResult Function()? submitting,
     TResult Function(UserEntity user)? success,
+    TResult Function(UserEntity user, String? previousEmail)? needsConfirmation,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) =>
@@ -46,6 +51,7 @@ mixin _$OAuthState {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Submitting value) submitting,
     required TResult Function(_Success value) success,
+    required TResult Function(_NeedsConfirmation value) needsConfirmation,
     required TResult Function(_Error value) error,
   }) =>
       throw _privateConstructorUsedError;
@@ -54,6 +60,7 @@ mixin _$OAuthState {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Submitting value)? submitting,
     TResult? Function(_Success value)? success,
+    TResult? Function(_NeedsConfirmation value)? needsConfirmation,
     TResult? Function(_Error value)? error,
   }) =>
       throw _privateConstructorUsedError;
@@ -62,6 +69,7 @@ mixin _$OAuthState {
     TResult Function(_Initial value)? initial,
     TResult Function(_Submitting value)? submitting,
     TResult Function(_Success value)? success,
+    TResult Function(_NeedsConfirmation value)? needsConfirmation,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) =>
@@ -133,6 +141,8 @@ class _$InitialImpl implements _Initial {
     required TResult Function() initial,
     required TResult Function() submitting,
     required TResult Function(UserEntity user) success,
+    required TResult Function(UserEntity user, String? previousEmail)
+        needsConfirmation,
     required TResult Function(Failure failure) error,
   }) {
     return initial();
@@ -144,6 +154,8 @@ class _$InitialImpl implements _Initial {
     TResult? Function()? initial,
     TResult? Function()? submitting,
     TResult? Function(UserEntity user)? success,
+    TResult? Function(UserEntity user, String? previousEmail)?
+        needsConfirmation,
     TResult? Function(Failure failure)? error,
   }) {
     return initial?.call();
@@ -155,6 +167,7 @@ class _$InitialImpl implements _Initial {
     TResult Function()? initial,
     TResult Function()? submitting,
     TResult Function(UserEntity user)? success,
+    TResult Function(UserEntity user, String? previousEmail)? needsConfirmation,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -170,6 +183,7 @@ class _$InitialImpl implements _Initial {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Submitting value) submitting,
     required TResult Function(_Success value) success,
+    required TResult Function(_NeedsConfirmation value) needsConfirmation,
     required TResult Function(_Error value) error,
   }) {
     return initial(this);
@@ -181,6 +195,7 @@ class _$InitialImpl implements _Initial {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Submitting value)? submitting,
     TResult? Function(_Success value)? success,
+    TResult? Function(_NeedsConfirmation value)? needsConfirmation,
     TResult? Function(_Error value)? error,
   }) {
     return initial?.call(this);
@@ -192,6 +207,7 @@ class _$InitialImpl implements _Initial {
     TResult Function(_Initial value)? initial,
     TResult Function(_Submitting value)? submitting,
     TResult Function(_Success value)? success,
+    TResult Function(_NeedsConfirmation value)? needsConfirmation,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {
@@ -250,6 +266,8 @@ class _$SubmittingImpl implements _Submitting {
     required TResult Function() initial,
     required TResult Function() submitting,
     required TResult Function(UserEntity user) success,
+    required TResult Function(UserEntity user, String? previousEmail)
+        needsConfirmation,
     required TResult Function(Failure failure) error,
   }) {
     return submitting();
@@ -261,6 +279,8 @@ class _$SubmittingImpl implements _Submitting {
     TResult? Function()? initial,
     TResult? Function()? submitting,
     TResult? Function(UserEntity user)? success,
+    TResult? Function(UserEntity user, String? previousEmail)?
+        needsConfirmation,
     TResult? Function(Failure failure)? error,
   }) {
     return submitting?.call();
@@ -272,6 +292,7 @@ class _$SubmittingImpl implements _Submitting {
     TResult Function()? initial,
     TResult Function()? submitting,
     TResult Function(UserEntity user)? success,
+    TResult Function(UserEntity user, String? previousEmail)? needsConfirmation,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -287,6 +308,7 @@ class _$SubmittingImpl implements _Submitting {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Submitting value) submitting,
     required TResult Function(_Success value) success,
+    required TResult Function(_NeedsConfirmation value) needsConfirmation,
     required TResult Function(_Error value) error,
   }) {
     return submitting(this);
@@ -298,6 +320,7 @@ class _$SubmittingImpl implements _Submitting {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Submitting value)? submitting,
     TResult? Function(_Success value)? success,
+    TResult? Function(_NeedsConfirmation value)? needsConfirmation,
     TResult? Function(_Error value)? error,
   }) {
     return submitting?.call(this);
@@ -309,6 +332,7 @@ class _$SubmittingImpl implements _Submitting {
     TResult Function(_Initial value)? initial,
     TResult Function(_Submitting value)? submitting,
     TResult Function(_Success value)? success,
+    TResult Function(_NeedsConfirmation value)? needsConfirmation,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {
@@ -406,6 +430,8 @@ class _$SuccessImpl implements _Success {
     required TResult Function() initial,
     required TResult Function() submitting,
     required TResult Function(UserEntity user) success,
+    required TResult Function(UserEntity user, String? previousEmail)
+        needsConfirmation,
     required TResult Function(Failure failure) error,
   }) {
     return success(user);
@@ -417,6 +443,8 @@ class _$SuccessImpl implements _Success {
     TResult? Function()? initial,
     TResult? Function()? submitting,
     TResult? Function(UserEntity user)? success,
+    TResult? Function(UserEntity user, String? previousEmail)?
+        needsConfirmation,
     TResult? Function(Failure failure)? error,
   }) {
     return success?.call(user);
@@ -428,6 +456,7 @@ class _$SuccessImpl implements _Success {
     TResult Function()? initial,
     TResult Function()? submitting,
     TResult Function(UserEntity user)? success,
+    TResult Function(UserEntity user, String? previousEmail)? needsConfirmation,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -443,6 +472,7 @@ class _$SuccessImpl implements _Success {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Submitting value) submitting,
     required TResult Function(_Success value) success,
+    required TResult Function(_NeedsConfirmation value) needsConfirmation,
     required TResult Function(_Error value) error,
   }) {
     return success(this);
@@ -454,6 +484,7 @@ class _$SuccessImpl implements _Success {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Submitting value)? submitting,
     TResult? Function(_Success value)? success,
+    TResult? Function(_NeedsConfirmation value)? needsConfirmation,
     TResult? Function(_Error value)? error,
   }) {
     return success?.call(this);
@@ -465,6 +496,7 @@ class _$SuccessImpl implements _Success {
     TResult Function(_Initial value)? initial,
     TResult Function(_Submitting value)? submitting,
     TResult Function(_Success value)? success,
+    TResult Function(_NeedsConfirmation value)? needsConfirmation,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {
@@ -484,6 +516,191 @@ abstract class _Success implements OAuthState {
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$SuccessImplCopyWith<_$SuccessImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$NeedsConfirmationImplCopyWith<$Res> {
+  factory _$$NeedsConfirmationImplCopyWith(_$NeedsConfirmationImpl value,
+          $Res Function(_$NeedsConfirmationImpl) then) =
+      __$$NeedsConfirmationImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({UserEntity user, String? previousEmail});
+
+  $UserEntityCopyWith<$Res> get user;
+}
+
+/// @nodoc
+class __$$NeedsConfirmationImplCopyWithImpl<$Res>
+    extends _$OAuthStateCopyWithImpl<$Res, _$NeedsConfirmationImpl>
+    implements _$$NeedsConfirmationImplCopyWith<$Res> {
+  __$$NeedsConfirmationImplCopyWithImpl(_$NeedsConfirmationImpl _value,
+      $Res Function(_$NeedsConfirmationImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of OAuthState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? user = null,
+    Object? previousEmail = freezed,
+  }) {
+    return _then(_$NeedsConfirmationImpl(
+      user: null == user
+          ? _value.user
+          : user // ignore: cast_nullable_to_non_nullable
+              as UserEntity,
+      previousEmail: freezed == previousEmail
+          ? _value.previousEmail
+          : previousEmail // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+
+  /// Create a copy of OAuthState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $UserEntityCopyWith<$Res> get user {
+    return $UserEntityCopyWith<$Res>(_value.user, (value) {
+      return _then(_value.copyWith(user: value));
+    });
+  }
+}
+
+/// @nodoc
+
+class _$NeedsConfirmationImpl implements _NeedsConfirmation {
+  const _$NeedsConfirmationImpl({required this.user, this.previousEmail});
+
+  @override
+  final UserEntity user;
+  @override
+  final String? previousEmail;
+
+  @override
+  String toString() {
+    return 'OAuthState.needsConfirmation(user: $user, previousEmail: $previousEmail)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$NeedsConfirmationImpl &&
+            (identical(other.user, user) || other.user == user) &&
+            (identical(other.previousEmail, previousEmail) ||
+                other.previousEmail == previousEmail));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, user, previousEmail);
+
+  /// Create a copy of OAuthState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$NeedsConfirmationImplCopyWith<_$NeedsConfirmationImpl> get copyWith =>
+      __$$NeedsConfirmationImplCopyWithImpl<_$NeedsConfirmationImpl>(
+          this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() submitting,
+    required TResult Function(UserEntity user) success,
+    required TResult Function(UserEntity user, String? previousEmail)
+        needsConfirmation,
+    required TResult Function(Failure failure) error,
+  }) {
+    return needsConfirmation(user, previousEmail);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? submitting,
+    TResult? Function(UserEntity user)? success,
+    TResult? Function(UserEntity user, String? previousEmail)?
+        needsConfirmation,
+    TResult? Function(Failure failure)? error,
+  }) {
+    return needsConfirmation?.call(user, previousEmail);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? submitting,
+    TResult Function(UserEntity user)? success,
+    TResult Function(UserEntity user, String? previousEmail)? needsConfirmation,
+    TResult Function(Failure failure)? error,
+    required TResult orElse(),
+  }) {
+    if (needsConfirmation != null) {
+      return needsConfirmation(user, previousEmail);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(_Initial value) initial,
+    required TResult Function(_Submitting value) submitting,
+    required TResult Function(_Success value) success,
+    required TResult Function(_NeedsConfirmation value) needsConfirmation,
+    required TResult Function(_Error value) error,
+  }) {
+    return needsConfirmation(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(_Initial value)? initial,
+    TResult? Function(_Submitting value)? submitting,
+    TResult? Function(_Success value)? success,
+    TResult? Function(_NeedsConfirmation value)? needsConfirmation,
+    TResult? Function(_Error value)? error,
+  }) {
+    return needsConfirmation?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(_Initial value)? initial,
+    TResult Function(_Submitting value)? submitting,
+    TResult Function(_Success value)? success,
+    TResult Function(_NeedsConfirmation value)? needsConfirmation,
+    TResult Function(_Error value)? error,
+    required TResult orElse(),
+  }) {
+    if (needsConfirmation != null) {
+      return needsConfirmation(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class _NeedsConfirmation implements OAuthState {
+  const factory _NeedsConfirmation(
+      {required final UserEntity user,
+      final String? previousEmail}) = _$NeedsConfirmationImpl;
+
+  UserEntity get user;
+  String? get previousEmail;
+
+  /// Create a copy of OAuthState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$NeedsConfirmationImplCopyWith<_$NeedsConfirmationImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
@@ -570,6 +787,8 @@ class _$ErrorImpl implements _Error {
     required TResult Function() initial,
     required TResult Function() submitting,
     required TResult Function(UserEntity user) success,
+    required TResult Function(UserEntity user, String? previousEmail)
+        needsConfirmation,
     required TResult Function(Failure failure) error,
   }) {
     return error(failure);
@@ -581,6 +800,8 @@ class _$ErrorImpl implements _Error {
     TResult? Function()? initial,
     TResult? Function()? submitting,
     TResult? Function(UserEntity user)? success,
+    TResult? Function(UserEntity user, String? previousEmail)?
+        needsConfirmation,
     TResult? Function(Failure failure)? error,
   }) {
     return error?.call(failure);
@@ -592,6 +813,7 @@ class _$ErrorImpl implements _Error {
     TResult Function()? initial,
     TResult Function()? submitting,
     TResult Function(UserEntity user)? success,
+    TResult Function(UserEntity user, String? previousEmail)? needsConfirmation,
     TResult Function(Failure failure)? error,
     required TResult orElse(),
   }) {
@@ -607,6 +829,7 @@ class _$ErrorImpl implements _Error {
     required TResult Function(_Initial value) initial,
     required TResult Function(_Submitting value) submitting,
     required TResult Function(_Success value) success,
+    required TResult Function(_NeedsConfirmation value) needsConfirmation,
     required TResult Function(_Error value) error,
   }) {
     return error(this);
@@ -618,6 +841,7 @@ class _$ErrorImpl implements _Error {
     TResult? Function(_Initial value)? initial,
     TResult? Function(_Submitting value)? submitting,
     TResult? Function(_Success value)? success,
+    TResult? Function(_NeedsConfirmation value)? needsConfirmation,
     TResult? Function(_Error value)? error,
   }) {
     return error?.call(this);
@@ -629,6 +853,7 @@ class _$ErrorImpl implements _Error {
     TResult Function(_Initial value)? initial,
     TResult Function(_Submitting value)? submitting,
     TResult Function(_Success value)? success,
+    TResult Function(_NeedsConfirmation value)? needsConfirmation,
     TResult Function(_Error value)? error,
     required TResult orElse(),
   }) {

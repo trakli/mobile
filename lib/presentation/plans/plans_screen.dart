@@ -9,7 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/core/usecases/usecase.dart';
 import 'package:trakli/di/injection.dart';
-import 'package:trakli/domain/usecases/sync/check_pending_changes_usecase.dart';
+import 'package:trakli/domain/usecases/auth/has_unsynced_changes_usecase.dart';
 import 'package:trakli/core/utils/currency_formater.dart';
 import 'package:trakli/core/utils/pending_paywall.dart';
 import 'package:trakli/domain/entities/subscription_entity.dart';
@@ -139,7 +139,7 @@ class _PlansScreenState extends State<PlansScreen> {
   /// without an account simply disappears. The gate is what sends people
   /// down this path, so it is the gate that has to say so first.
   Future<bool> _confirmLocalDataLoss() async {
-    final result = await getIt<CheckPendingChangesUsecase>()(NoParams());
+    final result = await getIt<HasUnsyncedChangesUseCase>()(NoParams());
     // If the check itself fails, do not block the purchase on it.
     final hasLocalData = result.fold((_) => false, (pending) => pending);
     if (!hasLocalData || !mounted) return true;

@@ -85,6 +85,12 @@ class AuthCubit extends Cubit<AuthState> {
         emit(const AuthState.unauthenticated());
         await _clearUserContext();
         break;
+      case AuthStatus.signedOut:
+        await _logoutPurchasesSafely();
+        if (isClosed) return;
+        emit(const AuthState.signedOut());
+        await _clearUserContext();
+        break;
       case AuthStatus.unknown:
         await _logoutPurchasesSafely();
         if (isClosed) return;
@@ -131,7 +137,7 @@ class AuthCubit extends Cubit<AuthState> {
       (_) {
         // If already unauthenticated, emit to trigger listener
         // If authenticated, stream listener will handle it (no duplicate)
-        if (state is _Unauthenticated) {
+        if (state is _Unauthenticated || state is _SignedOut) {
           emit(const AuthState.initial());
           emit(const AuthState.unauthenticated());
           _clearUserContext();

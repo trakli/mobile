@@ -2,17 +2,17 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/usecases/usecase.dart';
-import 'package:trakli/domain/entities/user_entity.dart';
+import 'package:trakli/domain/entities/sign_in_result.dart';
 import 'package:trakli/domain/repositories/auth_repository.dart';
 
 @injectable
-class RegisterUseCase implements UseCase<UserEntity, RegisterParams> {
+class RegisterUseCase implements UseCase<SignInResult, RegisterParams> {
   final AuthRepository _authRepository;
 
   RegisterUseCase(this._authRepository);
 
   @override
-  Future<Either<Failure, UserEntity>> call(RegisterParams params) async {
+  Future<Either<Failure, SignInResult>> call(RegisterParams params) async {
     return await _authRepository.createUser(
       firstName: params.firstName,
       lastName: params.lastName,

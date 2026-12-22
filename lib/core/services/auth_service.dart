@@ -1,55 +1,44 @@
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:trakli/data/datasources/auth/token_manager.dart';
 import 'package:trakli/di/injection.dart';
 import 'package:trakli/domain/repositories/auth_repository.dart';
-import 'package:trakli/presentation/utils/globals.dart';
-import 'package:trakli/presentation/auth/pages/login_screen.dart';
-import 'package:flutter/material.dart';
 
 /// Service to handle authentication state changes globally
 /// This service provides methods to handle authentication-related operations
-/// such as logout, token validation, and navigation to login screen
+/// such as ending a revoked session and token validation
 @injectable
 class AuthService {
-  // final AuthRepository _authRepository;
   final TokenManager _tokenManager;
+  final AuthRepository Function() _authRepository;
 
-  AuthService(this._tokenManager);
+  // Lazy: the repository needs Dio, whose interceptors need this service.
+  AuthService(this._tokenManager)
+      : _authRepository = (() => getIt<AuthRepository>());
 
-  /// Handle 401 Unauthorized response by clearing auth state and navigating to login
-  Future<void> handleUnauthorized() async {
-    try {
-      // Clear the token first
-      // await _tokenManager.clearToken();
-      await getIt<AuthRepository>().logout();
+  @visibleForTesting
+  AuthService.withRepository(this._tokenManager, AuthRepository repository)
+      : _authRepository = (() => repository);
 
-      // Trigger logout through the repository to ensure all auth state is cleared
+  /// One 401 burst ends the session once, however many requests failed.
+  static Future<void>? _inFlight;
 
-      // Navigate to login screen
-      _navigateToLogin();
-    } catch (e) {
-      // If there's an error during logout, at least clear the token and navigate
-      await _tokenManager.clearToken();
-      _navigateToLogin();
-    }
+  /// On a 401 the token was revoked: end the session but keep the data.
+  Future<void> handleUnauthorized() {
+    return _inFlight ??= _expire().whenComplete(() => _inFlight = null);
   }
 
-  /// Navigate to login screen and clear the navigation stack
-  void _navigateToLogin() {
-    final navigator = navigatorKey.currentState;
-    if (navigator != null) {
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => const LoginScreen(),
-        ),
-        (route) => false,
-      );
+  Future<void> _expire() async {
+    try {
+      await _authRepository().expireSession();
+    } catch (_) {
+      // Whatever failed, the revoked token must not be sent again.
+      await _tokenManager.clearToken();
     }
   }
 
   /// Check if user is currently authenticated
   Future<bool> isAuthenticated() async {
-    // await _tokenManager.logAllKeys();
     final hasToken = await _tokenManager.hasToken;
     return hasToken;
   }
@@ -62,6 +51,5 @@ class AuthService {
   /// Clear all authentication data
   Future<void> clearAuthData() async {
     await _tokenManager.clearToken();
-    // await _authRepository.logout();
   }
 }

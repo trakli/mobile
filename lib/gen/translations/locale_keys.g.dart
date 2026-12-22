@@ -1263,6 +1263,10 @@ abstract class  LocaleKeys {
   static const signInClearsDeviceTitle = 'signInClearsDeviceTitle';
   static const signInClearsDeviceMessage = 'signInClearsDeviceMessage';
   static const signInAnyway = 'signInAnyway';
+  static const signInOtherAccountTitle = 'signInOtherAccountTitle';
+  static const signInOtherAccountBody = 'signInOtherAccountBody';
+  static const signInOtherAccountBodyUnknown = 'signInOtherAccountBodyUnknown';
+  static const signInOtherAccountConfirm = 'signInOtherAccountConfirm';
   static const plansManagedElsewhere = 'plansManagedElsewhere';
   static const plansManagedElsewhereNote = 'plansManagedElsewhereNote';
   static const plansManagedOnWeb = 'plansManagedOnWeb';

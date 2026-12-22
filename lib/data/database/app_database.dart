@@ -701,27 +701,39 @@ class AppDatabase extends _$AppDatabase with SynchronizerDb {
         .go();
   }
 
+  /// Whether any change is unsynced, counting retrying and quarantined ones.
+  Future<bool> hasUnsyncedChanges() async {
+    final row = await (select(localChanges)
+          ..where((lc) => lc.dismissed.equals(false))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
   @override
   Future<void> clearDatabase() async {
-    await users.deleteAll();
-    await transactions.deleteAll();
-    await categories.deleteAll();
-    await configs.deleteAll();
-    await parties.deleteAll();
-    await groups.deleteAll();
-    await wallets.deleteAll();
-    await localChanges.deleteAll();
-    await syncMetadata.deleteAll();
-    await categorizables.deleteAll();
-    await notifications.deleteAll();
-    await mediaFiles.deleteAll();
-    await transfers.deleteAll();
-    await budgetTargets.deleteAll();
-    await budgetPeriodStates.deleteAll();
-    await budgets.deleteAll();
-    await holdings.deleteAll();
-    await financialPositionCache.deleteAll();
-    await reminders.deleteAll();
+    await transaction(() async {
+      await users.deleteAll();
+      await transactions.deleteAll();
+      await categories.deleteAll();
+      await configs.deleteAll();
+      await parties.deleteAll();
+      await groups.deleteAll();
+      await wallets.deleteAll();
+      await localChanges.deleteAll();
+      await syncMetadata.deleteAll();
+      await categorizables.deleteAll();
+      await notifications.deleteAll();
+      await mediaFiles.deleteAll();
+      await transfers.deleteAll();
+      await budgetTargets.deleteAll();
+      await budgetPeriodStates.deleteAll();
+      await budgets.deleteAll();
+      await holdings.deleteAll();
+      await financialPositionCache.deleteAll();
+      await reminders.deleteAll();
+      await deferredRemoteItems.deleteAll();
+    });
   }
 }
 

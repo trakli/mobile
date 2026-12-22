@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../../data/datasources/auth/token_manager.dart';
 import '../../../core/services/auth_service.dart';
+import '../sign_in_request.dart';
 
 class TokenInterceptor extends Interceptor {
   final TokenManager _tokenManager;
@@ -15,7 +16,7 @@ class TokenInterceptor extends Interceptor {
   ) async {
     final token = await _tokenManager.token;
 
-    if (token != null) {
+    if (token != null && !options.headers.containsKey('Authorization')) {
       options.headers['Authorization'] = 'Bearer $token';
     }
 
@@ -27,7 +28,8 @@ class TokenInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode == 401) {
+    if (err.response?.statusCode == 401 &&
+        !SignInRequest.isSignIn(err.requestOptions)) {
       // Check if this is a login attempt or an authenticated request
       final hasAuthHeader =
           err.requestOptions.headers.containsKey('Authorization');
@@ -43,7 +45,7 @@ class TokenInterceptor extends Interceptor {
 
       // Only handle unauthorized for authenticated requests (with auth header), not auth endpoints
       if (hasAuthHeader && !isAuthEndpoint) {
-        // Token expired or invalid - handle unauthorized access
+        // Token revoked - end the session, keeping the data on this phone
         await _authService.handleUnauthorized();
       }
     }

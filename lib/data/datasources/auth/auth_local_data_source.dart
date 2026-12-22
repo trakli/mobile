@@ -5,8 +5,12 @@ import 'package:trakli/data/database/app_database.dart';
 abstract class AuthLocalDataSource {
   Future<void> saveUser(User user);
   Future<User?> getUser(int userId);
+
+  /// Every user row; more than one means the data's owner is unknown.
+  Future<List<User>> getUsers();
   Future<void> deleteUser();
   Future<void> clearDatabase();
+  Future<bool> hasUnsyncedChanges();
 }
 
 @Injectable(as: AuthLocalDataSource)
@@ -22,12 +26,12 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
 
   @override
   Future<User?> getUser(int userId) async {
-    final row = await (database.users.select()
-          ..where((t) => t.id.equals(userId)))
-        .getSingle();
-
-    return row;
+    return (database.users.select()..where((t) => t.id.equals(userId)))
+        .getSingleOrNull();
   }
+
+  @override
+  Future<List<User>> getUsers() => database.users.select().get();
 
   @override
   Future<void> deleteUser() async {
@@ -38,4 +42,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   Future<void> clearDatabase() async {
     await database.clearDatabase();
   }
+
+  @override
+  Future<bool> hasUnsyncedChanges() => database.hasUnsyncedChanges();
 }

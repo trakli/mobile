@@ -8,7 +8,11 @@ import 'package:trakli/data/datasources/core/pagination_response.dart';
 import 'package:trakli/core/sync/sync_entity.dart';
 
 abstract class GroupRemoteDataSource {
-  Future<List<Group>> getAllGroups({DateTime? syncedSince, bool? noClientId});
+  Future<List<Group>> getAllGroups({
+    DateTime? syncedSince,
+    bool? noClientId,
+    Options? options,
+  });
   Future<Group> getGroup(int id);
   Future<Group> insertGroup(Group group);
   Future<Group> updateGroup(Group group);
@@ -32,8 +36,11 @@ class GroupRemoteDataSourceImpl implements GroupRemoteDataSource {
   });
 
   @override
-  Future<List<Group>> getAllGroups(
-      {DateTime? syncedSince, bool? noClientId}) async {
+  Future<List<Group>> getAllGroups({
+    DateTime? syncedSince,
+    bool? noClientId,
+    Options? options,
+  }) async {
     final allItems = <Group>[];
     int currentPage = 1;
 
@@ -49,7 +56,11 @@ class GroupRemoteDataSourceImpl implements GroupRemoteDataSource {
         queryParams['no_client_id'] = noClientId;
       }
 
-      final response = await dio.get('groups', queryParameters: queryParams);
+      final response = await dio.get(
+        'groups',
+        queryParameters: queryParams,
+        options: options,
+      );
       final apiResponse = ApiResponse.fromJson(response.data);
 
       final paginatedResponse = PaginationResponse.lenient(

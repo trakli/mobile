@@ -28,6 +28,7 @@ import 'package:trakli/presentation/billing/widgets/sync_plan_prompt.dart';
 import 'package:trakli/presentation/auth/cubits/login/login_cubit.dart';
 import 'package:trakli/presentation/auth/cubits/oauth/oauth_cubit.dart';
 import 'package:trakli/presentation/auth/cubits/register/register_cubit.dart';
+import 'package:trakli/presentation/auth/pages/login_screen.dart';
 import 'package:trakli/presentation/benefits/cubit/benefits_cubit.dart';
 import 'package:trakli/presentation/budget/cubit/budget_cubit.dart';
 import 'package:trakli/presentation/reminders/cubit/reminder_cubit.dart';
@@ -281,12 +282,19 @@ class _AppViewState extends State<AppView> {
           }
         });
       },
+      signedOut: () {
+        _endSession(context);
+        // The data is still here, so open sign-in, not the guest screens.
+        setOnboardingMode(false);
+        navigatorKey.currentState?.pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const LoginScreen(),
+          ),
+          (route) => false,
+        );
+      },
       unauthenticated: () async {
-        getIt<SynchAppDatabase>().cancel();
-        getIt<AiChatCubit>().reset();
-        context.read<TransactionCubit>().setCurrentGroup(null);
-        context.read<ConfigCubit>().resetDebugMode();
-        context.read<BillingCubit>().reset();
+        _endSession(context);
 
         final isOnboardingComplete = await _isOnboardingCompleteWithDefaults();
 
@@ -321,6 +329,15 @@ class _AppViewState extends State<AppView> {
       },
       orElse: () {},
     );
+  }
+
+  /// Drops what the previous session left in memory.
+  void _endSession(BuildContext context) {
+    getIt<SynchAppDatabase>().cancel();
+    getIt<AiChatCubit>().reset();
+    context.read<TransactionCubit>().setCurrentGroup(null);
+    context.read<ConfigCubit>().resetDebugMode();
+    context.read<BillingCubit>().reset();
   }
 
   Future<void> clearKeychainValues() async {

@@ -6,7 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:trakli/core/error/failures/failures.dart' show Failure;
 import 'package:trakli/core/usecases/usecase.dart';
 import 'package:trakli/di/injection.dart';
-import 'package:trakli/domain/usecases/sync/check_pending_changes_usecase.dart';
+import 'package:trakli/domain/usecases/auth/has_unsynced_changes_usecase.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
 import 'package:trakli/presentation/auth/pages/login_screen.dart';
@@ -26,8 +26,8 @@ class BenefitsWidget extends StatelessWidget {
 
   Future<void> _handleLogout(BuildContext context) async {
     // Check for pending changes
-    final checkPendingChangesUsecase = getIt<CheckPendingChangesUsecase>();
-    final result = await checkPendingChangesUsecase(NoParams());
+    final hasUnsyncedChanges = getIt<HasUnsyncedChangesUseCase>();
+    final result = await hasUnsyncedChanges(NoParams());
 
     result.fold(
       (failure) {
