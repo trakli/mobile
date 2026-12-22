@@ -45,8 +45,11 @@ _$PlanDtoImpl _$$PlanDtoImplFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       name: json['name'] as String,
       interval: json['interval'] as String,
-      features:
-          (json['features'] as List<dynamic>).map((e) => e as String).toList(),
+      features: planFeaturesFromJson(json['features']),
+      featureKeys: (json['feature_keys'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
       cta: CtaDto.fromJson(json['cta'] as Map<String, dynamic>),
       price: parseAmount(json['price']),
       priceFormatted: json['price_formatted'] as String,
@@ -58,6 +61,7 @@ Map<String, dynamic> _$$PlanDtoImplToJson(_$PlanDtoImpl instance) =>
       'name': instance.name,
       'interval': instance.interval,
       'features': instance.features,
+      'feature_keys': instance.featureKeys,
       'cta': instance.cta.toJson(),
       'price': instance.price,
       'price_formatted': instance.priceFormatted,

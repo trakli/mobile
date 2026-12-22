@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:trakli/domain/entities/subscription_entity.dart';
 import 'package:trakli/data/datasources/core/amount_parser.dart';
+import 'package:trakli/data/datasources/subscription/dto/plan_features_parser.dart';
+import 'package:trakli/domain/entities/subscription_entity.dart';
 
 part 'subscription_dto.freezed.dart';
 part 'subscription_dto.g.dart';
@@ -66,7 +67,12 @@ class PlanDto with _$PlanDto {
     required String id,
     required String name,
     required String interval,
-    required List<String> features,
+    @JsonKey(fromJson: planFeaturesFromJson) required List<String> features,
+    // The machine-readable counterpart to `features`. Those are localized
+    // prose for the paywall; these are stable identifiers the app can test.
+    @JsonKey(name: 'feature_keys')
+    @Default(<String>[])
+    List<String> featureKeys,
     required CtaDto cta,
     @JsonKey(fromJson: parseAmount) required double price,
     @JsonKey(name: 'price_formatted') required String priceFormatted,
@@ -82,6 +88,7 @@ class PlanDto with _$PlanDto {
         name: name,
         interval: interval,
         features: features,
+        featureKeys: featureKeys,
         cta: cta.toEntity(),
         price: price,
         priceFormatted: priceFormatted,
@@ -93,6 +100,7 @@ class PlanDto with _$PlanDto {
       name: entity.name,
       interval: entity.interval,
       features: entity.features,
+      featureKeys: entity.featureKeys,
       cta: CtaDto(
         text: entity.cta.text,
         buttonText: entity.cta.buttonText,

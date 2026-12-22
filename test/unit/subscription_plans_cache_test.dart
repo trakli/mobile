@@ -83,7 +83,7 @@ void main() {
 
       final plans = result.getOrElse((_) => fail('expected plans'));
       expectSamePlans(plans, _dto().toEntity());
-      expect(prefs.getSubscriptionPlansCache('us'), isNotEmpty);
+      expect(prefs.getSubscriptionPlansCache('us:en'), isNotEmpty);
     });
 
     test('a failed fetch falls back to the last cached plans, intact',
@@ -107,11 +107,11 @@ void main() {
 
       expect(result.isLeft(), isTrue);
       expect(result.fold((f) => f, (_) => null), const Failure.networkError());
-      expect(prefs.getSubscriptionPlansCache('us'), isNull);
+      expect(prefs.getSubscriptionPlansCache('us:en'), isNull);
     });
 
     test('corrupt cache JSON is ignored and the failure is returned', () async {
-      await prefs.saveSubscriptionPlansCache('us', '{not json');
+      await prefs.saveSubscriptionPlansCache('us:en', '{not json');
       remote.error = NetworkException('offline');
 
       final result = await repository.fetchSubscriptionPlans(region: 'us');
@@ -120,12 +120,12 @@ void main() {
     });
 
     test('cache JSON of the wrong shape is ignored', () async {
-      await prefs.saveSubscriptionPlansCache('us', '[1, 2, 3]');
+      await prefs.saveSubscriptionPlansCache('us:en', '[1, 2, 3]');
       remote.error = NetworkException('offline');
       expect((await repository.fetchSubscriptionPlans(region: 'us')).isLeft(),
           isTrue);
 
-      await prefs.saveSubscriptionPlansCache('us', '{"region": "us"}');
+      await prefs.saveSubscriptionPlansCache('us:en', '{"region": "us"}');
       expect((await repository.fetchSubscriptionPlans(region: 'us')).isLeft(),
           isTrue);
     });

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:trakli/core/network/sign_in_request.dart';
 import 'package:trakli/core/sync/sync_plan_gate.dart';
 
 class SyncPlanInterceptor extends Interceptor {
@@ -8,7 +9,10 @@ class SyncPlanInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (SyncPlanGate.isRefusal(err)) _gate.refuse();
+    if (SyncPlanGate.isRefusal(err) &&
+        !SignInRequest.isSignIn(err.requestOptions)) {
+      _gate.refuse();
+    }
     handler.next(err);
   }
 }

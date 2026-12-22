@@ -276,6 +276,9 @@ class $AssetsImagesGen {
 class $AssetsTranslationsGen {
   const $AssetsTranslationsGen();
 
+  /// File path: assets/translations/ar.json
+  String get ar => 'assets/translations/ar.json';
+
   /// File path: assets/translations/de.json
   String get de => 'assets/translations/de.json';
 
@@ -295,7 +298,7 @@ class $AssetsTranslationsGen {
   String get ru => 'assets/translations/ru.json';
 
   /// List of all assets
-  List<String> get values => [de, en, es, fr, it, ru];
+  List<String> get values => [ar, de, en, es, fr, it, ru];
 }
 
 class $AssetsImagesOnboardingGen {

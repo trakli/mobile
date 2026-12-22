@@ -2,7 +2,7 @@
 
 // ignore_for_file: constant_identifier_names
 
-abstract class  LocaleKeys {
+abstract class LocaleKeys {
   static const appName = 'appName';
   static const welcomeText = 'welcomeText';
   static const welcomeTo = 'welcomeTo';
@@ -46,15 +46,6 @@ abstract class  LocaleKeys {
   static const parties = 'parties';
   static const partyAddParty = 'partyAddParty';
   static const partyCreateParty = 'partyCreateParty';
-  static const partyEditParty = 'partyEditParty';
-  static const partyName = 'partyName';
-  static const partyNameRequired = 'partyNameRequired';
-  static const partyDescription = 'partyDescription';
-  static const partyUpdate = 'partyUpdate';
-  static const partyAdd = 'partyAdd';
-  static const partyDeleteParty = 'partyDeleteParty';
-  static const partyDeletePartyConfirm = 'partyDeletePartyConfirm';
-  static const partyNoParties = 'partyNoParties';
   static const partyPartyName = 'partyPartyName';
   static const partyEnterPartyName = 'partyEnterPartyName';
   static const partyPartyDescription = 'partyPartyDescription';
@@ -67,7 +58,8 @@ abstract class  LocaleKeys {
   static const moneyReceived = 'moneyReceived';
   static const totalCompanies = 'totalCompanies';
   static const transactionLast30Days = 'transactionLast30Days';
-  static const transactionLast30DaysPerParties = 'transactionLast30DaysPerParties';
+  static const transactionLast30DaysPerParties =
+      'transactionLast30DaysPerParties';
   static const totalExpenses = 'totalExpenses';
   static const totalSavings = 'totalSavings';
   static const totalSpent = 'totalSpent';
@@ -114,7 +106,8 @@ abstract class  LocaleKeys {
   static const aiChatDictationStop = 'aiChatDictationStop';
   static const aiChatDictationListening = 'aiChatDictationListening';
   static const aiChatDictationUnavailable = 'aiChatDictationUnavailable';
-  static const aiChatDictationPermissionDenied = 'aiChatDictationPermissionDenied';
+  static const aiChatDictationPermissionDenied =
+      'aiChatDictationPermissionDenied';
   static const aiChatDictationFailed = 'aiChatDictationFailed';
   static const aiChatNewChat = 'aiChatNewChat';
   static const aiChatThinking = 'aiChatThinking';
@@ -131,7 +124,6 @@ abstract class  LocaleKeys {
   static const selectLanguage = 'selectLanguage';
   static const seeAll = 'seeAll';
   static const phoneNumber = 'phoneNumber';
-  static const phoneNumberHint = 'phoneNumberHint';
   static const payment = 'payment';
   static const notifications = 'notifications';
   static const noNotifications = 'noNotifications';
@@ -162,6 +154,7 @@ abstract class  LocaleKeys {
   static const notFoundDesc = 'notFoundDesc';
   static const fileTooLargeDesc = 'fileTooLargeDesc';
   static const serverErrorDesc = 'serverErrorDesc';
+  static const purchaseFailedDesc = 'purchaseFailedDesc';
   static const cacheErrorDesc = 'cacheErrorDesc';
   static const syncErrorDesc = 'syncErrorDesc';
   static const unauthorizedErrorDesc = 'unauthorizedErrorDesc';
@@ -174,6 +167,15 @@ abstract class  LocaleKeys {
   static const selectCurrency = 'selectCurrency';
   static const defaultWalletName = 'defaultWalletName';
   static const defaultWalletDescription = 'defaultWalletDescription';
+  static const partyEditParty = 'partyEditParty';
+  static const partyName = 'partyName';
+  static const partyNameRequired = 'partyNameRequired';
+  static const partyDescription = 'partyDescription';
+  static const partyUpdate = 'partyUpdate';
+  static const partyAdd = 'partyAdd';
+  static const partyDeleteParty = 'partyDeleteParty';
+  static const partyDeletePartyConfirm = 'partyDeletePartyConfirm';
+  static const partyNoParties = 'partyNoParties';
   static const groupUpdate = 'groupUpdate';
   static const defaultGroupName = 'defaultGroupName';
   static const accountInfo = 'accountInfo';
@@ -194,6 +196,7 @@ abstract class  LocaleKeys {
   static const exportPreparing = 'exportPreparing';
   static const family = 'family';
   static const searchHint = 'searchHint';
+  static const totalIncome = 'totalIncome';
   static const displaySettings = 'displaySettings';
   static const transactionFormDisplayMode = 'transactionFormDisplayMode';
   static const themeMode = 'themeMode';
@@ -207,7 +210,6 @@ abstract class  LocaleKeys {
   static const anonymous = 'anonymous';
   static const logOut = 'logOut';
   static const logoutConfirm = 'logoutConfirm';
-  static const alreadyHaveAccount = 'alreadyHaveAccount';
   static const dontHaveAccount = 'dontHaveAccount';
   static const benefitsAccount = 'benefitsAccount';
   static const createAccountNow = 'createAccountNow';
@@ -223,7 +225,8 @@ abstract class  LocaleKeys {
   static const switchDefaultGroup = 'switchDefaultGroup';
   static const walletTransfer = 'walletTransfer';
   static const transfer = 'transfer';
-  static const walletTransferDefaultDescription = 'walletTransferDefaultDescription';
+  static const walletTransferDefaultDescription =
+      'walletTransferDefaultDescription';
   static const sourceWallet = 'sourceWallet';
   static const orangeMoney = 'orangeMoney';
   static const orangeMoneyAmount = 'orangeMoneyAmount';
@@ -245,6 +248,10 @@ abstract class  LocaleKeys {
   static const to = 'to';
   static const party = 'party';
   static const category = 'category';
+  static const description = 'description';
+  static const attachment = 'attachment';
+  static const date = 'date';
+  static const time = 'time';
   static const editCategory = 'editCategory';
   static const addCategory = 'addCategory';
   static const noCategoriesFound = 'noCategoriesFound';
@@ -253,14 +260,11 @@ abstract class  LocaleKeys {
   static const addWallet = 'addWallet';
   static const name = 'name';
   static const nameIsRequired = 'nameIsRequired';
-  static const description = 'description';
-  static const attachment = 'attachment';
-  static const date = 'date';
-  static const time = 'time';
   static const createSaving = 'createSaving';
   static const pleaseSelectCurrency = 'pleaseSelectCurrency';
   static const confirm = 'confirm';
   static const categories = 'categories';
+  static const edit = 'edit';
   static const savings = 'savings';
   static const addSaving = 'addSaving';
   static const snapPicture = 'snapPicture';
@@ -321,6 +325,7 @@ abstract class  LocaleKeys {
   static const selectCategory = 'selectCategory';
   static const categoryIsRequired = 'categoryIsRequired';
   static const pleaseSelectWallet = 'pleaseSelectWallet';
+  static const phoneNumberHint = 'phoneNumberHint';
   static const noWalletsYet = 'noWalletsYet';
   static const deleteCategory = 'deleteCategory';
   static const deleteCategoryConfirm = 'deleteCategoryConfirm';
@@ -334,8 +339,6 @@ abstract class  LocaleKeys {
   static const transactionsIn = 'transactionsIn';
   static const wallets = 'wallets';
   static const noData = 'noData';
-  static const totalIncome = 'totalIncome';
-  static const totalExpense = 'totalExpense';
   static const thisMonth = 'thisMonth';
   static const thisWeek = 'thisWeek';
   static const lastThreeMonths = 'lastThreeMonths';
@@ -353,7 +356,6 @@ abstract class  LocaleKeys {
   static const partyNameAlreadyExists = 'partyNameAlreadyExists';
   static const deleteWallet = 'deleteWallet';
   static const deleteWalletConfirm = 'deleteWalletConfirm';
-  static const edit = 'edit';
   static const defaultName = 'defaultName';
   static const officeElements = 'officeElements';
   static const officeElementsDesc = 'officeElementsDesc';
@@ -390,7 +392,8 @@ abstract class  LocaleKeys {
   static const partyTypePartnership = 'partyTypePartnership';
   static const partyTypeNonProfit = 'partyTypeNonProfit';
   static const partyTypeGovernmentAgency = 'partyTypeGovernmentAgency';
-  static const partyTypeEducationalInstitution = 'partyTypeEducationalInstitution';
+  static const partyTypeEducationalInstitution =
+      'partyTypeEducationalInstitution';
   static const partyTypeHealthcareProvider = 'partyTypeHealthcareProvider';
   static const selectPartyType = 'selectPartyType';
   static const selectDateOrDateRange = 'selectDateOrDateRange';
@@ -429,9 +432,11 @@ abstract class  LocaleKeys {
   static const dataDeletionEmailSubject = 'dataDeletionEmailSubject';
   static const dataDeletionEmailBody = 'dataDeletionEmailBody';
   static const dataDeletionFallbackTitle = 'dataDeletionFallbackTitle';
-  static const dataDeletionFallbackInstructions = 'dataDeletionFallbackInstructions';
+  static const dataDeletionFallbackInstructions =
+      'dataDeletionFallbackInstructions';
   static const dataDeletionFallbackEmailTo = 'dataDeletionFallbackEmailTo';
-  static const dataDeletionFallbackSubjectLabel = 'dataDeletionFallbackSubjectLabel';
+  static const dataDeletionFallbackSubjectLabel =
+      'dataDeletionFallbackSubjectLabel';
   static const dataDeletionFallbackBodyLabel = 'dataDeletionFallbackBodyLabel';
   static const copiedToClipboard = 'copiedToClipboard';
   static const partyEducationBanner = 'partyEducationBanner';
@@ -467,7 +472,8 @@ abstract class  LocaleKeys {
   static const emptyTransactionTipText = 'emptyTransactionTipText';
   static const quickStart = 'quickStart';
   static const emptyTransactionTitleOne = 'emptyTransactionTitleOne';
-  static const emptyTransactionDescriptionOne = 'emptyTransactionDescriptionOne';
+  static const emptyTransactionDescriptionOne =
+      'emptyTransactionDescriptionOne';
   static const emptyTransactionInfo1 = 'emptyTransactionInfo1';
   static const emptyTransactionInfo2 = 'emptyTransactionInfo2';
   static const emptyTransactionInfo3 = 'emptyTransactionInfo3';
@@ -502,15 +508,6 @@ abstract class  LocaleKeys {
   static const setupWalletTitle = 'setupWalletTitle';
   static const setupWalletDesc = 'setupWalletDesc';
   static const walletSetup = 'walletSetup';
-  static const setupGroupTitle = 'setupGroupTitle';
-  static const setupGroupDesc = 'setupGroupDesc';
-  static const groupSetup = 'groupSetup';
-  static const setupCategoryTitle = 'setupCategoryTitle';
-  static const setupCategoryDesc = 'setupCategoryDesc';
-  static const createDefaultCategories = 'createDefaultCategories';
-  static const createDefaultCategoriesDesc = 'createDefaultCategoriesDesc';
-  static const skipCategories = 'skipCategories';
-  static const skipCategoriesDesc = 'skipCategoriesDesc';
   static const useDefaultWallet = 'useDefaultWallet';
   static const renameDefaultWallet = 'renameDefaultWallet';
   static const createNewWallet = 'createNewWallet';
@@ -521,6 +518,17 @@ abstract class  LocaleKeys {
   static const createManually = 'createManually';
   static const selectFromWalletList = 'selectFromWalletList';
   static const selectFromGroupList = 'selectFromGroupList';
+  static const groupSetup = 'groupSetup';
+  static const setupGroupTitle = 'setupGroupTitle';
+  static const setupGroupDesc = 'setupGroupDesc';
+  static const setupCategoryTitle = 'setupCategoryTitle';
+  static const setupCategoryDesc = 'setupCategoryDesc';
+  static const createDefaultCategories = 'createDefaultCategories';
+  static const createDefaultCategoriesDesc = 'createDefaultCategoriesDesc';
+  static const skipCategories = 'skipCategories';
+  static const skipCategoriesDesc = 'skipCategoriesDesc';
+  static const alreadyHaveAccount = 'alreadyHaveAccount';
+  static const totalExpense = 'totalExpense';
   static const advanced = 'advanced';
   static const synchronization = 'synchronization';
   static const syncHistoryDesc = 'syncHistoryDesc';
@@ -531,9 +539,6 @@ abstract class  LocaleKeys {
   static const noPendingChanges = 'noPendingChanges';
   static const failedChanges = 'failedChanges';
   static const noFailedChanges = 'noFailedChanges';
-  static const needsAttention = 'needsAttention';
-  static const noQuarantinedChanges = 'noQuarantinedChanges';
-  static const quarantinedHint = 'quarantinedHint';
   static const dismiss = 'dismiss';
   static const categorySalary = 'categorySalary';
   static const categorySalaryDesc = 'categorySalaryDesc';
@@ -653,6 +658,9 @@ abstract class  LocaleKeys {
   static const files = 'files';
   static const noImages = 'noImages';
   static const noFiles = 'noFiles';
+  static const orphanedMediaCleanupLog = 'orphanedMediaCleanupLog';
+  static const orphanedMediaCleanupLogDesc = 'orphanedMediaCleanupLogDesc';
+  static const orphanedMediaCleanupLogEmpty = 'orphanedMediaCleanupLogEmpty';
   static const appUpdateGooglePlay = 'appUpdateGooglePlay';
   static const appUpdateAppStore = 'appUpdateAppStore';
   static const appUpdateNewVersionAvailable = 'appUpdateNewVersionAvailable';
@@ -665,9 +673,6 @@ abstract class  LocaleKeys {
   static const appUpdateRestart = 'appUpdateRestart';
   static const appUpdateReady = 'appUpdateReady';
   static const appUpdateRestartPrompt = 'appUpdateRestartPrompt';
-  static const orphanedMediaCleanupLog = 'orphanedMediaCleanupLog';
-  static const orphanedMediaCleanupLogDesc = 'orphanedMediaCleanupLogDesc';
-  static const orphanedMediaCleanupLogEmpty = 'orphanedMediaCleanupLogEmpty';
   static const deleteYourAccount = 'deleteYourAccount';
   static const deleteAccount = 'deleteAccount';
   static const deleteAccountDesc = 'deleteAccountDesc';
@@ -786,7 +791,8 @@ abstract class  LocaleKeys {
   static const selected = 'selected';
   static const budgetRolloverDescription = 'budgetRolloverDescription';
   static const budgetForecastAlerts = 'budgetForecastAlerts';
-  static const budgetForecastAlertsDescription = 'budgetForecastAlertsDescription';
+  static const budgetForecastAlertsDescription =
+      'budgetForecastAlertsDescription';
   static const active = 'active';
   static const saveChanges = 'saveChanges';
   static const budgetNameRequired = 'budgetNameRequired';
@@ -843,12 +849,6 @@ abstract class  LocaleKeys {
   static const aiStartNewSession = 'aiStartNewSession';
   static const aiStatTransactions = 'aiStatTransactions';
   static const aiStatAvgExpense = 'aiStatAvgExpense';
-  static const aiSpotlightSaved = 'aiSpotlightSaved';
-  static const aiSpotlightSpent = 'aiSpotlightSpent';
-  static const aiSpotlightNetPositive = 'aiSpotlightNetPositive';
-  static const aiSpotlightNetNegative = 'aiSpotlightNetNegative';
-  static const aiSpotlightTransactions = 'aiSpotlightTransactions';
-  static const aiSpotlightAvgExpense = 'aiSpotlightAvgExpense';
   static const aiServiceUnavailable = 'aiServiceUnavailable';
   static const none = 'none';
   static const dismissed = 'dismissed';
@@ -867,6 +867,12 @@ abstract class  LocaleKeys {
   static const intentInvestmentBuy = 'intentInvestmentBuy';
   static const intentInvestmentReturn = 'intentInvestmentReturn';
   static const intentGift = 'intentGift';
+  static const aiSpotlightSaved = 'aiSpotlightSaved';
+  static const aiSpotlightSpent = 'aiSpotlightSpent';
+  static const aiSpotlightNetPositive = 'aiSpotlightNetPositive';
+  static const aiSpotlightNetNegative = 'aiSpotlightNetNegative';
+  static const aiSpotlightTransactions = 'aiSpotlightTransactions';
+  static const aiSpotlightAvgExpense = 'aiSpotlightAvgExpense';
   static const holdingsTitle = 'holdingsTitle';
   static const holdingsTotalValue = 'holdingsTotalValue';
   static const holdingsEmptyTitle = 'holdingsEmptyTitle';
@@ -947,8 +953,12 @@ abstract class  LocaleKeys {
   static const fpHelpAsOfTitle = 'fpHelpAsOfTitle';
   static const fpHelpAsOfBody = 'fpHelpAsOfBody';
   static const budgetOf = 'budgetOf';
+  static const needsAttention = 'needsAttention';
+  static const noQuarantinedChanges = 'noQuarantinedChanges';
+  static const quarantinedHint = 'quarantinedHint';
   static const exchangeRateRequired = 'exchangeRateRequired';
-  static const currencySwitchRatesUnavailable = 'currencySwitchRatesUnavailable';
+  static const currencySwitchRatesUnavailable =
+      'currencySwitchRatesUnavailable';
   static const txFormNewTransaction = 'txFormNewTransaction';
   static const txFormWhatKind = 'txFormWhatKind';
   static const txFormMoreForExpenses = 'txFormMoreForExpenses';
@@ -1156,7 +1166,8 @@ abstract class  LocaleKeys {
   static const spaceNotNow = 'spaceNotNow';
   static const spaceDecline = 'spaceDecline';
   static const spaceInvitationDeclined = 'spaceInvitationDeclined';
-  static const spaceInvitationAlreadyAccepted = 'spaceInvitationAlreadyAccepted';
+  static const spaceInvitationAlreadyAccepted =
+      'spaceInvitationAlreadyAccepted';
   static const spaceInvitationWasDeclined = 'spaceInvitationWasDeclined';
   static const spaceInvitationExpired = 'spaceInvitationExpired';
   static const spaceInvitationBroken = 'spaceInvitationBroken';
@@ -1237,10 +1248,13 @@ abstract class  LocaleKeys {
   static const upgrade = 'upgrade';
   static const getStarted = 'getStarted';
   static const premiumOverviewDescription = 'premiumOverviewDescription';
-  static const premiumFeatureUnlimitedWalletsCategories = 'premiumFeatureUnlimitedWalletsCategories';
-  static const premiumFeatureUnlimitedBankConnections = 'premiumFeatureUnlimitedBankConnections';
+  static const premiumFeatureUnlimitedWalletsCategories =
+      'premiumFeatureUnlimitedWalletsCategories';
+  static const premiumFeatureUnlimitedBankConnections =
+      'premiumFeatureUnlimitedBankConnections';
   static const premiumFeatureAiTokens = 'premiumFeatureAiTokens';
-  static const premiumFeatureEverythingInMonthly = 'premiumFeatureEverythingInMonthly';
+  static const premiumFeatureEverythingInMonthly =
+      'premiumFeatureEverythingInMonthly';
   static const premiumFeatureYearlySavings = 'premiumFeatureYearlySavings';
   static const premiumFeaturePremiumSupport = 'premiumFeaturePremiumSupport';
   static const intervalMonth = 'intervalMonth';
@@ -1249,6 +1263,7 @@ abstract class  LocaleKeys {
   static const changePlan = 'changePlan';
   static const changePlanDescription = 'changePlanDescription';
   static const changePlanHint = 'changePlanHint';
+  static const changePlanHintWeb = 'changePlanHintWeb';
   static const manageInAppStore = 'manageInAppStore';
   static const manageUnavailable = 'manageUnavailable';
   static const paymentSyncing = 'paymentSyncing';
@@ -1256,6 +1271,22 @@ abstract class  LocaleKeys {
   static const planLimits = 'planLimits';
   static const refreshStatusHint = 'refreshStatusHint';
   static const restorePurchasesHint = 'restorePurchasesHint';
+  static const restoreSucceeded = 'restoreSucceeded';
+  static const restoreNothingFound = 'restoreNothingFound';
+  static const signInClearsDeviceTitle = 'signInClearsDeviceTitle';
+  static const signInClearsDeviceMessage = 'signInClearsDeviceMessage';
+  static const signInAnyway = 'signInAnyway';
+  static const signInOtherAccountTitle = 'signInOtherAccountTitle';
+  static const signInOtherAccountBody = 'signInOtherAccountBody';
+  static const signInOtherAccountBodyUnknown = 'signInOtherAccountBodyUnknown';
+  static const signInOtherAccountConfirm = 'signInOtherAccountConfirm';
+  static const signedOutNote = 'signedOutNote';
+  static const loginPickMethod = 'loginPickMethod';
+  static const loginPickMethodSignedOut = 'loginPickMethodSignedOut';
+  static const plansManagedElsewhere = 'plansManagedElsewhere';
+  static const plansManagedElsewhereNote = 'plansManagedElsewhereNote';
+  static const plansManagedOnWeb = 'plansManagedOnWeb';
+  static const plansManagedOnWebNote = 'plansManagedOnWebNote';
   static const plansTitle = 'plansTitle';
   static const plansHeroTitle = 'plansHeroTitle';
   static const plansHeroSubtitle = 'plansHeroSubtitle';
@@ -1264,12 +1295,15 @@ abstract class  LocaleKeys {
   static const plansSavePercent = 'plansSavePercent';
   static const plansMostPopular = 'plansMostPopular';
   static const plansCurrent = 'plansCurrent';
+  static const plansCurrentPlan = 'plansCurrentPlan';
   static const plansFreeName = 'plansFreeName';
   static const plansFreeFeatureWallets = 'plansFreeFeatureWallets';
   static const plansFreeFeatureCategories = 'plansFreeFeatureCategories';
   static const plansFreeFeatureCore = 'plansFreeFeatureCore';
   static const plansPriceUnavailable = 'plansPriceUnavailable';
   static const plansStartPremium = 'plansStartPremium';
+  static const plansSignInToSubscribe = 'plansSignInToSubscribe';
+  static const plansSignInReturnHint = 'plansSignInReturnHint';
   static const plansSwitchTo = 'plansSwitchTo';
   static const plansFinePrint = 'plansFinePrint';
   static const plansUnavailableTitle = 'plansUnavailableTitle';
@@ -1279,6 +1313,9 @@ abstract class  LocaleKeys {
   static const planUsage = 'planUsage';
   static const planUsedOf = 'planUsedOf';
   static const planRenews = 'planRenews';
+  static const planTrialUntil = 'planTrialUntil';
+  static const planEndsOn = 'planEndsOn';
+  static const paidAccessCancelled = 'paidAccessCancelled';
   static const planFreeHeroBody = 'planFreeHeroBody';
   static const planPremiumHeroBody = 'planPremiumHeroBody';
   static const planSeePlans = 'planSeePlans';
@@ -1301,5 +1338,6 @@ abstract class  LocaleKeys {
   static const gateSyncBody = 'gateSyncBody';
   static const gateFeatureSync = 'gateFeatureSync';
   static const gateNotSyncing = 'gateNotSyncing';
-
+  static const syncPausedTitle = 'syncPausedTitle';
+  static const syncPausedBody = 'syncPausedBody';
 }

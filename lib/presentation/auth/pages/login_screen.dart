@@ -5,16 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:trakli/gen/assets.gen.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
+import 'package:trakli/presentation/auth/cubits/auth/auth_cubit.dart';
 import 'package:trakli/presentation/auth/cubits/oauth/oauth_cubit.dart';
 import 'package:trakli/presentation/auth/pages/login_with_email_screen.dart';
 import 'package:trakli/presentation/auth/pages/register_screen.dart';
+import 'package:trakli/presentation/auth/widgets/confirm_account_switch.dart';
 import 'package:trakli/presentation/onboarding/onboard_settings_screen.dart';
 import 'package:trakli/presentation/utils/app_navigator.dart';
 import 'package:trakli/presentation/utils/colors.dart';
 import 'package:trakli/presentation/utils/design_tokens.dart';
 import 'package:trakli/presentation/utils/helpers.dart';
+import 'package:trakli/presentation/utils/ledger/ledger_widgets.dart';
 import 'package:trakli/presentation/utils/theme_toggle_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -34,12 +38,24 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final tones = context.tones;
+    // Signed out: explain why, and offer no way in without signing in.
+    final signedOut = context.select((AuthCubit c) => c.state.isSignedOut);
 
     return BlocListener<OAuthCubit, OAuthState>(
       listener: (context, state) {
         state.when(
           initial: () {},
           submitting: () => showLoader(),
+          needsConfirmation: (user, previousEmail) async {
+            hideLoader();
+            final cubit = context.read<OAuthCubit>();
+            final confirmed = await confirmAccountSwitch(
+              context,
+              newEmail: user.email,
+              previousEmail: previousEmail,
+            );
+            confirmed ? cubit.confirmSignIn() : cubit.cancelSignIn();
+          },
           success: (user) {
             hideLoader();
             showSnackBar(
@@ -83,6 +99,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: ThemeToggleButton(),
                   ),
                   SizedBox(height: 12.h),
+                  if (signedOut) ...[
+                    LedgerInsight(
+                      icon: LucideIcons.info,
+                      child: Text(LocaleKeys.signedOutNote.tr()),
+                    ),
+                    SizedBox(height: 16.h),
+                  ],
                   _BrandHero(),
                   SizedBox(height: 28.h),
                   _SectionEyebrow(text: LocaleKeys.welcomeTo.tr()),
@@ -98,7 +121,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    'Pick a method to sign in. Skip to try the app first.',
+                    signedOut
+                        ? LocaleKeys.loginPickMethodSignedOut.tr()
+                        : LocaleKeys.loginPickMethod.tr(),
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: tones.textSecondary,
@@ -169,22 +194,23 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                   SizedBox(height: 14.h),
-                  Center(
-                    child: TextButton(
-                      onPressed: () => AppNavigator.push(
-                        context,
-                        const OnboardSettingsScreen(),
-                      ),
-                      child: Text(
-                        LocaleKeys.skip.tr(),
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: tones.textSecondary,
+                  if (!signedOut)
+                    Center(
+                      child: TextButton(
+                        onPressed: () => AppNavigator.push(
+                          context,
+                          const OnboardSettingsScreen(),
+                        ),
+                        child: Text(
+                          LocaleKeys.skip.tr(),
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                            color: tones.textSecondary,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   SizedBox(height: 8.h),
                 ],
               ),

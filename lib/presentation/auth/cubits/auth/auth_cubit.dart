@@ -30,6 +30,10 @@ class AuthCubit extends Cubit<AuthState> {
   final IdentifyPurchasesUserUseCase _identifyPurchasesUser;
   final LogoutPurchasesUserUseCase _logoutPurchasesUser;
 
+  /// Serializes auth-status handling so a sign-in cannot identify RevenueCat
+  /// while the previous sign-out is still logging that user out.
+  Future<void> _authQueue = Future<void>.value();
+
   AuthCubit(
     this._streamAuthStatus,
     this._getLoggedInUser,
@@ -42,32 +46,67 @@ class AuthCubit extends Cubit<AuthState> {
 
   void listenToAuthStatus() {
     _authSubscription?.cancel();
-    _authSubscription =
-        _streamAuthStatus(NoParams()).listen((authStatus) async {
-      switch (authStatus) {
-        case AuthStatus.authenticated:
-          final result = await _getLoggedInUser(NoParams());
-          result.fold(
-            (failure) => emit(AuthState.error(failure)),
-            (user) {
-              emit(AuthState.authenticated(user));
-              _setUserContext(user);
-              unawaited(_identifyPurchasesUser(NoParams()));
-            },
-          );
-          break;
-        case AuthStatus.unauthenticated:
-          emit(const AuthState.unauthenticated());
-          _clearUserContext();
-          unawaited(_logoutPurchasesUser(NoParams()));
-          break;
-        case AuthStatus.unknown:
-          emit(const AuthState.unauthenticated());
-          _clearUserContext();
-          unawaited(_logoutPurchasesUser(NoParams()));
-          break;
-      }
+    _authSubscription = _streamAuthStatus(NoParams()).listen((authStatus) {
+      _authQueue = _authQueue.then((_) async {
+        try {
+          await _handleAuthStatus(authStatus);
+        } catch (error) {
+          logger.w('Auth status handling failed: $error');
+        }
+      });
     });
+  }
+
+  Future<void> _handleAuthStatus(AuthStatus authStatus) async {
+    switch (authStatus) {
+      case AuthStatus.authenticated:
+        final result = await _getLoggedInUser(NoParams());
+        await result.fold(
+          (failure) async => emit(AuthState.error(failure)),
+          (user) async {
+            // Identify RevenueCat with this account before the UI reads
+            // billing status. Otherwise sign-in can load the anonymous
+            // customer left by sign-out and show the upgrade action again.
+            try {
+              await _identifyPurchasesUser(NoParams())
+                  .timeout(const Duration(seconds: 12));
+            } catch (e) {
+              logger.w('Failed to identify purchases user: $e');
+            }
+            if (isClosed) return;
+            emit(AuthState.authenticated(user));
+            await _setUserContext(user);
+          },
+        );
+        break;
+      case AuthStatus.unauthenticated:
+        await _logoutPurchasesSafely();
+        if (isClosed) return;
+        emit(const AuthState.unauthenticated());
+        await _clearUserContext();
+        break;
+      case AuthStatus.signedOut:
+        await _logoutPurchasesSafely();
+        if (isClosed) return;
+        emit(const AuthState.signedOut());
+        await _clearUserContext();
+        break;
+      case AuthStatus.unknown:
+        await _logoutPurchasesSafely();
+        if (isClosed) return;
+        emit(const AuthState.unauthenticated());
+        await _clearUserContext();
+        break;
+    }
+  }
+
+  Future<void> _logoutPurchasesSafely() async {
+    try {
+      await _logoutPurchasesUser(NoParams())
+          .timeout(const Duration(seconds: 8));
+    } catch (e) {
+      logger.w('Failed to log out purchases user: $e');
+    }
   }
 
   /// Set user context in crash reporting
@@ -98,7 +137,7 @@ class AuthCubit extends Cubit<AuthState> {
       (_) {
         // If already unauthenticated, emit to trigger listener
         // If authenticated, stream listener will handle it (no duplicate)
-        if (state is _Unauthenticated) {
+        if (state is _Unauthenticated || state is _SignedOut) {
           emit(const AuthState.initial());
           emit(const AuthState.unauthenticated());
           _clearUserContext();

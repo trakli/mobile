@@ -161,9 +161,12 @@ import '../domain/usecases/ai/reject_action_usecase.dart' as _i391;
 import '../domain/usecases/ai/send_message_usecase.dart' as _i308;
 import '../domain/usecases/ai/upload_files_usecase.dart' as _i633;
 import '../domain/usecases/app_update/check_app_update_usecase.dart' as _i150;
+import '../domain/usecases/auth/cancel_sign_in_usecase.dart' as _i1021;
+import '../domain/usecases/auth/confirm_sign_in_usecase.dart' as _i175;
 import '../domain/usecases/auth/delete_account_usecase.dart' as _i684;
 import '../domain/usecases/auth/get_loggedin_user.dart' as _i880;
 import '../domain/usecases/auth/get_otp_usecase.dart' as _i402;
+import '../domain/usecases/auth/has_unsynced_changes_usecase.dart' as _i23;
 import '../domain/usecases/auth/is_onboarding_completed.dart' as _i828;
 import '../domain/usecases/auth/is_welcome_offer_seen.dart' as _i514;
 import '../domain/usecases/auth/login_by_email_usecase.dart' as _i42;
@@ -182,6 +185,7 @@ import '../domain/usecases/auth/stream_auth_status.dart' as _i444;
 import '../domain/usecases/auth/verify_email_usecase.dart' as _i100;
 import '../domain/usecases/billing/create_checkout_usecase.dart' as _i907;
 import '../domain/usecases/billing/create_portal_usecase.dart' as _i213;
+import '../domain/usecases/billing/get_active_plan_usecase.dart' as _i120;
 import '../domain/usecases/billing/get_billing_status_usecase.dart' as _i596;
 import '../domain/usecases/billing/get_offering_prices_usecase.dart' as _i832;
 import '../domain/usecases/billing/get_store_management_url_usecase.dart'
@@ -190,6 +194,8 @@ import '../domain/usecases/billing/has_premium_entitlement_usecase.dart'
     as _i623;
 import '../domain/usecases/billing/identify_purchases_user_usecase.dart'
     as _i118;
+import '../domain/usecases/billing/invalidate_purchases_cache_usecase.dart'
+    as _i790;
 import '../domain/usecases/billing/logout_purchases_user_usecase.dart' as _i813;
 import '../domain/usecases/billing/purchase_plan_usecase.dart' as _i412;
 import '../domain/usecases/billing/restore_purchases_usecase.dart' as _i851;
@@ -279,7 +285,6 @@ import '../domain/usecases/space/share_transaction_to_space_usecase.dart'
     as _i318;
 import '../domain/usecases/subscription/fetch_subscription_usecase.dart'
     as _i314;
-import '../domain/usecases/sync/check_pending_changes_usecase.dart' as _i662;
 import '../domain/usecases/transaction/add_media_to_transaction_usecase.dart'
     as _i843;
 import '../domain/usecases/transaction/create_transaction_usecase.dart'
@@ -367,17 +372,16 @@ _i174.GetIt $initGetIt(
   gh.factory<_i624.OAuthService>(() => _i624.OAuthService());
   gh.factory<_i1041.SyncCubit>(() => _i1041.SyncCubit());
   gh.factory<_i363.StatisticsFilterCubit>(() => _i363.StatisticsFilterCubit());
-  gh.singleton<_i196.FeatureRemoteConfig>(() => _i196.FeatureRemoteConfig());
   gh.singleton<_i957.SyncService>(() => _i957.SyncService());
-  gh.lazySingleton<_i933.SyncPlanGate>(() => _i933.SyncPlanGate());
+  gh.singleton<_i196.FeatureRemoteConfig>(() => _i196.FeatureRemoteConfig());
   gh.lazySingleton<_i877.SyncDependencyManagerBase>(
       () => syncModule.provideSyncDependencyManager());
   gh.lazySingleton<_i627.ThemeCubit>(() => _i627.ThemeCubit());
+  gh.lazySingleton<_i933.SyncPlanGate>(() => _i933.SyncPlanGate());
   gh.factory<_i6.NetworkInfo>(() => _i6.NetworkInfoImpl()..init());
   gh.lazySingleton<_i877.SyncLogger>(() => _i422.SyncLoggerImpl());
   gh.lazySingleton<_i48.SpeechRecognitionService>(
       () => _i48.SpeechToTextRecognitionService());
-  gh.factory<_i91.OAuthCubit>(() => _i91.OAuthCubit(gh<_i624.OAuthService>()));
   gh.singleton<_i1063.AppVersionInfo>(() => _i1063.AppVersionInfoImpl());
   gh.singleton<_i789.SharedPrefs>(() => _i789.SharedPrefsImpl());
   gh.factory<_i483.TokenManager>(() => _i483.TokenManagerImpl());
@@ -396,8 +400,6 @@ _i174.GetIt $initGetIt(
       () => _i529.FirebaseCrashlyticsService());
   gh.singleton<_i683.PreferenceManager>(
       () => _i683.PreferenceManagerImpl()..init());
-  gh.factory<_i662.CheckPendingChangesUsecase>(
-      () => _i662.CheckPendingChangesUsecase(gh<_i704.AppDatabase>()));
   gh.factory<_i877.RequestAuthorizationService>(
       () => _i1066.RequestAuthorizationServiceImpl(
             gh<_i377.AuthService>(),
@@ -471,16 +473,20 @@ _i174.GetIt $initGetIt(
       () => _i496.AuthRemoteDataSourceImpl(gh<_i361.Dio>()));
   gh.factory<_i832.GetOfferingPricesUseCase>(
       () => _i832.GetOfferingPricesUseCase(gh<_i193.PurchasesRepository>()));
-  gh.factory<_i851.RestorePurchasesUseCase>(
-      () => _i851.RestorePurchasesUseCase(gh<_i193.PurchasesRepository>()));
-  gh.factory<_i813.LogoutPurchasesUserUseCase>(
-      () => _i813.LogoutPurchasesUserUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i412.PurchasePlanUseCase>(
       () => _i412.PurchasePlanUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i813.LogoutPurchasesUserUseCase>(
+      () => _i813.LogoutPurchasesUserUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i851.RestorePurchasesUseCase>(
+      () => _i851.RestorePurchasesUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i623.HasPremiumEntitlementUseCase>(() =>
       _i623.HasPremiumEntitlementUseCase(gh<_i193.PurchasesRepository>()));
   gh.factory<_i136.GetStoreManagementUrlUseCase>(() =>
       _i136.GetStoreManagementUrlUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i120.GetActivePlanUseCase>(
+      () => _i120.GetActivePlanUseCase(gh<_i193.PurchasesRepository>()));
+  gh.factory<_i790.InvalidatePurchasesCacheUseCase>(() =>
+      _i790.InvalidatePurchasesCacheUseCase(gh<_i193.PurchasesRepository>()));
   gh.lazySingleton<_i971.SpaceRepository>(() =>
       _i325.SpaceRepositoryImpl(remote: gh<_i642.SpaceRemoteDataSource>()));
   gh.factory<_i538.CrashReportingService>(
@@ -529,12 +535,12 @@ _i174.GetIt $initGetIt(
       () => _i481.UserContextService(gh<_i538.CrashReportingService>()));
   gh.factory<_i632.ExchangeRateRemoteDataSource>(
       () => _i632.ExchangeRateRemoteDataSourceImpl(dio: gh<_i361.Dio>()));
+  gh.factory<_i596.GetBillingStatusUseCase>(
+      () => _i596.GetBillingStatusUseCase(gh<_i134.BillingRepository>()));
   gh.factory<_i907.CreateCheckoutUseCase>(
       () => _i907.CreateCheckoutUseCase(gh<_i134.BillingRepository>()));
   gh.factory<_i213.CreatePortalUseCase>(
       () => _i213.CreatePortalUseCase(gh<_i134.BillingRepository>()));
-  gh.factory<_i596.GetBillingStatusUseCase>(
-      () => _i596.GetBillingStatusUseCase(gh<_i134.BillingRepository>()));
   gh.lazySingleton<_i542.AiRepository>(
       () => _i841.AiRepositoryImpl(remote: gh<_i514.AiRemoteDataSource>()));
   gh.lazySingleton<_i32.ImportRepository>(() => _i337.ImportRepositoryImpl(
@@ -560,12 +566,12 @@ _i174.GetIt $initGetIt(
       () => _i738.StatsRemoteDataSourceImpl(dio: gh<_i361.Dio>()));
   gh.factory<_i961.GetCategoriesUseCase>(
       () => _i961.GetCategoriesUseCase(gh<_i410.CategoryRepository>()));
-  gh.factory<_i292.DeleteCategoryUseCase>(
-      () => _i292.DeleteCategoryUseCase(gh<_i410.CategoryRepository>()));
   gh.factory<_i986.UpdateCategoryUseCase>(
       () => _i986.UpdateCategoryUseCase(gh<_i410.CategoryRepository>()));
   gh.factory<_i445.AddCategoryUseCase>(
       () => _i445.AddCategoryUseCase(gh<_i410.CategoryRepository>()));
+  gh.factory<_i292.DeleteCategoryUseCase>(
+      () => _i292.DeleteCategoryUseCase(gh<_i410.CategoryRepository>()));
   gh.singleton<_i11.CloudBenefitRepository>(() =>
       _i415.CloudBenefitRepositoryImpl(
           gh<_i61.CloudBenefitRemoteDataSource>()));
@@ -586,6 +592,18 @@ _i174.GetIt $initGetIt(
       ));
   gh.factory<_i500.ListenToCategoriesUseCase>(
       () => _i500.ListenToCategoriesUseCase(gh<_i410.CategoryRepository>()));
+  gh.factory<_i805.BillingCubit>(() => _i805.BillingCubit(
+        gh<_i596.GetBillingStatusUseCase>(),
+        gh<_i907.CreateCheckoutUseCase>(),
+        gh<_i213.CreatePortalUseCase>(),
+        gh<_i412.PurchasePlanUseCase>(),
+        gh<_i851.RestorePurchasesUseCase>(),
+        gh<_i623.HasPremiumEntitlementUseCase>(),
+        gh<_i832.GetOfferingPricesUseCase>(),
+        gh<_i136.GetStoreManagementUrlUseCase>(),
+        gh<_i120.GetActivePlanUseCase>(),
+        gh<_i790.InvalidatePurchasesCacheUseCase>(),
+      ));
   gh.factory<_i849.WalletSyncHandler>(() => _i849.WalletSyncHandler(
         remoteDataSource: gh<_i624.WalletRemoteDataSource>(),
         db: gh<_i704.AppDatabase>(),
@@ -608,32 +626,32 @@ _i174.GetIt $initGetIt(
             gh<_i704.AppDatabase>(),
             gh<_i79.TransactionRemoteDataSource>(),
           ));
+  gh.factory<_i1069.AcceptSpaceInvitationUseCase>(
+      () => _i1069.AcceptSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i262.CreateSpaceUseCase>(
+      () => _i262.CreateSpaceUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i199.GetSpaceOverviewUseCase>(
+      () => _i199.GetSpaceOverviewUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i407.GetSpaceTransactionsUseCase>(
+      () => _i407.GetSpaceTransactionsUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i623.GetSpaceBudgetTransactionsUseCase>(() =>
+      _i623.GetSpaceBudgetTransactionsUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i382.PreviewSpaceInvitationUseCase>(
+      () => _i382.PreviewSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
   gh.factory<_i883.GetActiveSpaceSlugUseCase>(
       () => _i883.GetActiveSpaceSlugUseCase(gh<_i971.SpaceRepository>()));
   gh.factory<_i883.SetActiveSpaceSlugUseCase>(
       () => _i883.SetActiveSpaceSlugUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i318.ShareTransactionToSpaceUseCase>(
-      () => _i318.ShareTransactionToSpaceUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i382.PreviewSpaceInvitationUseCase>(
-      () => _i382.PreviewSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i407.GetSpaceTransactionsUseCase>(
-      () => _i407.GetSpaceTransactionsUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i451.DeclineSpaceInvitationUseCase>(
-      () => _i451.DeclineSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i262.CreateSpaceUseCase>(
-      () => _i262.CreateSpaceUseCase(gh<_i971.SpaceRepository>()));
   gh.factory<_i1034.GetSpaceMembersUseCase>(
       () => _i1034.GetSpaceMembersUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i387.GetSpacesUseCase>(
-      () => _i387.GetSpacesUseCase(gh<_i971.SpaceRepository>()));
   gh.factory<_i860.CloseSpaceBudgetPeriodUseCase>(
       () => _i860.CloseSpaceBudgetPeriodUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i199.GetSpaceOverviewUseCase>(
-      () => _i199.GetSpaceOverviewUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i623.GetSpaceBudgetTransactionsUseCase>(() =>
-      _i623.GetSpaceBudgetTransactionsUseCase(gh<_i971.SpaceRepository>()));
-  gh.factory<_i1069.AcceptSpaceInvitationUseCase>(
-      () => _i1069.AcceptSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i318.ShareTransactionToSpaceUseCase>(
+      () => _i318.ShareTransactionToSpaceUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i387.GetSpacesUseCase>(
+      () => _i387.GetSpacesUseCase(gh<_i971.SpaceRepository>()));
+  gh.factory<_i451.DeclineSpaceInvitationUseCase>(
+      () => _i451.DeclineSpaceInvitationUseCase(gh<_i971.SpaceRepository>()));
   gh.lazySingleton<_i661.PartyRepository>(() => _i168.PartyRepositoryImpl(
         syncHandler: gh<_i280.PartySyncHandler>(),
         localDataSource: gh<_i655.PartyLocalDataSource>(),
@@ -654,18 +672,6 @@ _i174.GetIt $initGetIt(
         gh<_i704.AppDatabase>(),
         gh<_i390.ReminderRemoteDataSource>(),
       ));
-  gh.singleton<_i800.AuthRepository>(() => _i135.AuthRepositoryImpl(
-        remoteDataSource: gh<_i496.AuthRemoteDataSource>(),
-        localDataSource: gh<_i276.AuthLocalDataSource>(),
-        networkInfo: gh<_i6.NetworkInfo>(),
-        tokenManager: gh<_i483.TokenManager>(),
-        preferenceManager: gh<_i683.PreferenceManager>(),
-        configRemoteDataSource: gh<_i587.ConfigRemoteDataSource>(),
-        configSyncHandler: gh<_i480.ConfigSyncHandler>(),
-        groupSyncHandler: gh<_i235.GroupSyncHandler>(),
-        walletSyncHandler: gh<_i849.WalletSyncHandler>(),
-        database: gh<_i704.AppDatabase>(),
-      ));
   gh.factory<_i455.CategoryCubit>(() => _i455.CategoryCubit(
         gh<_i445.AddCategoryUseCase>(),
         gh<_i986.UpdateCategoryUseCase>(),
@@ -673,26 +679,11 @@ _i174.GetIt $initGetIt(
         gh<_i961.GetCategoriesUseCase>(),
         gh<_i500.ListenToCategoriesUseCase>(),
       ));
-  gh.factory<_i444.StreamAuthStatus>(
-      () => _i444.StreamAuthStatus(gh<_i800.AuthRepository>()));
-  gh.factory<_i880.GetLoggedInUser>(
-      () => _i880.GetLoggedInUser(gh<_i800.AuthRepository>()));
-  gh.factory<_i514.IsWelcomeOfferSeen>(
-      () => _i514.IsWelcomeOfferSeen(gh<_i800.AuthRepository>()));
-  gh.factory<_i723.LoginWithPhonePassword>(
-      () => _i723.LoginWithPhonePassword(gh<_i800.AuthRepository>()));
-  gh.factory<_i768.LoginWithEmailPassword>(
-      () => _i768.LoginWithEmailPassword(gh<_i800.AuthRepository>()));
-  gh.factory<_i42.LoginByEmailUsecase>(
-      () => _i42.LoginByEmailUsecase(gh<_i800.AuthRepository>()));
-  gh.factory<_i2.OnboardingCompleted>(
-      () => _i2.OnboardingCompleted(gh<_i800.AuthRepository>()));
-  gh.factory<_i498.LoginByPhoneUsecase>(
-      () => _i498.LoginByPhoneUsecase(gh<_i800.AuthRepository>()));
-  gh.factory<_i375.MarkWelcomeOfferSeen>(
-      () => _i375.MarkWelcomeOfferSeen(gh<_i800.AuthRepository>()));
-  gh.factory<_i828.IsOnboardingCompleted>(
-      () => _i828.IsOnboardingCompleted(gh<_i800.AuthRepository>()));
+  gh.lazySingleton<_i645.HoldingRepository>(() => _i204.HoldingRepositoryImpl(
+        gh<_i358.HoldingRemoteDataSource>(),
+        gh<_i1057.HoldingLocalDataSource>(),
+        gh<_i276.AuthLocalDataSource>(),
+      ));
   gh.lazySingleton<_i161.BudgetPeriodStateSyncHandler>(
       () => _i161.BudgetPeriodStateSyncHandler(
             gh<_i704.AppDatabase>(),
@@ -701,59 +692,44 @@ _i174.GetIt $initGetIt(
   gh.factory<_i26.GetFinancialPositionUseCase>(() =>
       _i26.GetFinancialPositionUseCase(
           gh<_i581.FinancialPositionRepository>()));
+  gh.factory<_i929.GetImportSessionsUseCase>(
+      () => _i929.GetImportSessionsUseCase(gh<_i32.ImportRepository>()));
+  gh.factory<_i36.ConfirmSessionUseCase>(
+      () => _i36.ConfirmSessionUseCase(gh<_i32.ImportRepository>()));
   gh.factory<_i661.GetImportSessionUseCase>(
       () => _i661.GetImportSessionUseCase(gh<_i32.ImportRepository>()));
   gh.factory<_i60.AnalyzeDocumentUseCase>(
       () => _i60.AnalyzeDocumentUseCase(gh<_i32.ImportRepository>()));
-  gh.factory<_i36.ConfirmSessionUseCase>(
-      () => _i36.ConfirmSessionUseCase(gh<_i32.ImportRepository>()));
-  gh.factory<_i929.GetImportSessionsUseCase>(
-      () => _i929.GetImportSessionsUseCase(gh<_i32.ImportRepository>()));
   gh.lazySingleton<_i3.ExportRepository>(
       () => _i739.ExportRepositoryImpl(gh<_i875.ExportRemoteDataSource>()));
-  gh.factory<_i911.UpdatePartyUseCase>(
-      () => _i911.UpdatePartyUseCase(gh<_i661.PartyRepository>()));
-  gh.factory<_i84.AddPartyUseCase>(
-      () => _i84.AddPartyUseCase(gh<_i661.PartyRepository>()));
   gh.factory<_i56.DeletePartyUseCase>(
       () => _i56.DeletePartyUseCase(gh<_i661.PartyRepository>()));
+  gh.factory<_i84.AddPartyUseCase>(
+      () => _i84.AddPartyUseCase(gh<_i661.PartyRepository>()));
+  gh.factory<_i911.UpdatePartyUseCase>(
+      () => _i911.UpdatePartyUseCase(gh<_i661.PartyRepository>()));
   gh.factory<_i12.GetPartiesUseCase>(
       () => _i12.GetPartiesUseCase(gh<_i661.PartyRepository>()));
   gh.factory<_i714.ListenToPartiesUseCase>(
       () => _i714.ListenToPartiesUseCase(gh<_i661.PartyRepository>()));
-  gh.lazySingleton<_i645.HoldingRepository>(() => _i204.HoldingRepositoryImpl(
-        gh<_i358.HoldingRemoteDataSource>(),
-        gh<_i1057.HoldingLocalDataSource>(),
-        gh<_i683.PreferenceManager>(),
-      ));
-  gh.factory<_i805.BillingCubit>(() => _i805.BillingCubit(
-        gh<_i596.GetBillingStatusUseCase>(),
-        gh<_i907.CreateCheckoutUseCase>(),
-        gh<_i213.CreatePortalUseCase>(),
-        gh<_i412.PurchasePlanUseCase>(),
-        gh<_i851.RestorePurchasesUseCase>(),
-        gh<_i623.HasPremiumEntitlementUseCase>(),
-        gh<_i832.GetOfferingPricesUseCase>(),
-        gh<_i136.GetStoreManagementUrlUseCase>(),
-      ));
-  gh.factory<_i995.CreateSessionUseCase>(
-      () => _i995.CreateSessionUseCase(gh<_i542.AiRepository>()));
-  gh.factory<_i391.RejectActionUseCase>(
-      () => _i391.RejectActionUseCase(gh<_i542.AiRepository>()));
-  gh.factory<_i752.GetSessionUseCase>(
-      () => _i752.GetSessionUseCase(gh<_i542.AiRepository>()));
-  gh.factory<_i605.CheckHealthUseCase>(
-      () => _i605.CheckHealthUseCase(gh<_i542.AiRepository>()));
-  gh.factory<_i505.ListSessionsUseCase>(
-      () => _i505.ListSessionsUseCase(gh<_i542.AiRepository>()));
   gh.factory<_i82.ConfirmActionUseCase>(
       () => _i82.ConfirmActionUseCase(gh<_i542.AiRepository>()));
   gh.factory<_i633.UploadFilesUseCase>(
       () => _i633.UploadFilesUseCase(gh<_i542.AiRepository>()));
+  gh.factory<_i995.CreateSessionUseCase>(
+      () => _i995.CreateSessionUseCase(gh<_i542.AiRepository>()));
   gh.factory<_i236.DeleteSessionUseCase>(
       () => _i236.DeleteSessionUseCase(gh<_i542.AiRepository>()));
+  gh.factory<_i752.GetSessionUseCase>(
+      () => _i752.GetSessionUseCase(gh<_i542.AiRepository>()));
   gh.factory<_i308.SendMessageUseCase>(
       () => _i308.SendMessageUseCase(gh<_i542.AiRepository>()));
+  gh.factory<_i605.CheckHealthUseCase>(
+      () => _i605.CheckHealthUseCase(gh<_i542.AiRepository>()));
+  gh.factory<_i391.RejectActionUseCase>(
+      () => _i391.RejectActionUseCase(gh<_i542.AiRepository>()));
+  gh.factory<_i505.ListSessionsUseCase>(
+      () => _i505.ListSessionsUseCase(gh<_i542.AiRepository>()));
   gh.factory<_i559.AppUpdateCubit>(
       () => _i559.AppUpdateCubit(gh<_i150.CheckAppUpdateUseCase>()));
   gh.factory<_i538.ImportCubit>(() => _i538.ImportCubit(
@@ -771,19 +747,6 @@ _i174.GetIt $initGetIt(
       ));
   gh.factory<_i88.BenefitsCubit>(
       () => _i88.BenefitsCubit(gh<_i61.FetchBenefits>()));
-  gh.factory<_i684.DeleteAccountUseCase>(
-      () => _i684.DeleteAccountUseCase(gh<_i800.AuthRepository>()));
-  gh.factory<_i640.LogoutUsecase>(
-      () => _i640.LogoutUsecase(gh<_i800.AuthRepository>()));
-  gh.factory<_i872.AuthCubit>(() => _i872.AuthCubit(
-        gh<_i444.StreamAuthStatus>(),
-        gh<_i880.GetLoggedInUser>(),
-        gh<_i640.LogoutUsecase>(),
-        gh<_i684.DeleteAccountUseCase>(),
-        gh<_i481.UserContextService>(),
-        gh<_i118.IdentifyPurchasesUserUseCase>(),
-        gh<_i813.LogoutPurchasesUserUseCase>(),
-      ));
   gh.lazySingleton<_i368.WalletRepository>(() => _i305.WalletRepositoryImpl(
         syncHandler: gh<_i849.WalletSyncHandler>(),
         localDataSource: gh<_i849.WalletLocalDataSource>(),
@@ -805,28 +768,42 @@ _i174.GetIt $initGetIt(
         getActiveSlug: gh<_i883.GetActiveSpaceSlugUseCase>(),
         setActiveSlug: gh<_i883.SetActiveSpaceSlugUseCase>(),
       ));
+  gh.factory<_i679.UpdateHoldingUseCase>(
+      () => _i679.UpdateHoldingUseCase(gh<_i645.HoldingRepository>()));
+  gh.factory<_i301.DeleteHoldingUseCase>(
+      () => _i301.DeleteHoldingUseCase(gh<_i645.HoldingRepository>()));
   gh.factory<_i583.RepriceHoldingsUseCase>(
       () => _i583.RepriceHoldingsUseCase(gh<_i645.HoldingRepository>()));
+  gh.factory<_i15.SearchCoinsUseCase>(
+      () => _i15.SearchCoinsUseCase(gh<_i645.HoldingRepository>()));
+  gh.factory<_i684.CreateHoldingUseCase>(
+      () => _i684.CreateHoldingUseCase(gh<_i645.HoldingRepository>()));
   gh.factory<_i83.GetHoldingsUseCase>(
       () => _i83.GetHoldingsUseCase(gh<_i645.HoldingRepository>()));
   gh.factory<_i573.WatchHoldingsUseCase>(
       () => _i573.WatchHoldingsUseCase(gh<_i645.HoldingRepository>()));
-  gh.factory<_i15.SearchCoinsUseCase>(
-      () => _i15.SearchCoinsUseCase(gh<_i645.HoldingRepository>()));
-  gh.factory<_i679.UpdateHoldingUseCase>(
-      () => _i679.UpdateHoldingUseCase(gh<_i645.HoldingRepository>()));
-  gh.factory<_i684.CreateHoldingUseCase>(
-      () => _i684.CreateHoldingUseCase(gh<_i645.HoldingRepository>()));
-  gh.factory<_i301.DeleteHoldingUseCase>(
-      () => _i301.DeleteHoldingUseCase(gh<_i645.HoldingRepository>()));
   gh.factory<_i261.FinancialPositionCubit>(() => _i261.FinancialPositionCubit(
       getFinancialPositionUseCase: gh<_i26.GetFinancialPositionUseCase>()));
+  gh.singleton<_i800.AuthRepository>(() => _i135.AuthRepositoryImpl(
+        remoteDataSource: gh<_i496.AuthRemoteDataSource>(),
+        localDataSource: gh<_i276.AuthLocalDataSource>(),
+        tokenManager: gh<_i483.TokenManager>(),
+        preferenceManager: gh<_i683.PreferenceManager>(),
+        configRemoteDataSource: gh<_i587.ConfigRemoteDataSource>(),
+        groupRemoteDataSource: gh<_i478.GroupRemoteDataSource>(),
+        walletRemoteDataSource: gh<_i624.WalletRemoteDataSource>(),
+        configSyncHandler: gh<_i480.ConfigSyncHandler>(),
+        groupSyncHandler: gh<_i235.GroupSyncHandler>(),
+        walletSyncHandler: gh<_i849.WalletSyncHandler>(),
+        database: gh<_i704.AppDatabase>(),
+        syncPlanGate: gh<_i933.SyncPlanGate>(),
+      ));
   gh.factory<_i977.PlansCubit>(
       () => _i977.PlansCubit(gh<_i314.FetchSubscriptionPlans>()));
-  gh.factory<_i837.MarkNotificationAsReadUseCase>(() =>
-      _i837.MarkNotificationAsReadUseCase(gh<_i965.NotificationRepository>()));
   gh.factory<_i422.GetNotificationsUseCase>(
       () => _i422.GetNotificationsUseCase(gh<_i965.NotificationRepository>()));
+  gh.factory<_i837.MarkNotificationAsReadUseCase>(() =>
+      _i837.MarkNotificationAsReadUseCase(gh<_i965.NotificationRepository>()));
   gh.lazySingleton<_i957.GroupRepository>(() => _i875.GroupRepositoryImpl(
         syncHandler: gh<_i235.GroupSyncHandler>(),
         localDataSource: gh<_i873.GroupLocalDataSource>(),
@@ -853,12 +830,12 @@ _i174.GetIt $initGetIt(
         uploadFilesUseCase: gh<_i633.UploadFilesUseCase>(),
         socket: gh<_i337.ReverbSocketClient>(),
       ));
-  gh.factory<_i62.DeleteWalletUseCase>(
-      () => _i62.DeleteWalletUseCase(gh<_i368.WalletRepository>()));
-  gh.factory<_i418.UpdateWalletUseCase>(
-      () => _i418.UpdateWalletUseCase(gh<_i368.WalletRepository>()));
   gh.factory<_i80.AddWalletUseCase>(
       () => _i80.AddWalletUseCase(gh<_i368.WalletRepository>()));
+  gh.factory<_i418.UpdateWalletUseCase>(
+      () => _i418.UpdateWalletUseCase(gh<_i368.WalletRepository>()));
+  gh.factory<_i62.DeleteWalletUseCase>(
+      () => _i62.DeleteWalletUseCase(gh<_i368.WalletRepository>()));
   gh.factory<_i713.GetWalletsUseCase>(
       () => _i713.GetWalletsUseCase(gh<_i368.WalletRepository>()));
   gh.lazySingleton<_i382.MediaSyncHandler>(() => _i382.MediaSyncHandler(
@@ -875,16 +852,16 @@ _i174.GetIt $initGetIt(
         db: gh<_i704.AppDatabase>(),
         requestAuthorizationService: gh<_i877.RequestAuthorizationService>(),
       ));
-  gh.factory<_i436.UpdateConfigUseCase>(
-      () => _i436.UpdateConfigUseCase(gh<_i899.ConfigRepository>()));
-  gh.factory<_i608.ListenToConfigsUseCase>(
-      () => _i608.ListenToConfigsUseCase(gh<_i899.ConfigRepository>()));
-  gh.factory<_i833.SaveConfigUseCase>(
-      () => _i833.SaveConfigUseCase(gh<_i899.ConfigRepository>()));
-  gh.factory<_i933.GetConfigUseCase>(
-      () => _i933.GetConfigUseCase(gh<_i899.ConfigRepository>()));
   gh.factory<_i132.GetConfigsUseCase>(
       () => _i132.GetConfigsUseCase(gh<_i899.ConfigRepository>()));
+  gh.factory<_i608.ListenToConfigsUseCase>(
+      () => _i608.ListenToConfigsUseCase(gh<_i899.ConfigRepository>()));
+  gh.factory<_i933.GetConfigUseCase>(
+      () => _i933.GetConfigUseCase(gh<_i899.ConfigRepository>()));
+  gh.factory<_i833.SaveConfigUseCase>(
+      () => _i833.SaveConfigUseCase(gh<_i899.ConfigRepository>()));
+  gh.factory<_i436.UpdateConfigUseCase>(
+      () => _i436.UpdateConfigUseCase(gh<_i899.ConfigRepository>()));
   gh.factory<_i536.DeleteConfigUseCase>(
       () => _i536.DeleteConfigUseCase(gh<_i899.ConfigRepository>()));
   gh.singleton<_i1057.ExchangeRateRepository>(
@@ -893,24 +870,24 @@ _i174.GetIt $initGetIt(
             localDataSource: gh<_i900.ExchangeRateLocalDataSource>(),
             configRepository: gh<_i899.ConfigRepository>(),
           ));
-  gh.factory<_i82.ListenToWalletsUseCase>(
-      () => _i82.ListenToWalletsUseCase(gh<_i368.WalletRepository>()));
   gh.factory<_i225.EnsureDefaultWalletExistsUseCase>(() =>
       _i225.EnsureDefaultWalletExistsUseCase(gh<_i368.WalletRepository>()));
+  gh.factory<_i82.ListenToWalletsUseCase>(
+      () => _i82.ListenToWalletsUseCase(gh<_i368.WalletRepository>()));
+  gh.factory<_i524.LoginWithEmailUseCase>(
+      () => _i524.LoginWithEmailUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i705.RegisterUseCase>(
       () => _i705.RegisterUseCase(gh<_i800.AuthRepository>()));
-  gh.factory<_i400.LoginWithPhoneUseCase>(
-      () => _i400.LoginWithPhoneUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i402.GetOtpCodeUseCase>(
       () => _i402.GetOtpCodeUseCase(gh<_i800.AuthRepository>()));
+  gh.factory<_i400.LoginWithPhoneUseCase>(
+      () => _i400.LoginWithPhoneUseCase(gh<_i800.AuthRepository>()));
+  gh.factory<_i542.PasswordResetCodeUseCase>(
+      () => _i542.PasswordResetCodeUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i494.PasswordResetUseCase>(
       () => _i494.PasswordResetUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i100.VerifyEmailUseCase>(
       () => _i100.VerifyEmailUseCase(gh<_i800.AuthRepository>()));
-  gh.factory<_i542.PasswordResetCodeUseCase>(
-      () => _i542.PasswordResetCodeUseCase(gh<_i800.AuthRepository>()));
-  gh.factory<_i524.LoginWithEmailUseCase>(
-      () => _i524.LoginWithEmailUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i841.PartyCubit>(() => _i841.PartyCubit(
         getPartiesUseCase: gh<_i12.GetPartiesUseCase>(),
         addPartyUseCase: gh<_i84.AddPartyUseCase>(),
@@ -920,17 +897,32 @@ _i174.GetIt $initGetIt(
       ));
   gh.factory<_i795.ExportTransactionsUseCase>(
       () => _i795.ExportTransactionsUseCase(gh<_i3.ExportRepository>()));
-  gh.factory<_i15.LoginCubit>(() => _i15.LoginCubit(
-        gh<_i768.LoginWithEmailPassword>(),
-        gh<_i723.LoginWithPhonePassword>(),
-        gh<_i542.PasswordResetCodeUseCase>(),
-        gh<_i494.PasswordResetUseCase>(),
-      ));
-  gh.factory<_i831.RegisterCubit>(() => _i831.RegisterCubit(
-        gh<_i705.RegisterUseCase>(),
-        gh<_i402.GetOtpCodeUseCase>(),
-        gh<_i100.VerifyEmailUseCase>(),
-      ));
+  gh.factory<_i723.LoginWithPhonePassword>(
+      () => _i723.LoginWithPhonePassword(gh<_i800.AuthRepository>()));
+  gh.factory<_i2.OnboardingCompleted>(
+      () => _i2.OnboardingCompleted(gh<_i800.AuthRepository>()));
+  gh.factory<_i498.LoginByPhoneUsecase>(
+      () => _i498.LoginByPhoneUsecase(gh<_i800.AuthRepository>()));
+  gh.factory<_i880.GetLoggedInUser>(
+      () => _i880.GetLoggedInUser(gh<_i800.AuthRepository>()));
+  gh.factory<_i768.LoginWithEmailPassword>(
+      () => _i768.LoginWithEmailPassword(gh<_i800.AuthRepository>()));
+  gh.factory<_i42.LoginByEmailUsecase>(
+      () => _i42.LoginByEmailUsecase(gh<_i800.AuthRepository>()));
+  gh.factory<_i444.StreamAuthStatus>(
+      () => _i444.StreamAuthStatus(gh<_i800.AuthRepository>()));
+  gh.factory<_i828.IsOnboardingCompleted>(
+      () => _i828.IsOnboardingCompleted(gh<_i800.AuthRepository>()));
+  gh.factory<_i375.MarkWelcomeOfferSeen>(
+      () => _i375.MarkWelcomeOfferSeen(gh<_i800.AuthRepository>()));
+  gh.factory<_i514.IsWelcomeOfferSeen>(
+      () => _i514.IsWelcomeOfferSeen(gh<_i800.AuthRepository>()));
+  gh.factory<_i1021.CancelSignInUseCase>(
+      () => _i1021.CancelSignInUseCase(gh<_i800.AuthRepository>()));
+  gh.factory<_i23.HasUnsyncedChangesUseCase>(
+      () => _i23.HasUnsyncedChangesUseCase(gh<_i800.AuthRepository>()));
+  gh.factory<_i175.ConfirmSignInUseCase>(
+      () => _i175.ConfirmSignInUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i320.ListenToNotificationsUseCase>(() =>
       _i320.ListenToNotificationsUseCase(gh<_i965.NotificationRepository>()));
   gh.lazySingleton<_i442.MediaRepository>(() => _i74.MediaRepositoryImpl(
@@ -950,6 +942,13 @@ _i174.GetIt $initGetIt(
         ensureDefaultWalletExistsUseCase:
             gh<_i225.EnsureDefaultWalletExistsUseCase>(),
       ));
+  gh.factory<_i831.RegisterCubit>(() => _i831.RegisterCubit(
+        gh<_i705.RegisterUseCase>(),
+        gh<_i402.GetOtpCodeUseCase>(),
+        gh<_i100.VerifyEmailUseCase>(),
+        gh<_i175.ConfirmSignInUseCase>(),
+        gh<_i1021.CancelSignInUseCase>(),
+      ));
   gh.factory<_i435.ExportCubit>(() => _i435.ExportCubit(
         gh<_i795.ExportTransactionsUseCase>(),
         gh<_i377.AuthService>(),
@@ -957,35 +956,56 @@ _i174.GetIt $initGetIt(
       ));
   gh.factory<_i397.ListenExchangeRate>(
       () => _i397.ListenExchangeRate(gh<_i1057.ExchangeRateRepository>()));
-  gh.factory<_i146.ListenToGroupsUseCase>(
-      () => _i146.ListenToGroupsUseCase(gh<_i957.GroupRepository>()));
-  gh.factory<_i982.GetGroupsUseCase>(
-      () => _i982.GetGroupsUseCase(gh<_i957.GroupRepository>()));
+  gh.factory<_i640.LogoutUsecase>(
+      () => _i640.LogoutUsecase(gh<_i800.AuthRepository>()));
+  gh.factory<_i684.DeleteAccountUseCase>(
+      () => _i684.DeleteAccountUseCase(gh<_i800.AuthRepository>()));
   gh.factory<_i759.DeleteGroupUseCase>(
       () => _i759.DeleteGroupUseCase(gh<_i957.GroupRepository>()));
+  gh.factory<_i982.GetGroupsUseCase>(
+      () => _i982.GetGroupsUseCase(gh<_i957.GroupRepository>()));
+  gh.factory<_i146.ListenToGroupsUseCase>(
+      () => _i146.ListenToGroupsUseCase(gh<_i957.GroupRepository>()));
   gh.factory<_i353.AddGroupUseCase>(
       () => _i353.AddGroupUseCase(gh<_i957.GroupRepository>()));
   gh.factory<_i820.UpdateGroupUseCase>(
       () => _i820.UpdateGroupUseCase(gh<_i957.GroupRepository>()));
+  gh.factory<_i872.AuthCubit>(() => _i872.AuthCubit(
+        gh<_i444.StreamAuthStatus>(),
+        gh<_i880.GetLoggedInUser>(),
+        gh<_i640.LogoutUsecase>(),
+        gh<_i684.DeleteAccountUseCase>(),
+        gh<_i481.UserContextService>(),
+        gh<_i118.IdentifyPurchasesUserUseCase>(),
+        gh<_i813.LogoutPurchasesUserUseCase>(),
+      ));
+  gh.factory<_i15.LoginCubit>(() => _i15.LoginCubit(
+        gh<_i768.LoginWithEmailPassword>(),
+        gh<_i723.LoginWithPhonePassword>(),
+        gh<_i542.PasswordResetCodeUseCase>(),
+        gh<_i494.PasswordResetUseCase>(),
+        gh<_i175.ConfirmSignInUseCase>(),
+        gh<_i1021.CancelSignInUseCase>(),
+      ));
   gh.lazySingleton<_i176.BudgetProgressRecomputer>(
       () => _i176.BudgetProgressRecomputer(
             gh<_i704.AppDatabase>(),
             gh<_i1057.ExchangeRateRepository>(),
           ));
-  gh.factory<_i781.UpdateReminderUseCase>(
-      () => _i781.UpdateReminderUseCase(gh<_i868.ReminderRepository>()));
-  gh.factory<_i656.GetRemindersUseCase>(
-      () => _i656.GetRemindersUseCase(gh<_i868.ReminderRepository>()));
+  gh.factory<_i694.ListenToRemindersUseCase>(
+      () => _i694.ListenToRemindersUseCase(gh<_i868.ReminderRepository>()));
   gh.factory<_i405.DeleteReminderUseCase>(
       () => _i405.DeleteReminderUseCase(gh<_i868.ReminderRepository>()));
   gh.factory<_i913.SnoozeReminderUseCase>(
       () => _i913.SnoozeReminderUseCase(gh<_i868.ReminderRepository>()));
-  gh.factory<_i694.ListenToRemindersUseCase>(
-      () => _i694.ListenToRemindersUseCase(gh<_i868.ReminderRepository>()));
   gh.factory<_i268.PauseReminderUseCase>(
       () => _i268.PauseReminderUseCase(gh<_i868.ReminderRepository>()));
+  gh.factory<_i656.GetRemindersUseCase>(
+      () => _i656.GetRemindersUseCase(gh<_i868.ReminderRepository>()));
   gh.factory<_i485.CreateReminderUseCase>(
       () => _i485.CreateReminderUseCase(gh<_i868.ReminderRepository>()));
+  gh.factory<_i781.UpdateReminderUseCase>(
+      () => _i781.UpdateReminderUseCase(gh<_i868.ReminderRepository>()));
   gh.factory<_i305.ResumeReminderUseCase>(
       () => _i305.ResumeReminderUseCase(gh<_i868.ReminderRepository>()));
   gh.factory<_i408.ConfigCubit>(() => _i408.ConfigCubit(
@@ -1027,6 +1047,11 @@ _i174.GetIt $initGetIt(
             gh<_i216.MediaFileLocalDataSource>(),
             gh<_i176.BudgetProgressRecomputer>(),
           ));
+  gh.factory<_i91.OAuthCubit>(() => _i91.OAuthCubit(
+        gh<_i624.OAuthService>(),
+        gh<_i175.ConfirmSignInUseCase>(),
+        gh<_i1021.CancelSignInUseCase>(),
+      ));
   gh.lazySingleton<_i225.TransferSyncHandler>(() => _i225.TransferSyncHandler(
         gh<_i704.AppDatabase>(),
         gh<_i783.TransferRemoteDataSource>(),
@@ -1036,14 +1061,14 @@ _i174.GetIt $initGetIt(
         gh<_i704.AppDatabase>(),
         gh<_i176.BudgetProgressRecomputer>(),
       ));
-  gh.factory<_i706.DeleteMediaUseCase>(
-      () => _i706.DeleteMediaUseCase(gh<_i442.MediaRepository>()));
-  gh.factory<_i843.AddMediaToTransactionUseCase>(
-      () => _i843.AddMediaToTransactionUseCase(gh<_i442.MediaRepository>()));
   gh.factory<_i150.GetFileContentUseCase>(
       () => _i150.GetFileContentUseCase(gh<_i442.MediaRepository>()));
+  gh.factory<_i706.DeleteMediaUseCase>(
+      () => _i706.DeleteMediaUseCase(gh<_i442.MediaRepository>()));
   gh.factory<_i1026.GetMediaForTransactionUseCase>(
       () => _i1026.GetMediaForTransactionUseCase(gh<_i442.MediaRepository>()));
+  gh.factory<_i843.AddMediaToTransactionUseCase>(
+      () => _i843.AddMediaToTransactionUseCase(gh<_i442.MediaRepository>()));
   gh.factory<_i484.CurrencyCubit>(() => _i484.CurrencyCubit(
         gh<_i933.GetConfigUseCase>(),
         gh<_i833.SaveConfigUseCase>(),
@@ -1060,18 +1085,18 @@ _i174.GetIt $initGetIt(
         db: gh<_i704.AppDatabase>(),
         requestAuthorizationService: gh<_i877.RequestAuthorizationService>(),
       ));
-  gh.factory<_i947.GetAllTransactionsUseCase>(
-      () => _i947.GetAllTransactionsUseCase(gh<_i118.TransactionRepository>()));
+  gh.factory<_i163.DeleteTransactionUseCase>(
+      () => _i163.DeleteTransactionUseCase(gh<_i118.TransactionRepository>()));
   gh.factory<_i973.ListenToTransactionsUseCase>(() =>
       _i973.ListenToTransactionsUseCase(gh<_i118.TransactionRepository>()));
+  gh.factory<_i322.UnmarkTransactionRefundUseCase>(() =>
+      _i322.UnmarkTransactionRefundUseCase(gh<_i118.TransactionRepository>()));
   gh.factory<_i241.UpdateTransactionUseCase>(
       () => _i241.UpdateTransactionUseCase(gh<_i118.TransactionRepository>()));
   gh.factory<_i468.MarkTransactionRefundUseCase>(() =>
       _i468.MarkTransactionRefundUseCase(gh<_i118.TransactionRepository>()));
-  gh.factory<_i163.DeleteTransactionUseCase>(
-      () => _i163.DeleteTransactionUseCase(gh<_i118.TransactionRepository>()));
-  gh.factory<_i322.UnmarkTransactionRefundUseCase>(() =>
-      _i322.UnmarkTransactionRefundUseCase(gh<_i118.TransactionRepository>()));
+  gh.factory<_i947.GetAllTransactionsUseCase>(
+      () => _i947.GetAllTransactionsUseCase(gh<_i118.TransactionRepository>()));
   gh.factory<_i669.CreateTransactionUseCase>(
       () => _i669.CreateTransactionUseCase(
             gh<_i118.TransactionRepository>(),
@@ -1106,13 +1131,13 @@ _i174.GetIt $initGetIt(
         gh<_i760.BudgetRemoteDataSource>(),
         gh<_i293.BudgetLocalDataSource>(),
       ));
+  gh.factory<_i1004.CreateTransferWithTransactionsUseCase>(() =>
+      _i1004.CreateTransferWithTransactionsUseCase(
+          gh<_i55.TransferRepository>()));
   gh.factory<_i453.AddTransferUseCase>(
       () => _i453.AddTransferUseCase(gh<_i55.TransferRepository>()));
   gh.factory<_i744.ListenToTransfersUseCase>(
       () => _i744.ListenToTransfersUseCase(gh<_i55.TransferRepository>()));
-  gh.factory<_i1004.CreateTransferWithTransactionsUseCase>(() =>
-      _i1004.CreateTransferWithTransactionsUseCase(
-          gh<_i55.TransferRepository>()));
   gh.lazySingleton<_i340.BudgetRepository>(() => _i81.BudgetRepositoryImpl(
         syncHandler: gh<_i918.BudgetSyncHandler>(),
         localDataSource: gh<_i293.BudgetLocalDataSource>(),
@@ -1140,24 +1165,24 @@ _i174.GetIt $initGetIt(
             gh<_i161.BudgetPeriodStateSyncHandler>(),
             gh<_i139.ReminderSyncHandler>(),
           ));
-  gh.factory<_i617.UpdateBudgetUseCase>(
-      () => _i617.UpdateBudgetUseCase(gh<_i340.BudgetRepository>()));
-  gh.factory<_i363.InsertBudgetUseCase>(
-      () => _i363.InsertBudgetUseCase(gh<_i340.BudgetRepository>()));
-  gh.factory<_i884.GetAllBudgetsUseCase>(
-      () => _i884.GetAllBudgetsUseCase(gh<_i340.BudgetRepository>()));
-  gh.factory<_i893.CloseBudgetPeriodUseCase>(
-      () => _i893.CloseBudgetPeriodUseCase(gh<_i340.BudgetRepository>()));
-  gh.factory<_i377.ListenToBudgetsUseCase>(
-      () => _i377.ListenToBudgetsUseCase(gh<_i340.BudgetRepository>()));
   gh.factory<_i920.ListenToPeriodStatesUseCase>(
       () => _i920.ListenToPeriodStatesUseCase(gh<_i340.BudgetRepository>()));
   gh.factory<_i102.GetBudgetUseCase>(
       () => _i102.GetBudgetUseCase(gh<_i340.BudgetRepository>()));
-  gh.factory<_i748.DeleteBudgetUseCase>(
-      () => _i748.DeleteBudgetUseCase(gh<_i340.BudgetRepository>()));
+  gh.factory<_i377.ListenToBudgetsUseCase>(
+      () => _i377.ListenToBudgetsUseCase(gh<_i340.BudgetRepository>()));
+  gh.factory<_i893.CloseBudgetPeriodUseCase>(
+      () => _i893.CloseBudgetPeriodUseCase(gh<_i340.BudgetRepository>()));
   gh.factory<_i442.ListenToTargetsUseCase>(
       () => _i442.ListenToTargetsUseCase(gh<_i340.BudgetRepository>()));
+  gh.factory<_i617.UpdateBudgetUseCase>(
+      () => _i617.UpdateBudgetUseCase(gh<_i340.BudgetRepository>()));
+  gh.factory<_i363.InsertBudgetUseCase>(
+      () => _i363.InsertBudgetUseCase(gh<_i340.BudgetRepository>()));
+  gh.factory<_i748.DeleteBudgetUseCase>(
+      () => _i748.DeleteBudgetUseCase(gh<_i340.BudgetRepository>()));
+  gh.factory<_i884.GetAllBudgetsUseCase>(
+      () => _i884.GetAllBudgetsUseCase(gh<_i340.BudgetRepository>()));
   gh.lazySingleton<_i646.SynchAppDatabase>(() => _i646.SynchAppDatabase(
         appDatabase: gh<_i704.AppDatabase>(),
         typeHandlers:

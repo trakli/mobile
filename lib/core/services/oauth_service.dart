@@ -15,7 +15,7 @@ import 'package:trakli/core/error/repository_error_handler.dart';
 import 'package:trakli/core/utils/services/logger.dart' show logger;
 import 'package:trakli/data/datasources/auth/auth_remote_data_source.dart';
 import 'package:trakli/di/injection.dart';
-import 'package:trakli/domain/entities/user_entity.dart';
+import 'package:trakli/domain/entities/sign_in_result.dart';
 import 'package:trakli/domain/repositories/auth_repository.dart';
 
 /// Service to handle OAuth authentication with backend API integration.
@@ -31,7 +31,7 @@ class OAuthService {
         _firebaseAuth = FirebaseAuth.instance;
 
   /// Unified method for social authentication.
-  Future<Either<Failure, UserEntity>> signInWithSocial(
+  Future<Either<Failure, SignInResult>> signInWithSocial(
     SocialAuthType type,
   ) async {
     switch (type) {
@@ -43,7 +43,7 @@ class OAuthService {
   }
 
   /// Sign in with Google using backend API.
-  Future<Either<Failure, UserEntity>> signInWithGoogle() async {
+  Future<Either<Failure, SignInResult>> signInWithGoogle() async {
     late final GoogleSignInAccount googleUser;
     late final GoogleSignInAuthentication googleAuth;
 
@@ -74,7 +74,7 @@ class OAuthService {
       return const Left(Failure.unauthorizedError());
     }
 
-    return RepositoryErrorHandler.handleApiCall<UserEntity>(() async {
+    return RepositoryErrorHandler.handleApiCall<SignInResult>(() async {
       try {
         if (googleAuth.idToken == null) {
           throw ServerException('Failed to get Google ID token');
@@ -107,7 +107,7 @@ class OAuthService {
         return result.fold(
           (failure) =>
               throw RepositoryErrorHandler.mapFailureToException(failure),
-          (user) => user,
+          (result) => result,
         );
       } on FirebaseAuthException catch (e, stackTrace) {
         logger.e('Google Sign-In Firebase error: ${e.code} - ${e.message}',
@@ -125,7 +125,7 @@ class OAuthService {
   }
 
   /// Sign in with Apple using backend API.
-  Future<Either<Failure, UserEntity>> signInWithApple() async {
+  Future<Either<Failure, SignInResult>> signInWithApple() async {
     if (Platform.isAndroid) {
       return await _signInWithAppleAndroid();
     }
@@ -169,7 +169,7 @@ class OAuthService {
           error: 'Apple Sign-In failed (${e.code.name}): ${e.message}'));
     }
 
-    return RepositoryErrorHandler.handleApiCall<UserEntity>(() async {
+    return RepositoryErrorHandler.handleApiCall<SignInResult>(() async {
       try {
         if (appleCredential.identityToken == null) {
           throw ServerException('Failed to get Apple identity token');
@@ -208,7 +208,7 @@ class OAuthService {
 
         return result.fold(
           (failure) => throw ServerException(failure.customMessage),
-          (user) => user,
+          (result) => result,
         );
       } on FirebaseAuthException catch (e, stackTrace) {
         logger.e('Apple Sign-In Firebase error: ${e.code} - ${e.message}',
@@ -228,8 +228,8 @@ class OAuthService {
   }
 
   /// Sign in with Apple on Android platform.
-  Future<Either<Failure, UserEntity>> _signInWithAppleAndroid() async {
-    return RepositoryErrorHandler.handleApiCall<UserEntity>(() async {
+  Future<Either<Failure, SignInResult>> _signInWithAppleAndroid() async {
+    return RepositoryErrorHandler.handleApiCall<SignInResult>(() async {
       try {
         final appleProvider = AppleAuthProvider()
           ..addScope('email')
@@ -257,7 +257,7 @@ class OAuthService {
 
         return result.fold(
           (failure) => throw ServerException(failure.customMessage),
-          (user) => user,
+          (result) => result,
         );
       } on FirebaseAuthException catch (e, stackTrace) {
         logger.e(
@@ -278,7 +278,7 @@ class OAuthService {
   }
 
   /// Verify token with backend and return user entity.
-  Future<Either<Failure, UserEntity>> _verifyTokenWithBackend({
+  Future<Either<Failure, SignInResult>> _verifyTokenWithBackend({
     required String idToken,
     required User firebaseUser,
     required SocialAuthType type,
@@ -290,7 +290,7 @@ class OAuthService {
 
     return response.fold(
       (failure) => Left(failure),
-      (user) => Right(user),
+      (result) => Right(result),
     );
   }
 

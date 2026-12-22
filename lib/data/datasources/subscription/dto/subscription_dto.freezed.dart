@@ -457,7 +457,12 @@ mixin _$PlanDto {
   String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get interval => throw _privateConstructorUsedError;
-  List<String> get features => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: planFeaturesFromJson)
+  List<String> get features =>
+      throw _privateConstructorUsedError; // The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
+  @JsonKey(name: 'feature_keys')
+  List<String> get featureKeys => throw _privateConstructorUsedError;
   CtaDto get cta => throw _privateConstructorUsedError;
   @JsonKey(fromJson: parseAmount)
   double get price => throw _privateConstructorUsedError;
@@ -482,7 +487,8 @@ abstract class $PlanDtoCopyWith<$Res> {
       {String id,
       String name,
       String interval,
-      List<String> features,
+      @JsonKey(fromJson: planFeaturesFromJson) List<String> features,
+      @JsonKey(name: 'feature_keys') List<String> featureKeys,
       CtaDto cta,
       @JsonKey(fromJson: parseAmount) double price,
       @JsonKey(name: 'price_formatted') String priceFormatted});
@@ -509,6 +515,7 @@ class _$PlanDtoCopyWithImpl<$Res, $Val extends PlanDto>
     Object? name = null,
     Object? interval = null,
     Object? features = null,
+    Object? featureKeys = null,
     Object? cta = null,
     Object? price = null,
     Object? priceFormatted = null,
@@ -529,6 +536,10 @@ class _$PlanDtoCopyWithImpl<$Res, $Val extends PlanDto>
       features: null == features
           ? _value.features
           : features // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      featureKeys: null == featureKeys
+          ? _value.featureKeys
+          : featureKeys // ignore: cast_nullable_to_non_nullable
               as List<String>,
       cta: null == cta
           ? _value.cta
@@ -567,7 +578,8 @@ abstract class _$$PlanDtoImplCopyWith<$Res> implements $PlanDtoCopyWith<$Res> {
       {String id,
       String name,
       String interval,
-      List<String> features,
+      @JsonKey(fromJson: planFeaturesFromJson) List<String> features,
+      @JsonKey(name: 'feature_keys') List<String> featureKeys,
       CtaDto cta,
       @JsonKey(fromJson: parseAmount) double price,
       @JsonKey(name: 'price_formatted') String priceFormatted});
@@ -593,6 +605,7 @@ class __$$PlanDtoImplCopyWithImpl<$Res>
     Object? name = null,
     Object? interval = null,
     Object? features = null,
+    Object? featureKeys = null,
     Object? cta = null,
     Object? price = null,
     Object? priceFormatted = null,
@@ -613,6 +626,10 @@ class __$$PlanDtoImplCopyWithImpl<$Res>
       features: null == features
           ? _value._features
           : features // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      featureKeys: null == featureKeys
+          ? _value._featureKeys
+          : featureKeys // ignore: cast_nullable_to_non_nullable
               as List<String>,
       cta: null == cta
           ? _value.cta
@@ -637,11 +654,15 @@ class _$PlanDtoImpl extends _PlanDto {
       {required this.id,
       required this.name,
       required this.interval,
+      @JsonKey(fromJson: planFeaturesFromJson)
       required final List<String> features,
+      @JsonKey(name: 'feature_keys')
+      final List<String> featureKeys = const <String>[],
       required this.cta,
       @JsonKey(fromJson: parseAmount) required this.price,
       @JsonKey(name: 'price_formatted') required this.priceFormatted})
       : _features = features,
+        _featureKeys = featureKeys,
         super._();
 
   factory _$PlanDtoImpl.fromJson(Map<String, dynamic> json) =>
@@ -655,10 +676,24 @@ class _$PlanDtoImpl extends _PlanDto {
   final String interval;
   final List<String> _features;
   @override
+  @JsonKey(fromJson: planFeaturesFromJson)
   List<String> get features {
     if (_features is EqualUnmodifiableListView) return _features;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_features);
+  }
+
+// The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
+  final List<String> _featureKeys;
+// The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
+  @override
+  @JsonKey(name: 'feature_keys')
+  List<String> get featureKeys {
+    if (_featureKeys is EqualUnmodifiableListView) return _featureKeys;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_featureKeys);
   }
 
   @override
@@ -672,7 +707,7 @@ class _$PlanDtoImpl extends _PlanDto {
 
   @override
   String toString() {
-    return 'PlanDto(id: $id, name: $name, interval: $interval, features: $features, cta: $cta, price: $price, priceFormatted: $priceFormatted)';
+    return 'PlanDto(id: $id, name: $name, interval: $interval, features: $features, featureKeys: $featureKeys, cta: $cta, price: $price, priceFormatted: $priceFormatted)';
   }
 
   @override
@@ -685,6 +720,8 @@ class _$PlanDtoImpl extends _PlanDto {
             (identical(other.interval, interval) ||
                 other.interval == interval) &&
             const DeepCollectionEquality().equals(other._features, _features) &&
+            const DeepCollectionEquality()
+                .equals(other._featureKeys, _featureKeys) &&
             (identical(other.cta, cta) || other.cta == cta) &&
             (identical(other.price, price) || other.price == price) &&
             (identical(other.priceFormatted, priceFormatted) ||
@@ -699,6 +736,7 @@ class _$PlanDtoImpl extends _PlanDto {
       name,
       interval,
       const DeepCollectionEquality().hash(_features),
+      const DeepCollectionEquality().hash(_featureKeys),
       cta,
       price,
       priceFormatted);
@@ -724,7 +762,9 @@ abstract class _PlanDto extends PlanDto {
       {required final String id,
       required final String name,
       required final String interval,
+      @JsonKey(fromJson: planFeaturesFromJson)
       required final List<String> features,
+      @JsonKey(name: 'feature_keys') final List<String> featureKeys,
       required final CtaDto cta,
       @JsonKey(fromJson: parseAmount) required final double price,
       @JsonKey(name: 'price_formatted')
@@ -740,7 +780,13 @@ abstract class _PlanDto extends PlanDto {
   @override
   String get interval;
   @override
-  List<String> get features;
+  @JsonKey(fromJson: planFeaturesFromJson)
+  List<String>
+      get features; // The machine-readable counterpart to `features`. Those are localized
+// prose for the paywall; these are stable identifiers the app can test.
+  @override
+  @JsonKey(name: 'feature_keys')
+  List<String> get featureKeys;
   @override
   CtaDto get cta;
   @override

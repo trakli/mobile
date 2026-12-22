@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:trakli/gen/translations/codegen_loader.g.dart';
 import 'package:trakli/presentation/auth/cubits/login/login_cubit.dart';
+import 'package:trakli/presentation/auth/widgets/confirm_account_switch.dart';
 import 'package:trakli/presentation/auth/pages/forgot_password_screen.dart';
 import 'package:trakli/presentation/auth/pages/register_screen.dart';
 import 'package:trakli/presentation/utils/app_navigator.dart';
@@ -71,6 +72,16 @@ class _LoginWithEmailScreenState extends State<LoginWithEmailScreen> {
         state.when(
           initial: () {},
           submitting: showLoader,
+          needsConfirmation: (user, previousEmail) async {
+            hideLoader();
+            final cubit = context.read<LoginCubit>();
+            final confirmed = await confirmAccountSwitch(
+              context,
+              newEmail: user.email,
+              previousEmail: previousEmail,
+            );
+            confirmed ? cubit.confirmSignIn() : cubit.cancelSignIn();
+          },
           success: (_) => hideLoader(),
           error: (failure) {
             hideLoader();

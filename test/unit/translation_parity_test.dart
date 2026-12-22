@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Guards the rule in AGENTS.md §9: a user-facing string must be added to
 /// *every* locale, not just `en.json`.
 void main() {
-  const langs = ['en', 'de', 'es', 'fr', 'it', 'ru'];
+  const langs = ['en', 'de', 'es', 'fr', 'it', 'ru', 'ar'];
 
   Map<String, dynamic> load(String lang) {
     final file = File('assets/translations/$lang.json');
@@ -70,7 +70,12 @@ void main() {
       'planActions',
       'changePlan',
       'changePlanHint',
+      'changePlanHintWeb',
       'changePlanDescription',
+      'planTrialUntil',
+      'plansManagedOnWebNote',
+      'syncPausedTitle',
+      'syncPausedBody',
     ];
 
     for (final lang in langs) {

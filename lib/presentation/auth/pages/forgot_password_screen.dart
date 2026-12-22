@@ -55,6 +55,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             showLoader();
           },
           success: (user) {},
+          // Sign-in confirmation is asked on the sign-in screens, not here.
+          needsConfirmation: (_, __) {},
           error: (failure) {
             hideLoader();
             showSnackBar(

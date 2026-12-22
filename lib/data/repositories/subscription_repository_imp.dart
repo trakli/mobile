@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/core/error/repository_error_handler.dart';
+import 'package:trakli/core/network/interceptors/locale_interceptor.dart';
 import 'package:trakli/data/datasources/auth/preference_manager.dart';
 import 'package:trakli/data/datasources/subscription/dto/subscription_dto.dart';
 import 'package:trakli/data/datasources/subscription/subscription_remote_data_source.dart';
@@ -33,18 +34,20 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
 
     return result.fold(
       (failure) async {
-        final cached = _readCachedPlans(region);
+        final cached = _readCachedPlans(_cacheKey(region));
         if (cached != null) {
           return Right(cached);
         }
         return Left(failure);
       },
       (plans) async {
-        await _writeCachedPlans(region, plans);
+        await _writeCachedPlans(_cacheKey(region), plans);
         return Right(plans);
       },
     );
   }
+
+  String _cacheKey(String region) => '$region:${currentAcceptLanguage()}';
 
   SubscriptionEntity? _readCachedPlans(String region) {
     final raw = _prefs.getSubscriptionPlansCache(region);

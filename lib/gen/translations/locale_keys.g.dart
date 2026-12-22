@@ -2,7 +2,7 @@
 
 // ignore_for_file: constant_identifier_names
 
-abstract class  LocaleKeys {
+abstract class LocaleKeys {
   static const appName = 'appName';
   static const welcomeText = 'welcomeText';
   static const welcomeTo = 'welcomeTo';
@@ -58,7 +58,8 @@ abstract class  LocaleKeys {
   static const moneyReceived = 'moneyReceived';
   static const totalCompanies = 'totalCompanies';
   static const transactionLast30Days = 'transactionLast30Days';
-  static const transactionLast30DaysPerParties = 'transactionLast30DaysPerParties';
+  static const transactionLast30DaysPerParties =
+      'transactionLast30DaysPerParties';
   static const totalExpenses = 'totalExpenses';
   static const totalSavings = 'totalSavings';
   static const totalSpent = 'totalSpent';
@@ -105,7 +106,8 @@ abstract class  LocaleKeys {
   static const aiChatDictationStop = 'aiChatDictationStop';
   static const aiChatDictationListening = 'aiChatDictationListening';
   static const aiChatDictationUnavailable = 'aiChatDictationUnavailable';
-  static const aiChatDictationPermissionDenied = 'aiChatDictationPermissionDenied';
+  static const aiChatDictationPermissionDenied =
+      'aiChatDictationPermissionDenied';
   static const aiChatDictationFailed = 'aiChatDictationFailed';
   static const aiChatNewChat = 'aiChatNewChat';
   static const aiChatThinking = 'aiChatThinking';
@@ -152,6 +154,7 @@ abstract class  LocaleKeys {
   static const notFoundDesc = 'notFoundDesc';
   static const fileTooLargeDesc = 'fileTooLargeDesc';
   static const serverErrorDesc = 'serverErrorDesc';
+  static const purchaseFailedDesc = 'purchaseFailedDesc';
   static const cacheErrorDesc = 'cacheErrorDesc';
   static const syncErrorDesc = 'syncErrorDesc';
   static const unauthorizedErrorDesc = 'unauthorizedErrorDesc';
@@ -222,7 +225,8 @@ abstract class  LocaleKeys {
   static const switchDefaultGroup = 'switchDefaultGroup';
   static const walletTransfer = 'walletTransfer';
   static const transfer = 'transfer';
-  static const walletTransferDefaultDescription = 'walletTransferDefaultDescription';
+  static const walletTransferDefaultDescription =
+      'walletTransferDefaultDescription';
   static const sourceWallet = 'sourceWallet';
   static const orangeMoney = 'orangeMoney';
   static const orangeMoneyAmount = 'orangeMoneyAmount';
@@ -388,7 +392,8 @@ abstract class  LocaleKeys {
   static const partyTypePartnership = 'partyTypePartnership';
   static const partyTypeNonProfit = 'partyTypeNonProfit';
   static const partyTypeGovernmentAgency = 'partyTypeGovernmentAgency';
-  static const partyTypeEducationalInstitution = 'partyTypeEducationalInstitution';
+  static const partyTypeEducationalInstitution =
+      'partyTypeEducationalInstitution';
   static const partyTypeHealthcareProvider = 'partyTypeHealthcareProvider';
   static const selectPartyType = 'selectPartyType';
   static const selectDateOrDateRange = 'selectDateOrDateRange';
@@ -427,9 +432,11 @@ abstract class  LocaleKeys {
   static const dataDeletionEmailSubject = 'dataDeletionEmailSubject';
   static const dataDeletionEmailBody = 'dataDeletionEmailBody';
   static const dataDeletionFallbackTitle = 'dataDeletionFallbackTitle';
-  static const dataDeletionFallbackInstructions = 'dataDeletionFallbackInstructions';
+  static const dataDeletionFallbackInstructions =
+      'dataDeletionFallbackInstructions';
   static const dataDeletionFallbackEmailTo = 'dataDeletionFallbackEmailTo';
-  static const dataDeletionFallbackSubjectLabel = 'dataDeletionFallbackSubjectLabel';
+  static const dataDeletionFallbackSubjectLabel =
+      'dataDeletionFallbackSubjectLabel';
   static const dataDeletionFallbackBodyLabel = 'dataDeletionFallbackBodyLabel';
   static const copiedToClipboard = 'copiedToClipboard';
   static const partyEducationBanner = 'partyEducationBanner';
@@ -465,7 +472,8 @@ abstract class  LocaleKeys {
   static const emptyTransactionTipText = 'emptyTransactionTipText';
   static const quickStart = 'quickStart';
   static const emptyTransactionTitleOne = 'emptyTransactionTitleOne';
-  static const emptyTransactionDescriptionOne = 'emptyTransactionDescriptionOne';
+  static const emptyTransactionDescriptionOne =
+      'emptyTransactionDescriptionOne';
   static const emptyTransactionInfo1 = 'emptyTransactionInfo1';
   static const emptyTransactionInfo2 = 'emptyTransactionInfo2';
   static const emptyTransactionInfo3 = 'emptyTransactionInfo3';
@@ -783,7 +791,8 @@ abstract class  LocaleKeys {
   static const selected = 'selected';
   static const budgetRolloverDescription = 'budgetRolloverDescription';
   static const budgetForecastAlerts = 'budgetForecastAlerts';
-  static const budgetForecastAlertsDescription = 'budgetForecastAlertsDescription';
+  static const budgetForecastAlertsDescription =
+      'budgetForecastAlertsDescription';
   static const active = 'active';
   static const saveChanges = 'saveChanges';
   static const budgetNameRequired = 'budgetNameRequired';
@@ -948,7 +957,8 @@ abstract class  LocaleKeys {
   static const noQuarantinedChanges = 'noQuarantinedChanges';
   static const quarantinedHint = 'quarantinedHint';
   static const exchangeRateRequired = 'exchangeRateRequired';
-  static const currencySwitchRatesUnavailable = 'currencySwitchRatesUnavailable';
+  static const currencySwitchRatesUnavailable =
+      'currencySwitchRatesUnavailable';
   static const txFormNewTransaction = 'txFormNewTransaction';
   static const txFormWhatKind = 'txFormWhatKind';
   static const txFormMoreForExpenses = 'txFormMoreForExpenses';
@@ -1156,7 +1166,8 @@ abstract class  LocaleKeys {
   static const spaceNotNow = 'spaceNotNow';
   static const spaceDecline = 'spaceDecline';
   static const spaceInvitationDeclined = 'spaceInvitationDeclined';
-  static const spaceInvitationAlreadyAccepted = 'spaceInvitationAlreadyAccepted';
+  static const spaceInvitationAlreadyAccepted =
+      'spaceInvitationAlreadyAccepted';
   static const spaceInvitationWasDeclined = 'spaceInvitationWasDeclined';
   static const spaceInvitationExpired = 'spaceInvitationExpired';
   static const spaceInvitationBroken = 'spaceInvitationBroken';
@@ -1237,10 +1248,13 @@ abstract class  LocaleKeys {
   static const upgrade = 'upgrade';
   static const getStarted = 'getStarted';
   static const premiumOverviewDescription = 'premiumOverviewDescription';
-  static const premiumFeatureUnlimitedWalletsCategories = 'premiumFeatureUnlimitedWalletsCategories';
-  static const premiumFeatureUnlimitedBankConnections = 'premiumFeatureUnlimitedBankConnections';
+  static const premiumFeatureUnlimitedWalletsCategories =
+      'premiumFeatureUnlimitedWalletsCategories';
+  static const premiumFeatureUnlimitedBankConnections =
+      'premiumFeatureUnlimitedBankConnections';
   static const premiumFeatureAiTokens = 'premiumFeatureAiTokens';
-  static const premiumFeatureEverythingInMonthly = 'premiumFeatureEverythingInMonthly';
+  static const premiumFeatureEverythingInMonthly =
+      'premiumFeatureEverythingInMonthly';
   static const premiumFeatureYearlySavings = 'premiumFeatureYearlySavings';
   static const premiumFeaturePremiumSupport = 'premiumFeaturePremiumSupport';
   static const intervalMonth = 'intervalMonth';
@@ -1249,6 +1263,7 @@ abstract class  LocaleKeys {
   static const changePlan = 'changePlan';
   static const changePlanDescription = 'changePlanDescription';
   static const changePlanHint = 'changePlanHint';
+  static const changePlanHintWeb = 'changePlanHintWeb';
   static const manageInAppStore = 'manageInAppStore';
   static const manageUnavailable = 'manageUnavailable';
   static const paymentSyncing = 'paymentSyncing';
@@ -1256,6 +1271,22 @@ abstract class  LocaleKeys {
   static const planLimits = 'planLimits';
   static const refreshStatusHint = 'refreshStatusHint';
   static const restorePurchasesHint = 'restorePurchasesHint';
+  static const restoreSucceeded = 'restoreSucceeded';
+  static const restoreNothingFound = 'restoreNothingFound';
+  static const signInClearsDeviceTitle = 'signInClearsDeviceTitle';
+  static const signInClearsDeviceMessage = 'signInClearsDeviceMessage';
+  static const signInAnyway = 'signInAnyway';
+  static const signInOtherAccountTitle = 'signInOtherAccountTitle';
+  static const signInOtherAccountBody = 'signInOtherAccountBody';
+  static const signInOtherAccountBodyUnknown = 'signInOtherAccountBodyUnknown';
+  static const signInOtherAccountConfirm = 'signInOtherAccountConfirm';
+  static const signedOutNote = 'signedOutNote';
+  static const loginPickMethod = 'loginPickMethod';
+  static const loginPickMethodSignedOut = 'loginPickMethodSignedOut';
+  static const plansManagedElsewhere = 'plansManagedElsewhere';
+  static const plansManagedElsewhereNote = 'plansManagedElsewhereNote';
+  static const plansManagedOnWeb = 'plansManagedOnWeb';
+  static const plansManagedOnWebNote = 'plansManagedOnWebNote';
   static const plansTitle = 'plansTitle';
   static const plansHeroTitle = 'plansHeroTitle';
   static const plansHeroSubtitle = 'plansHeroSubtitle';
@@ -1264,12 +1295,15 @@ abstract class  LocaleKeys {
   static const plansSavePercent = 'plansSavePercent';
   static const plansMostPopular = 'plansMostPopular';
   static const plansCurrent = 'plansCurrent';
+  static const plansCurrentPlan = 'plansCurrentPlan';
   static const plansFreeName = 'plansFreeName';
   static const plansFreeFeatureWallets = 'plansFreeFeatureWallets';
   static const plansFreeFeatureCategories = 'plansFreeFeatureCategories';
   static const plansFreeFeatureCore = 'plansFreeFeatureCore';
   static const plansPriceUnavailable = 'plansPriceUnavailable';
   static const plansStartPremium = 'plansStartPremium';
+  static const plansSignInToSubscribe = 'plansSignInToSubscribe';
+  static const plansSignInReturnHint = 'plansSignInReturnHint';
   static const plansSwitchTo = 'plansSwitchTo';
   static const plansFinePrint = 'plansFinePrint';
   static const plansUnavailableTitle = 'plansUnavailableTitle';
@@ -1279,6 +1313,9 @@ abstract class  LocaleKeys {
   static const planUsage = 'planUsage';
   static const planUsedOf = 'planUsedOf';
   static const planRenews = 'planRenews';
+  static const planTrialUntil = 'planTrialUntil';
+  static const planEndsOn = 'planEndsOn';
+  static const paidAccessCancelled = 'paidAccessCancelled';
   static const planFreeHeroBody = 'planFreeHeroBody';
   static const planPremiumHeroBody = 'planPremiumHeroBody';
   static const planSeePlans = 'planSeePlans';
@@ -1297,5 +1334,10 @@ abstract class  LocaleKeys {
   static const gateNotNow = 'gateNotNow';
   static const gateLimitReached = 'gateLimitReached';
   static const gateAiTitle = 'gateAiTitle';
-
+  static const gateSyncTitle = 'gateSyncTitle';
+  static const gateSyncBody = 'gateSyncBody';
+  static const gateFeatureSync = 'gateFeatureSync';
+  static const gateNotSyncing = 'gateNotSyncing';
+  static const syncPausedTitle = 'syncPausedTitle';
+  static const syncPausedBody = 'syncPausedBody';
 }

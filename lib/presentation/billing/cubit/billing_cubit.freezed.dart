@@ -43,6 +43,17 @@ mixin _$BillingState {
   double? get yearlyPerMonthPrice => throw _privateConstructorUsedError;
   String? get currencyCode => throw _privateConstructorUsedError;
 
+  /// Which plan the store says is actually held (`monthly` | `yearly`), so
+  /// the paywall can mark that one as current instead of labelling whichever
+  /// card happens to be in view. Null when nothing is held, or when the
+  /// entitled product is not one of the two the paywall sells.
+  String? get activePlanId => throw _privateConstructorUsedError;
+
+  /// One-shot result of the last Restore purchases tap. A restore that
+  /// finds nothing otherwise looks exactly like a button that does not
+  /// work, so the UI reports either outcome and then clears this.
+  RestoreOutcome? get restoreOutcome => throw _privateConstructorUsedError;
+
   /// Create a copy of BillingState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -72,7 +83,9 @@ abstract class $BillingStateCopyWith<$Res> {
       String? yearlyPrice,
       int? yearlySavingsPercent,
       double? yearlyPerMonthPrice,
-      String? currencyCode});
+      String? currencyCode,
+      String? activePlanId,
+      RestoreOutcome? restoreOutcome});
 
   $BillingStatusEntityCopyWith<$Res>? get status;
   $FailureCopyWith<$Res> get failure;
@@ -109,6 +122,8 @@ class _$BillingStateCopyWithImpl<$Res, $Val extends BillingState>
     Object? yearlySavingsPercent = freezed,
     Object? yearlyPerMonthPrice = freezed,
     Object? currencyCode = freezed,
+    Object? activePlanId = freezed,
+    Object? restoreOutcome = freezed,
   }) {
     return _then(_value.copyWith(
       status: freezed == status
@@ -175,6 +190,14 @@ class _$BillingStateCopyWithImpl<$Res, $Val extends BillingState>
           ? _value.currencyCode
           : currencyCode // ignore: cast_nullable_to_non_nullable
               as String?,
+      activePlanId: freezed == activePlanId
+          ? _value.activePlanId
+          : activePlanId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      restoreOutcome: freezed == restoreOutcome
+          ? _value.restoreOutcome
+          : restoreOutcome // ignore: cast_nullable_to_non_nullable
+              as RestoreOutcome?,
     ) as $Val);
   }
 
@@ -227,7 +250,9 @@ abstract class _$$BillingStateImplCopyWith<$Res>
       String? yearlyPrice,
       int? yearlySavingsPercent,
       double? yearlyPerMonthPrice,
-      String? currencyCode});
+      String? currencyCode,
+      String? activePlanId,
+      RestoreOutcome? restoreOutcome});
 
   @override
   $BillingStatusEntityCopyWith<$Res>? get status;
@@ -264,6 +289,8 @@ class __$$BillingStateImplCopyWithImpl<$Res>
     Object? yearlySavingsPercent = freezed,
     Object? yearlyPerMonthPrice = freezed,
     Object? currencyCode = freezed,
+    Object? activePlanId = freezed,
+    Object? restoreOutcome = freezed,
   }) {
     return _then(_$BillingStateImpl(
       status: freezed == status
@@ -330,6 +357,14 @@ class __$$BillingStateImplCopyWithImpl<$Res>
           ? _value.currencyCode
           : currencyCode // ignore: cast_nullable_to_non_nullable
               as String?,
+      activePlanId: freezed == activePlanId
+          ? _value.activePlanId
+          : activePlanId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      restoreOutcome: freezed == restoreOutcome
+          ? _value.restoreOutcome
+          : restoreOutcome // ignore: cast_nullable_to_non_nullable
+              as RestoreOutcome?,
     ));
   }
 }
@@ -353,7 +388,9 @@ class _$BillingStateImpl implements _BillingState {
       required this.yearlyPrice,
       required this.yearlySavingsPercent,
       required this.yearlyPerMonthPrice,
-      required this.currencyCode});
+      required this.currencyCode,
+      required this.activePlanId,
+      required this.restoreOutcome});
 
   @override
   final BillingStatusEntity? status;
@@ -398,9 +435,22 @@ class _$BillingStateImpl implements _BillingState {
   @override
   final String? currencyCode;
 
+  /// Which plan the store says is actually held (`monthly` | `yearly`), so
+  /// the paywall can mark that one as current instead of labelling whichever
+  /// card happens to be in view. Null when nothing is held, or when the
+  /// entitled product is not one of the two the paywall sells.
+  @override
+  final String? activePlanId;
+
+  /// One-shot result of the last Restore purchases tap. A restore that
+  /// finds nothing otherwise looks exactly like a button that does not
+  /// work, so the UI reports either outcome and then clears this.
+  @override
+  final RestoreOutcome? restoreOutcome;
+
   @override
   String toString() {
-    return 'BillingState(status: $status, isLoading: $isLoading, isRedirecting: $isRedirecting, isPurchasing: $isPurchasing, purchaseCompleted: $purchaseCompleted, awaitingReturn: $awaitingReturn, isSyncingStatus: $isSyncingStatus, redirectUrl: $redirectUrl, failure: $failure, isLoadingOfferings: $isLoadingOfferings, offeringsUnavailable: $offeringsUnavailable, monthlyPrice: $monthlyPrice, yearlyPrice: $yearlyPrice, yearlySavingsPercent: $yearlySavingsPercent, yearlyPerMonthPrice: $yearlyPerMonthPrice, currencyCode: $currencyCode)';
+    return 'BillingState(status: $status, isLoading: $isLoading, isRedirecting: $isRedirecting, isPurchasing: $isPurchasing, purchaseCompleted: $purchaseCompleted, awaitingReturn: $awaitingReturn, isSyncingStatus: $isSyncingStatus, redirectUrl: $redirectUrl, failure: $failure, isLoadingOfferings: $isLoadingOfferings, offeringsUnavailable: $offeringsUnavailable, monthlyPrice: $monthlyPrice, yearlyPrice: $yearlyPrice, yearlySavingsPercent: $yearlySavingsPercent, yearlyPerMonthPrice: $yearlyPerMonthPrice, currencyCode: $currencyCode, activePlanId: $activePlanId, restoreOutcome: $restoreOutcome)';
   }
 
   @override
@@ -437,7 +487,11 @@ class _$BillingStateImpl implements _BillingState {
             (identical(other.yearlyPerMonthPrice, yearlyPerMonthPrice) ||
                 other.yearlyPerMonthPrice == yearlyPerMonthPrice) &&
             (identical(other.currencyCode, currencyCode) ||
-                other.currencyCode == currencyCode));
+                other.currencyCode == currencyCode) &&
+            (identical(other.activePlanId, activePlanId) ||
+                other.activePlanId == activePlanId) &&
+            (identical(other.restoreOutcome, restoreOutcome) ||
+                other.restoreOutcome == restoreOutcome));
   }
 
   @override
@@ -458,7 +512,9 @@ class _$BillingStateImpl implements _BillingState {
       yearlyPrice,
       yearlySavingsPercent,
       yearlyPerMonthPrice,
-      currencyCode);
+      currencyCode,
+      activePlanId,
+      restoreOutcome);
 
   /// Create a copy of BillingState
   /// with the given fields replaced by the non-null parameter values.
@@ -486,7 +542,9 @@ abstract class _BillingState implements BillingState {
       required final String? yearlyPrice,
       required final int? yearlySavingsPercent,
       required final double? yearlyPerMonthPrice,
-      required final String? currencyCode}) = _$BillingStateImpl;
+      required final String? currencyCode,
+      required final String? activePlanId,
+      required final RestoreOutcome? restoreOutcome}) = _$BillingStateImpl;
 
   @override
   BillingStatusEntity? get status;
@@ -530,6 +588,19 @@ abstract class _BillingState implements BillingState {
   double? get yearlyPerMonthPrice;
   @override
   String? get currencyCode;
+
+  /// Which plan the store says is actually held (`monthly` | `yearly`), so
+  /// the paywall can mark that one as current instead of labelling whichever
+  /// card happens to be in view. Null when nothing is held, or when the
+  /// entitled product is not one of the two the paywall sells.
+  @override
+  String? get activePlanId;
+
+  /// One-shot result of the last Restore purchases tap. A restore that
+  /// finds nothing otherwise looks exactly like a button that does not
+  /// work, so the UI reports either outcome and then clears this.
+  @override
+  RestoreOutcome? get restoreOutcome;
 
   /// Create a copy of BillingState
   /// with the given fields replaced by the non-null parameter values.

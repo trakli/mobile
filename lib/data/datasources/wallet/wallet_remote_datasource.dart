@@ -8,7 +8,11 @@ import 'package:trakli/data/datasources/wallet/dtos/wallet_dto.dart';
 import 'package:trakli/core/sync/sync_entity.dart';
 
 abstract class WalletRemoteDataSource {
-  Future<List<Wallet>> getAllWallets({DateTime? syncedSince, bool? noClientId});
+  Future<List<Wallet>> getAllWallets({
+    DateTime? syncedSince,
+    bool? noClientId,
+    Options? options,
+  });
   Future<Wallet?> getWallet(int id);
   Future<Wallet> insertWallet(Wallet wallet);
   Future<Wallet> updateWallet(Wallet wallet);
@@ -29,8 +33,11 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
   });
 
   @override
-  Future<List<Wallet>> getAllWallets(
-      {DateTime? syncedSince, bool? noClientId}) async {
+  Future<List<Wallet>> getAllWallets({
+    DateTime? syncedSince,
+    bool? noClientId,
+    Options? options,
+  }) async {
     final allItems = <Wallet>[];
     int currentPage = 1;
 
@@ -46,7 +53,11 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
         queryParams['no_client_id'] = noClientId;
       }
 
-      final response = await dio.get('wallets', queryParameters: queryParams);
+      final response = await dio.get(
+        'wallets',
+        queryParameters: queryParams,
+        options: options,
+      );
       final apiResponse = ApiResponse.fromJson(response.data);
 
       final paginatedResponse = PaginationResponse.lenient(

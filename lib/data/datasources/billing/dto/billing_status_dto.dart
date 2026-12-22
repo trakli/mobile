@@ -13,6 +13,8 @@ class BillingStatusDto with _$BillingStatusDto {
     @JsonKey(name: 'paid_through') String? paidThrough,
     @JsonKey(name: 'store_customer_id') String? storeCustomerId,
     @JsonKey(name: 'manage_url') String? manageUrl,
+    String? plan,
+    String? source,
     required BillingLimitsDto limits,
     @JsonKey(name: 'ai_usage') required AiUsageDto aiUsage,
   }) = _BillingStatusDto;
@@ -30,6 +32,8 @@ class BillingStatusDto with _$BillingStatusDto {
             paidThrough == null ? null : DateTime.tryParse(paidThrough!),
         storeCustomerId: storeCustomerId,
         manageUrl: manageUrl,
+        plan: plan,
+        source: source,
         limits: limits.toEntity(),
         aiUsage: aiUsage.toEntity(),
       );
@@ -42,6 +46,8 @@ class BillingStatusDto with _$BillingStatusDto {
       paidThrough: entity.paidThrough?.toIso8601String(),
       storeCustomerId: entity.storeCustomerId,
       manageUrl: entity.manageUrl,
+      plan: entity.plan,
+      source: entity.source,
       limits: BillingLimitsDto(
         wallets: entity.limits.wallets,
         categories: entity.limits.categories,

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/domain/entities/billing_status_entity.dart';
 import 'package:trakli/gen/translations/locale_keys.g.dart';
 import 'package:trakli/presentation/billing/cubit/billing_cubit.dart';
@@ -90,7 +91,9 @@ class _BillingScreenState extends State<BillingScreen> {
                     LedgerSettingsRow(
                       icon: LucideIcons.arrowLeftRight,
                       title: LocaleKeys.changePlan.tr(),
-                      subtitle: LocaleKeys.changePlanHint.tr(),
+                      subtitle: state.isManagedOnWeb
+                          ? LocaleKeys.changePlanHintWeb.tr()
+                          : LocaleKeys.changePlanHint.tr(),
                       onTap: state.isPurchasing || state.isSyncingStatus
                           ? null
                           : _openPlans,
@@ -170,6 +173,10 @@ class _StatusHero extends StatelessWidget {
     final t = context.tones;
     final paid = status.paidAccess;
     final paidThrough = status.paidThrough;
+    // paid_access can still be true for a cancelled subscription inside its
+    // paid period, so "Active" alone would mislead the user into thinking
+    // they will be billed again. The server marks this with status=canceled.
+    final cancelledInPeriod = paid && status.status == BillingStatuses.canceled;
 
     return LedgerCard(
       padding: EdgeInsets.all(14.lx),
@@ -179,9 +186,21 @@ class _StatusHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LedgerChip(
-            paid ? LocaleKeys.paidAccessActive.tr() : LocaleKeys.freePlan.tr(),
-            icon: paid ? LucideIcons.sparkles : LucideIcons.user,
-            tone: paid ? LedgerChipTone.good : LedgerChipTone.neutral,
+            cancelledInPeriod
+                ? LocaleKeys.paidAccessCancelled.tr()
+                : paid
+                    ? LocaleKeys.paidAccessActive.tr()
+                    : LocaleKeys.freePlan.tr(),
+            icon: cancelledInPeriod
+                ? LucideIcons.calendarX
+                : paid
+                    ? LucideIcons.sparkles
+                    : LucideIcons.user,
+            tone: cancelledInPeriod
+                ? LedgerChipTone.warm
+                : paid
+                    ? LedgerChipTone.good
+                    : LedgerChipTone.neutral,
           ),
           SizedBox(height: 10.lx),
           Text(
@@ -214,11 +233,22 @@ class _StatusHero extends StatelessWidget {
                   color: t.textMuted,
                 ),
                 SizedBox(width: 6.lx),
-                Text(
-                  LocaleKeys.planRenews.tr(
-                    args: [DateFormat.yMMMd().format(paidThrough.toLocal())],
+                Expanded(
+                  child: Text(
+                    (cancelledInPeriod
+                            ? LocaleKeys.planEndsOn
+                            : status.status == BillingStatuses.trialing
+                                ? LocaleKeys.planTrialUntil
+                                : LocaleKeys.planRenews)
+                        .tr(
+                      args: [
+                        DateFormat.yMMMd(
+                                Localizations.localeOf(context).toString())
+                            .format(paidThrough.toLocal()),
+                      ],
+                    ),
+                    style: TextStyle(fontSize: 12.5.lx, color: t.textMuted),
                   ),
-                  style: TextStyle(fontSize: 12.5.lx, color: t.textMuted),
                 ),
               ],
             ),

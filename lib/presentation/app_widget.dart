@@ -12,6 +12,7 @@ import 'package:trakli/core/constants/config_constants.dart';
 import 'package:trakli/core/constants/key_constants.dart';
 import 'package:trakli/core/services/orphaned_media_cleanup_service.dart';
 import 'package:trakli/core/sync/sync_database.dart';
+import 'package:trakli/core/utils/pending_paywall.dart';
 import 'package:trakli/core/utils/services/logger.dart';
 import 'package:trakli/data/datasources/auth/preference_manager.dart';
 import 'package:trakli/di/injection.dart';
@@ -27,6 +28,7 @@ import 'package:trakli/presentation/billing/widgets/sync_plan_prompt.dart';
 import 'package:trakli/presentation/auth/cubits/login/login_cubit.dart';
 import 'package:trakli/presentation/auth/cubits/oauth/oauth_cubit.dart';
 import 'package:trakli/presentation/auth/cubits/register/register_cubit.dart';
+import 'package:trakli/presentation/auth/pages/login_screen.dart';
 import 'package:trakli/presentation/benefits/cubit/benefits_cubit.dart';
 import 'package:trakli/presentation/budget/cubit/budget_cubit.dart';
 import 'package:trakli/presentation/reminders/cubit/reminder_cubit.dart';
@@ -39,6 +41,7 @@ import 'package:trakli/presentation/groups/cubit/group_cubit.dart';
 import 'package:trakli/presentation/imports/cubit/import_cubit.dart';
 import 'package:trakli/presentation/linear_indicator.dart';
 import 'package:trakli/presentation/onboarding/onboard_settings_screen.dart';
+import 'package:trakli/presentation/plans/plans_screen.dart';
 import 'package:trakli/presentation/onboarding/onboarding_screen.dart';
 import 'package:trakli/presentation/parties/cubit/party_cubit.dart';
 import 'package:trakli/presentation/billing/billing_resume_observer.dart';
@@ -162,11 +165,28 @@ class AppView extends StatefulWidget {
 }
 
 class _AppViewState extends State<AppView> {
+  String? _planCopyLocale;
+
   @override
   initState() {
     super.initState();
     clearKeychainValues();
     _scheduleOrphanedMediaCleanup();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = context.locale.languageCode;
+    if (_planCopyLocale == locale) return;
+    final previous = _planCopyLocale;
+    _planCopyLocale = locale;
+    if (previous == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<PlansCubit>().fetchSubscriptionPlans();
+      context.read<BenefitsCubit>().fetchBenefits();
+    });
   }
 
   void _scheduleOrphanedMediaCleanup() {
@@ -205,14 +225,31 @@ class _AppViewState extends State<AppView> {
 
         if (isOnboardingComplete) {
           setOnboardingMode(false);
+          // A visitor the paywall sent here to sign in gets it back, on the
+          // plan they had chosen. The stack is replaced either way, so the
+          // paywall rides on top of the app rather than instead of it, and
+          // closing it leaves them where they would have been.
+          final pendingPlanId = PendingPaywall.take();
           navigatorKey.currentState?.pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => const MainNavigationScreen(),
             ),
             (route) => false,
           );
+          if (pendingPlanId != null) {
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(
+                builder: (context) => PlansScreen(
+                  initialPlanId: pendingPlanId,
+                ),
+              ),
+            );
+          }
         } else {
           setOnboardingMode(true);
+          // Onboarding has its own offer at the end; a paywall stacked on it
+          // would collide with it.
+          PendingPaywall.clear();
           navigatorKey.currentState?.pushAndRemoveUntil(
             MaterialPageRoute(
               builder: (context) => const OnboardSettingsScreen(),
@@ -245,11 +282,19 @@ class _AppViewState extends State<AppView> {
           }
         });
       },
+      signedOut: () {
+        _endSession(context);
+        // The data is still here, so open sign-in, not the guest screens.
+        setOnboardingMode(false);
+        navigatorKey.currentState?.pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const LoginScreen(),
+          ),
+          (route) => false,
+        );
+      },
       unauthenticated: () async {
-        getIt<SynchAppDatabase>().cancel();
-        getIt<AiChatCubit>().reset();
-        context.read<TransactionCubit>().setCurrentGroup(null);
-        context.read<ConfigCubit>().resetDebugMode();
+        _endSession(context);
 
         final isOnboardingComplete = await _isOnboardingCompleteWithDefaults();
 
@@ -284,6 +329,15 @@ class _AppViewState extends State<AppView> {
       },
       orElse: () {},
     );
+  }
+
+  /// Drops what the previous session left in memory.
+  void _endSession(BuildContext context) {
+    getIt<SynchAppDatabase>().cancel();
+    getIt<AiChatCubit>().reset();
+    context.read<TransactionCubit>().setCurrentGroup(null);
+    context.read<ConfigCubit>().resetDebugMode();
+    context.read<BillingCubit>().reset();
   }
 
   Future<void> clearKeychainValues() async {
@@ -410,7 +464,12 @@ class _AppViewState extends State<AppView> {
                     children: [
                       child ?? const SizedBox.shrink(),
                       const BillingResumeObserver(),
-                      const SyncPlanPrompt(),
+                      const Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: SyncPlanPrompt(),
+                      ),
                       // Sync indicator at bottom
                       Positioned(
                         left: 0,

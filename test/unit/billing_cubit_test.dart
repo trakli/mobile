@@ -8,6 +8,8 @@ import 'package:trakli/domain/entities/billing_status_entity.dart';
 import 'package:trakli/domain/entities/store_offering_prices.dart';
 import 'package:trakli/domain/usecases/billing/create_checkout_usecase.dart';
 import 'package:trakli/domain/usecases/billing/create_portal_usecase.dart';
+import 'package:trakli/domain/usecases/billing/get_active_plan_usecase.dart';
+import 'package:trakli/domain/usecases/billing/invalidate_purchases_cache_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_billing_status_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_offering_prices_usecase.dart';
 import 'package:trakli/domain/usecases/billing/get_store_management_url_usecase.dart';
@@ -33,17 +35,26 @@ class _MockGetOfferingPrices extends Mock implements GetOfferingPricesUseCase {}
 class _MockGetStoreManagementUrl extends Mock
     implements GetStoreManagementUrlUseCase {}
 
+class _MockGetActivePlan extends Mock implements GetActivePlanUseCase {}
+
+class _MockInvalidatePurchasesCache extends Mock
+    implements InvalidatePurchasesCacheUseCase {}
+
 BillingStatusEntity _status({
   bool paidAccess = false,
   String status = 'free',
   bool hasBillingAccount = false,
   String? manageUrl,
+  String? plan,
+  String? source,
 }) {
   return BillingStatusEntity(
     paidAccess: paidAccess,
     hasBillingAccount: hasBillingAccount,
     status: status,
     manageUrl: manageUrl,
+    plan: plan,
+    source: source,
     limits: const BillingLimitsEntity(wallets: 2, categories: 5),
     aiUsage: const AiUsageEntity(used: 0, allowance: 0, remaining: 0),
   );
@@ -61,6 +72,8 @@ void main() {
   late _MockHasPremium hasPremium;
   late _MockGetOfferingPrices getOfferingPrices;
   late _MockGetStoreManagementUrl getStoreManagementUrl;
+  late _MockGetActivePlan getActivePlan;
+  late _MockInvalidatePurchasesCache invalidatePurchasesCache;
 
   setUpAll(() {
     registerFallbackValue(NoParams());
@@ -79,11 +92,16 @@ void main() {
     hasPremium = _MockHasPremium();
     getOfferingPrices = _MockGetOfferingPrices();
     getStoreManagementUrl = _MockGetStoreManagementUrl();
+    getActivePlan = _MockGetActivePlan();
+    invalidatePurchasesCache = _MockInvalidatePurchasesCache();
 
     when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
     when(() => hasPremium(any())).thenAnswer((_) async => const Right(false));
     when(() => getStoreManagementUrl(any()))
         .thenAnswer((_) async => const Right(null));
+    when(() => getActivePlan(any())).thenAnswer((_) async => const Right(null));
+    when(() => invalidatePurchasesCache(any()))
+        .thenAnswer((_) async => const Right(unit));
   });
 
   BillingCubit buildCubit() => BillingCubit(
@@ -95,13 +113,15 @@ void main() {
         hasPremium,
         getOfferingPrices,
         getStoreManagementUrl,
+        getActivePlan,
+        invalidatePurchasesCache,
       );
 
   group('load', () {
     test('surfaces the server status when the store reports no entitlement',
         () async {
-      when(() => getStatus(any()))
-          .thenAnswer((_) async => Right(_status(paidAccess: true, status: 'active')));
+      when(() => getStatus(any())).thenAnswer(
+          (_) async => Right(_status(paidAccess: true, status: 'active')));
 
       final cubit = buildCubit();
       await cubit.load();
@@ -110,6 +130,29 @@ void main() {
       expect(cubit.state.status!.paidAccess, isTrue);
       expect(cubit.state.status!.status, 'active');
       expect(cubit.state.failure.hasError, isFalse);
+    });
+
+    test('records which plan the store says is held', () async {
+      when(() => getActivePlan(any()))
+          .thenAnswer((_) async => const Right('yearly'));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.activePlanId, 'yearly');
+    });
+
+    test('claims no plan when the store cannot say which one is held',
+        () async {
+      // A promo or lifetime grant resolves to no package, and a failure here
+      // must not be read as "on the plan in view".
+      when(() => getActivePlan(any()))
+          .thenAnswer((_) async => const Left(Failure.networkError()));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.activePlanId, isNull);
     });
 
     test('promotes a store entitlement the server has not caught up on',
@@ -123,6 +166,35 @@ void main() {
 
       expect(cubit.state.status!.paidAccess, isTrue);
       expect(cubit.state.status!.status, 'active');
+    });
+
+    test('lifts the free caps along with a promoted store entitlement',
+        () async {
+      // The free limits arrive with the free status. Promoting paidAccess
+      // without them left the usage panel counting a premium account against
+      // two wallets and five categories.
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.limits.wallets, isNull);
+      expect(cubit.state.status!.limits.categories, isNull);
+    });
+
+    test('leaves the server\'s own caps alone when it already says paid',
+        () async {
+      // Only the optimistic bridge lifts limits; a paid server status is
+      // authoritative about what the account may use.
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.limits.wallets, 2);
     });
 
     test('leaves an already-paid server status untouched', () async {
@@ -177,6 +249,50 @@ void main() {
     });
   });
 
+  group('server plan and source', () {
+    test('are dropped when a store entitlement is promoted over them',
+        () async {
+      // The server still describes an old, lapsed web subscription while the
+      // store already reports the new purchase.
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(
+          status: 'canceled',
+          plan: 'monthly',
+          source: 'web',
+        )),
+      );
+      when(() => hasPremium(any())).thenAnswer((_) async => const Right(true));
+      when(() => getActivePlan(any()))
+          .thenAnswer((_) async => const Right('yearly'));
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.paidAccess, isTrue);
+      expect(cubit.state.status!.plan, isNull);
+      expect(cubit.state.status!.source, isNull);
+      expect(cubit.state.currentPlanId, 'yearly');
+      expect(cubit.state.isManagedElsewhere, isFalse);
+    });
+
+    test('are kept when the server itself reports paid access', () async {
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(
+          paidAccess: true,
+          status: 'active',
+          plan: 'monthly',
+          source: 'web',
+        )),
+      );
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(cubit.state.status!.plan, 'monthly');
+      expect(cubit.state.status!.source, 'web');
+    });
+  });
+
   group('purchasePlan', () {
     test('marks the purchase complete and polls until server paid access',
         () async {
@@ -194,9 +310,8 @@ void main() {
       expect(cubit.state.isSyncingStatus, isFalse);
       expect(cubit.state.status!.paidAccess, isTrue);
       verify(() => getStatus(any())).called(greaterThanOrEqualTo(1));
-      final params =
-          verify(() => purchasePlan(captureAny())).captured.single
-              as PurchasePlanUseCaseParams;
+      final params = verify(() => purchasePlan(captureAny())).captured.single
+          as PurchasePlanUseCaseParams;
       expect(params.plan, 'yearly');
     });
 
@@ -247,6 +362,52 @@ void main() {
     });
   });
 
+  group('cache invalidation', () {
+    test(
+        'drops RevenueCat\'s cache before each status read, so a cancellation lands in the same session',
+        () async {
+      // Order matters: reading status first would miss a change that
+      // happened since the last refresh, because RevenueCat caches
+      // CustomerInfo and the server reads lean on it indirectly.
+      final calls = <String>[];
+      when(() => invalidatePurchasesCache(any())).thenAnswer((_) async {
+        calls.add('invalidate');
+        return const Right(unit);
+      });
+      when(() => getStatus(any())).thenAnswer((_) async {
+        calls.add('getStatus');
+        return Right(_status(paidAccess: false, status: 'free'));
+      });
+
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(calls.first, 'invalidate');
+      expect(calls, contains('getStatus'));
+      expect(calls.indexOf('invalidate'), lessThan(calls.indexOf('getStatus')));
+    });
+
+    test('invalidates on every refreshUntilPaid attempt, not only the first',
+        () async {
+      when(() => invalidatePurchasesCache(any()))
+          .thenAnswer((_) async => const Right(unit));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: false, status: 'free')),
+      );
+
+      final cubit = buildCubit();
+      await cubit.refreshUntilPaid(
+        maxAttempts: 3,
+        delay: Duration.zero,
+      );
+
+      // Three attempts, each preceded by its own invalidation, plus the one
+      // from the load() the test's setUp does not run — so at least three.
+      verify(() => invalidatePurchasesCache(any()))
+          .called(greaterThanOrEqualTo(3));
+    });
+  });
+
   group('restorePurchases', () {
     test('polls status after a successful restore', () async {
       when(() => restorePurchases(any()))
@@ -261,6 +422,43 @@ void main() {
       expect(cubit.state.isPurchasing, isFalse);
       expect(cubit.state.isSyncingStatus, isFalse);
       verify(() => getStatus(any())).called(greaterThanOrEqualTo(1));
+    });
+
+    test('reports that a restore found a purchase', () async {
+      when(() => restorePurchases(any()))
+          .thenAnswer((_) async => const Right(true));
+      when(() => getStatus(any())).thenAnswer(
+        (_) async => Right(_status(paidAccess: true, status: 'active')),
+      );
+
+      final cubit = buildCubit();
+      await cubit.restorePurchases();
+
+      expect(cubit.state.restoreOutcome, RestoreOutcome.restored);
+    });
+
+    test('reports that a restore found nothing, rather than saying nothing',
+        () async {
+      when(() => restorePurchases(any()))
+          .thenAnswer((_) async => const Right(false));
+
+      final cubit = buildCubit();
+      await cubit.restorePurchases();
+
+      expect(cubit.state.restoreOutcome, RestoreOutcome.nothingFound);
+      // Nothing was restored, so there is no server state worth polling for.
+      verifyNever(() => getStatus(any()));
+    });
+
+    test('clears the outcome once the UI has reported it', () async {
+      when(() => restorePurchases(any()))
+          .thenAnswer((_) async => const Right(false));
+
+      final cubit = buildCubit();
+      await cubit.restorePurchases();
+      cubit.clearRestoreOutcome();
+
+      expect(cubit.state.restoreOutcome, isNull);
     });
 
     test('keeps the failure in state when restoring fails', () async {
@@ -357,7 +555,8 @@ void main() {
       expect(params.region, 'eu');
     });
 
-    test('redirectHandled clears the url so it is not launched twice', () async {
+    test('redirectHandled clears the url so it is not launched twice',
+        () async {
       when(() => createCheckout(any()))
           .thenAnswer((_) async => const Right('https://checkout.test/s/1'));
 
@@ -411,7 +610,7 @@ void main() {
       expect(cubit.state.isSyncingStatus, isFalse);
     });
 
-    test('does nothing when the user was never sent to a redirect', () async {
+    test('does nothing before any status has been read', () async {
       final cubit = buildCubit();
       await cubit.onAppResumed();
 
@@ -429,6 +628,76 @@ void main() {
       await cubit.openPortal();
       await cubit.onAppResumed();
       clearInteractions(getStatus);
+      await cubit.onAppResumed();
+
+      verifyNever(() => getStatus(any()));
+    });
+  });
+
+  group('onAppResumed without a redirect', () {
+    // A store-side change (cancel, renew, expire) happens while Trakli is in
+    // the background. Seed state directly: load() would start the throttle.
+    BillingCubit seeded(BillingStatusEntity status) {
+      final cubit = buildCubit();
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      cubit.emit(cubit.state.copyWith(status: status));
+      return cubit;
+    }
+
+    test('re-reads status so an expiry drops the account to free', () async {
+      when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
+      final cubit = seeded(_status(paidAccess: true, status: 'active'));
+      final seen = <BillingState>[];
+      final sub = cubit.stream.listen(seen.add);
+
+      await cubit.onAppResumed();
+      await sub.cancel();
+
+      expect(cubit.state.status?.paidAccess, isFalse);
+      expect(seen.any((s) => s.isLoading), isFalse);
+      verifyInOrder([
+        () => invalidatePurchasesCache(any()),
+        () => getStatus(any()),
+      ]);
+    });
+
+    test('keeps the last status and raises no failure when the read fails',
+        () async {
+      when(() => getStatus(any()))
+          .thenAnswer((_) async => const Left(Failure.networkError()));
+      final paid = _status(paidAccess: true, status: 'active');
+      final cubit = seeded(paid);
+
+      await cubit.onAppResumed();
+
+      expect(cubit.state.status, paid);
+      expect(cubit.state.failure, const Failure.none());
+    });
+
+    test('stays out of the way of a purchase in flight', () async {
+      final cubit = seeded(_status(paidAccess: true, status: 'active'));
+      // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+      cubit.emit(cubit.state.copyWith(isPurchasing: true));
+
+      await cubit.onAppResumed();
+
+      verifyNever(() => getStatus(any()));
+    });
+
+    test('reads at most once a minute across app switches', () async {
+      final cubit = seeded(_status(paidAccess: true, status: 'active'));
+
+      await cubit.onAppResumed();
+      await cubit.onAppResumed();
+
+      verify(() => getStatus(any())).called(1);
+    });
+
+    test('a read just made by load counts toward that minute', () async {
+      final cubit = buildCubit();
+      await cubit.load();
+      clearInteractions(getStatus);
+
       await cubit.onAppResumed();
 
       verifyNever(() => getStatus(any()));
@@ -468,7 +737,8 @@ void main() {
       verify(() => getStatus(any())).called(2);
     });
 
-    test('does not raise a failure when status polling fails but store is premium',
+    test(
+        'does not raise a failure when status polling fails but store is premium',
         () async {
       when(() => getStatus(any()))
           .thenAnswer((_) async => const Left(Failure.notFound()));
@@ -549,7 +819,60 @@ void main() {
       await cubit.openManage();
 
       expect(cubit.state.redirectUrl, 'https://portal.test/p/1');
+      // The portal can take a payment, so its return still polls.
+      expect(cubit.state.awaitingReturn, isTrue);
       verify(() => createPortal(any())).called(1);
+    });
+
+    group('coming back from the store page', () {
+      const storeUrl = 'https://play.google.com/store/account/subscriptions';
+
+      Future<BillingCubit> openedStorePage() async {
+        when(() => getStatus(any())).thenAnswer(
+          (_) async => Right(_status(paidAccess: true, status: 'active')),
+        );
+        when(() => getStoreManagementUrl(any()))
+            .thenAnswer((_) async => const Right(storeUrl));
+        final cubit = buildCubit();
+        await cubit.load();
+        await cubit.openManage();
+        clearInteractions(getStatus);
+        return cubit;
+      }
+
+      test('is not treated as a purchase', () async {
+        final cubit = await openedStorePage();
+
+        // awaitingReturn drives the "Confirming your purchase" banner.
+        expect(cubit.state.awaitingReturn, isFalse);
+      });
+
+      test('re-reads once, quietly, even right after load', () async {
+        final cubit = await openedStorePage();
+        // The user cancelled and the period has already run out.
+        when(() => getStatus(any())).thenAnswer((_) async => Right(_status()));
+        final seen = <BillingState>[];
+        final sub = cubit.stream.listen(seen.add);
+
+        await cubit.onAppResumed();
+        await sub.cancel();
+
+        verify(() => getStatus(any())).called(1);
+        expect(cubit.state.status?.paidAccess, isFalse);
+        expect(
+          seen.any((s) => s.isSyncingStatus || s.awaitingReturn || s.isLoading),
+          isFalse,
+        );
+      });
+
+      test('the next app switch is back on the once-a-minute limit', () async {
+        final cubit = await openedStorePage();
+
+        await cubit.onAppResumed();
+        await cubit.onAppResumed();
+
+        verify(() => getStatus(any())).called(1);
+      });
     });
 
     test('reports manageUnavailable when neither path is available', () async {

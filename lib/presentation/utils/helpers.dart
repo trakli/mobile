@@ -12,6 +12,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:popover/popover.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:trakli/core/constants/plan_constants.dart';
 import 'package:trakli/core/error/failures/failures.dart';
 import 'package:trakli/domain/entities/category_entity.dart';
 import 'package:trakli/domain/entities/transaction_entity.dart';
@@ -421,9 +422,9 @@ Widget bulletPoint(BuildContext context, String text) {
 
 getPlanType(String interval) {
   switch (interval) {
-    case 'monthly':
+    case PlanIds.monthly:
       return PlanType.monthly;
-    case 'yearly':
+    case PlanIds.yearly:
       return PlanType.yearly;
     default:
       return PlanType.monthly;

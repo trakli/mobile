@@ -29,6 +29,17 @@ class BillingState with _$BillingState {
     /// yearly plan can show what it costs per month after the discount.
     required double? yearlyPerMonthPrice,
     required String? currencyCode,
+
+    /// Which plan the store says is actually held (`monthly` | `yearly`), so
+    /// the paywall can mark that one as current instead of labelling whichever
+    /// card happens to be in view. Null when nothing is held, or when the
+    /// entitled product is not one of the two the paywall sells.
+    required String? activePlanId,
+
+    /// One-shot result of the last Restore purchases tap. A restore that
+    /// finds nothing otherwise looks exactly like a button that does not
+    /// work, so the UI reports either outcome and then clears this.
+    required RestoreOutcome? restoreOutcome,
   }) = _BillingState;
 
   factory BillingState.initial() => const BillingState(
@@ -48,5 +59,35 @@ class BillingState with _$BillingState {
         yearlySavingsPercent: null,
         yearlyPerMonthPrice: null,
         currencyCode: null,
+        activePlanId: null,
+        restoreOutcome: null,
       );
+}
+
+extension BillingStatePlan on BillingState {
+  /// The plan to mark as current. The store's answer comes first because it
+  /// updates the moment a purchase or switch lands, before the server hears.
+  /// The server's answer covers subscriptions the store here cannot see.
+  String? get currentPlanId {
+    final held = activePlanId;
+    if (held != null) return held;
+    final s = status;
+    if (s == null || !s.paidAccess) return null;
+    final plan = s.plan;
+    return plan == PlanIds.monthly || plan == PlanIds.yearly ? plan : null;
+  }
+
+  /// Paid, but not through a plan this device's store can name: a web
+  /// (Stripe) subscription, or one from the other app store. Selling a store
+  /// purchase here would start a second subscription. `source` cannot replace
+  /// this check, because `store` does not say which of the two stores.
+  bool get isManagedElsewhere =>
+      (status?.paidAccess ?? false) && activePlanId == null;
+
+  /// [isManagedElsewhere] because of a web (Stripe) subscription, which the
+  /// server names for certain. Other cases keep the generic wording: an App
+  /// Store subscription on Android looks the same here as a store read that
+  /// failed, and naming the wrong store would send the user the wrong way.
+  bool get isManagedOnWeb =>
+      isManagedElsewhere && status?.source == BillingSources.web;
 }
